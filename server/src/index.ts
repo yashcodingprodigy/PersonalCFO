@@ -12,7 +12,10 @@ import { actionsRouter } from './routes/actions';
 import { insightsRouter } from './routes/insights';
 import { goalsRouter } from './routes/goals';
 import { qaRouter } from './routes/qa';
-import { billingRouter } from './routes/billing';
+import { billingRouter, billingWebhookRouter } from './routes/billing';
+import { checkinRouter } from './routes/checkin';
+import { shareRouter, publicRouter } from './routes/share';
+import { requirePaid } from './middleware/auth';
 import { complianceRouter } from './routes/compliance';
 import { aaRouter } from './routes/aa';
 import { reportsRouter } from './routes/reports';
@@ -45,7 +48,8 @@ app.use(cors({
 }));
 // Tight body limit everywhere (blocks oversized-payload abuse), with a higher
 // ceiling ONLY for the base64 document-upload routes (≤8 MB file → ~11 MB b64).
-const jsonSmall = express.json({ limit: '1mb' });
+// The Razorpay webhook needs the exact raw body for its HMAC check.
+const jsonSmall = express.json({ limit: '1mb', verify: (req: any, _res, buf) => { if ((req.originalUrl || '').startsWith('/v1/billing/webhook')) req.rawBody = buf; } });
 const jsonLarge = express.json({ limit: '12mb' });
 app.use((req, res, next) =>
   (req.method === 'POST' && (req.path.endsWith('/documents') || req.path.endsWith('/file') || req.path === '/v1/files/parse' || req.path === '/v1/voice/stt')) ? jsonLarge(req, res, next) : jsonSmall(req, res, next)
@@ -74,6 +78,12 @@ app.get('/v1/events', (req, res) => {
   req.on('close', () => { clearInterval(keepAlive); removeClient(subject!, res); });
 });
 
+// Paid from day 1 (D-73): every feature route needs an active plan (402 otherwise). Open: auth, /user/me + profile
+// (onboarding/settings), billing, compliance (export/delete), i18n, public share links. PAYWALL=off disables it.
+app.use(['/v1/score', '/v1/actions', '/v1/goals', '/v1/brain', '/v1/qa', '/v1/reports', '/v1/alerts', '/v1/documents',
+  '/v1/records', '/v1/files', '/v1/voice', '/v1/checkin', '/v1/share', '/v1/aa', '/v1/user/ca', '/v1/user/itr-pack',
+  '/v1/networth', '/v1/tax', '/v1/insurance', '/v1/invest', '/v1/market', '/v1/statements', '/v1/holdings',
+  '/v1/transactions', '/v1/spend', '/v1/context'], requirePaid);
 app.use('/v1/auth', authRouter);
 app.use('/v1/ca', caRouter);
 app.use('/v1/user', userRouter);
@@ -85,7 +95,11 @@ app.use('/v1/brain', brainRouter);   // money brain: map, dreams plan, next move
 app.use('/v1/voice', voiceRouter);   // ElevenLabs TTS/STT proxy (falls back to device voice)
 app.use('/v1/i18n', i18nRouter);     // Hindi translation with shared cache
 app.use('/v1/qa', qaRouter);
+app.use('/v1/billing/webhook', billingWebhookRouter); // Razorpay → HMAC-verified, no user auth
 app.use('/v1/billing', billingRouter);
+app.use('/v1/checkin', checkinRouter);   // weekly check-in (D-73)
+app.use('/v1/share', shareRouter);       // WhatsApp plan share (D-73)
+app.use('/v1/public', publicRouter);     // unauthenticated: shared plan links
 app.use('/v1', complianceRouter);     // /data/export /user/me(DELETE) /consents
 app.use('/v1/aa', aaRouter);
 app.use('/v1/reports', reportsRouter);

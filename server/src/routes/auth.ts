@@ -165,7 +165,7 @@ authRouter.post('/email/verify', rateLimit({ windowMs: 60_000, max: 10, keyPrefi
   const { email, otp } = parsed.data;
 
   const row = await one(
-    `SELECT * FROM otp_codes WHERE email = $1 AND consumed = false AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [email]);
+    `SELECT * FROM otp_codes WHERE email = $1 AND purpose = 'login' AND consumed = false AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [email]);
   if (!row) return res.status(400).json({ error: 'otp_expired', message: 'Code expired or not found. Request a new one.' });
   if (row.attempts >= 3) return res.status(429).json({ error: 'locked', message: 'Too many attempts. Request a new code in 15 minutes.' });
   if (!(await bcrypt.compare(otp, row.code_hash))) {

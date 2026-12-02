@@ -12,6 +12,9 @@ import Link from 'next/link';
 import { get, post, put, del, swr } from '@/lib/api';
 import { inr, rupeesToPaise, groupDigits } from '@/lib/format';
 import { Ring, C } from '@/components/kit';
+import { PICKS as BASE_PICKS, orderedPicks } from '@/lib/dreamPicks';
+import { LoanMix } from '@/components/dreams/LoanMix';
+import { ShareDream } from '@/components/dreams/ShareDream';
 
 const STATUS: Record<string, { label: string; cls: string; color: string }> = {
   achieved: { label: 'Done 🎉', cls: 'bg-signal-green/10 text-signal-green', color: C.green },
@@ -25,20 +28,8 @@ const PRIORITY = [
   { v: 3, label: 'Nice to have' },
 ];
 // Quick picks → goal_type + dream kind (+ sensible inflation for long horizons).
-const PICKS = [
-  { key: 'trip', emoji: '✈️', label: 'A trip', goal_type: 'custom', kind: 'experience', name: 'Trip' },
-  { key: 'gadget', emoji: '📱', label: 'A gadget', goal_type: 'custom', kind: 'purchase', name: 'New gadget' },
-  { key: 'parents', emoji: '💚', label: 'Parents’ health cover', goal_type: 'custom', kind: 'family', name: 'Parents’ health cover' },
-  { key: 'course', emoji: '🎓', label: 'A course', goal_type: 'custom', kind: 'purchase', name: 'Course' },
-  { key: 'emergency', emoji: '🛟', label: 'Emergency fund', goal_type: 'emergency_fund', kind: 'safety', name: 'Emergency fund' },
-  { key: 'vehicle', emoji: '🛵', label: 'A vehicle', goal_type: 'car_purchase', kind: 'purchase', name: 'Vehicle' },
-  { key: 'home', emoji: '🏡', label: 'A home', goal_type: 'home_purchase', kind: 'purchase', name: 'Home down payment' },
-  { key: 'wedding', emoji: '💍', label: 'A wedding', goal_type: 'custom', kind: 'family', name: 'Wedding' },
-  { key: 'business', emoji: '☕', label: 'My own business', goal_type: 'custom', kind: 'milestone', name: 'My own business' },
-  { key: 'kids_edu', emoji: '🎒', label: 'Children’s education', goal_type: 'child_education', kind: 'family', name: 'Children’s education' },
-  { key: 'retire', emoji: '🌅', label: 'Retirement', goal_type: 'retirement', kind: 'growth', name: 'Retirement' },
-  { key: 'other', emoji: '✨', label: 'Something else', goal_type: 'custom', kind: 'experience', name: '' },
-];
+// Quick-picks live in lib/dreamPicks (shared with onboarding); order follows the user's segment (D-73).
+const PICKS = BASE_PICKS; // default order; the page re-orders by the user's segment
 const ym = (s: string | null) => {
   if (!s) return '—';
   const [y, m] = s.split('-');
@@ -68,6 +59,9 @@ export default function DreamsPage() {
   const [aMonths, setAMonths] = useState<string>('');
   const [aRes, setARes] = useState<any>(null);
   const [aBusy, setABusy] = useState(false);
+  const [me, setMe] = useState<any>(null);
+  useEffect(() => { swr('/user/me', setMe, 30_000).catch(() => {}); }, []);
+  const picks = orderedPicks(me?.segment?.dreamOrder);
 
   async function load() {
     await Promise.all([swr(`/brain?lang=${lang}`, setBrain), get('/goals').then(setGoals)]);
@@ -155,7 +149,7 @@ export default function DreamsPage() {
           <div>
             <p className="label">What’s the dream?</p>
             <div className="flex flex-wrap gap-2">
-              {PICKS.map((p) => (
+              {picks.map((p) => (
                 <button type="button" key={p.key} onClick={() => { setPick(p); setName(p.name); }}
                   className={`rounded-full px-3.5 py-1.5 text-sm border transition-colors ${pick.key === p.key ? 'bg-pine-900 text-white border-pine-900' : 'bg-white border-paper-200 hover:border-pine-600'}`}>
                   <span className="mr-1">{p.emoji}</span>{p.label}
@@ -263,6 +257,9 @@ export default function DreamsPage() {
                   )}
                 </div>
               )}
+
+              {!it.virtual && it.loanMix && it.status !== 'achieved' && <LoanMix m={it.loanMix} />}
+              {!it.virtual && g && <ShareDream goalId={String(it.id)} />}
 
               {!it.virtual && g && (
                 <div className="mt-4 pt-3 border-t border-paper-200 flex items-center justify-between gap-3 flex-wrap">

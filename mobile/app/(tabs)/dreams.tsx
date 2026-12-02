@@ -11,22 +11,12 @@ import { useLang, TKey } from '@/lib/i18n';
 import { C, FONT, R, SP, STATUS } from '@/lib/theme';
 import { Button, Card, Chip, Disclaimer, Empty, H1, H3, Input, Label, Loading, MoneyInput, Num, Ring, Screen, Section, Segmented, Select, Sheet, Small, Soft, Stat, Tiny, Txt, Gap } from '@/components/ui';
 import { PriceGuide } from '@/components/brain';
+import { PICKS as BASE_PICKS, orderedPicks } from '@/lib/dreamPicks';
+import { LoanMixView, ShareDreamButton } from '@/components/growth';
+import { useAuth } from '@/lib/auth';
 
 const PRIORITY = [{ v: 1, label: 'Must-have' }, { v: 2, label: 'Important' }, { v: 3, label: 'Nice to have' }];
-const PICKS = [
-  { key: 'trip', emoji: '✈️', label: 'A trip', goal_type: 'custom', kind: 'experience', name: 'Trip' },
-  { key: 'gadget', emoji: '📱', label: 'A gadget', goal_type: 'custom', kind: 'purchase', name: 'New gadget' },
-  { key: 'parents', emoji: '💚', label: 'Parents’ health cover', goal_type: 'custom', kind: 'family', name: 'Parents’ health cover' },
-  { key: 'course', emoji: '🎓', label: 'A course', goal_type: 'custom', kind: 'purchase', name: 'Course' },
-  { key: 'emergency', emoji: '🛟', label: 'Emergency fund', goal_type: 'emergency_fund', kind: 'safety', name: 'Emergency fund' },
-  { key: 'vehicle', emoji: '🛵', label: 'A vehicle', goal_type: 'car_purchase', kind: 'purchase', name: 'Vehicle' },
-  { key: 'home', emoji: '🏡', label: 'A home', goal_type: 'home_purchase', kind: 'purchase', name: 'Home down payment' },
-  { key: 'wedding', emoji: '💍', label: 'A wedding', goal_type: 'custom', kind: 'family', name: 'Wedding' },
-  { key: 'business', emoji: '☕', label: 'My own business', goal_type: 'custom', kind: 'milestone', name: 'My own business' },
-  { key: 'kids_edu', emoji: '🎒', label: 'Children’s education', goal_type: 'child_education', kind: 'family', name: 'Children’s education' },
-  { key: 'retire', emoji: '🌅', label: 'Retirement', goal_type: 'retirement', kind: 'growth', name: 'Retirement' },
-  { key: 'other', emoji: '✨', label: 'Something else', goal_type: 'custom', kind: 'experience', name: '' },
-];
+const PICKS = BASE_PICKS; // shared list; re-ordered by the user's segment below (D-73)
 const WHEN = [{ v: '', label: 'No fixed date' }, ...[3, 6, 12, 18, 24, 36, 60, 120].map((m) => ({ v: String(m), label: m < 12 ? `In ${m} months` : `In ${m / 12} year${m > 12 ? 's' : ''}` }))];
 const monthsToDate = (m: string) => { if (!m) return null; const d = new Date(); d.setMonth(d.getMonth() + Number(m)); return d.toISOString().slice(0, 10); };
 
@@ -38,6 +28,8 @@ export default function Dreams() {
   const [form, setForm] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState('');
+  const { me } = useAuth();
+  const picks = orderedPicks(me?.segment?.dreamOrder);
 
   const [pick, setPick] = useState(PICKS[0]);
   const [name, setName] = useState('');
@@ -166,6 +158,8 @@ export default function Dreams() {
                       {isOpen && it.levers.map((l: any, i: number) => <Small noTr key={i} style={{ marginTop: 6 }}>→ {l.label}</Small>)}
                     </View>
                   )}
+                  {!it.virtual && it.loanMix && it.status !== 'achieved' && <LoanMixView m={it.loanMix} />}
+                  {!it.virtual && g && <ShareDreamButton goalId={String(it.id)} />}
                   {!it.virtual && g && (
                     <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.paper100, gap: 8 }}>
                       <Segmented value={it.priority} onChange={(v: number) => setPriority(String(it.id), v)} options={PRIORITY} />
@@ -188,7 +182,7 @@ export default function Dreams() {
       <Sheet visible={form} onClose={() => setForm(false)} title="Add a dream" full>
         <Label>What’s the dream?</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: SP.lg }}>
-          {PICKS.map((p) => (
+          {picks.map((p) => (
             <Pressable key={p.key} onPress={() => { setPick(p); setName(p.name); }} accessibilityRole="radio" accessibilityState={{ selected: pick.key === p.key }}
               style={{ borderRadius: R.pill, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, borderColor: pick.key === p.key ? C.pine900 : C.paper200, backgroundColor: pick.key === p.key ? C.pine900 : C.white }}>
               <Txt style={{ fontSize: 14, color: pick.key === p.key ? C.white : C.ink }}>{`${p.emoji} ${p.label}`}</Txt>

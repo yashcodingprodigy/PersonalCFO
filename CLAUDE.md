@@ -3,14 +3,14 @@
 > Single source of truth for the PayWatch project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **24 Nov 2026** (Nov: plain-language Tax page (D-70), CA requests fulfilled by PayWatch + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **1 Dec 2026** (Dec: **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by PayWatch + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-72). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-73). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** PayWatch is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -77,7 +77,7 @@ psychology — **Free ₹0** (anchor: Money Health Score + a taste), **Starter �
 `config.PLANS`, surfaced as `regular_price` from `/billing/plans`) create the launch-discount illusion.
 Plan keys stay `starter`/`cfo` (DB CHECK still lists `family` for back-compat; migrate any existing rows
 with `UPDATE users SET plan='cfo' WHERE plan='family';` since `PLANS['family']` no longer exists).
-**Nov 2026 (D-68): these prices are under review** — survey says people expect ~₹600–1,000/yr and want a trial first;
+**Dec 2026 (D-73) — SUPERSEDES the above and D-68: paid from day 1, no free tier, no trial.** `config.PLANS`: **Starter ₹99/mo or ₹799/yr**, **CFO ₹199/mo or ₹1,599/yr** (annual is its own price; struck "regular" prices removed — CCPA dark-pattern rules). Hard paywall: `middleware/auth.requirePaid` in front of every feature router → 402; open = auth, `/user/me` + profile, billing, compliance, i18n, public share; onboarding preview may call `GET /brain`, `POST/GET /goals`, price guide. Access (`services/access.ts` `decideAccess`): running/cancelled-but-paid subscription, employer-sponsored seat or granted access (`users.access_until`), demo personas (+9190000000…). `PAYWALL=off` disables. **Employer package:** `employers` table (domains, discount_pct, sponsored + seats, razorpay_offer_id); users verify a work email (`/billing/work-email/send|verify`, OTP purpose `work`) → sponsored seat (1 yr access) or employee price; admin via cron key (`POST /v1/cron/employers`, `POST /v1/cron/grant-access`). Razorpay live: webhook `POST /v1/billing/webhook` (HMAC `RAZORPAY_WEBHOOK_SECRET`) activates/extends/stops; plan IDs `RAZORPAY_PLAN_<PLAN>_<CYCLE>`. Mobile shows an informational paywall (`app/paywall.tsx`, no buy link — store rules; IAP/Play Billing needed before store launch). Old note: **Nov 2026 (D-68): these prices are under review** — survey says people expect ~₹600–1,000/yr and want a trial first;
 next step is a real-money test of a 30-day free trial then ~₹99/month vs ~₹799/year. `config.PLANS` not changed yet.
 **Research findings:** STRATEGY.md §10 (first customer = working 22–30s; hooks = dream progress, weekly check-in, alerts).
 
@@ -236,7 +236,8 @@ unread-alerts badge, native biometric lock overlay).
 - **Ask PayWatch** (`ask`, RAG
   Q&A — renamed from "Ask your CFO"; can **create dreams from chat — only after talking it through (D-61)**: a mentioned dream becomes a draft on the conversation (`conversations.pending_dream`, `brain/dreamDraft.ts`); the assistant asks when + how much, checks affordability (`brainAfford`), offers a one-tap "Yes, add it" card (`proposedAction.kind='add_dream'`), and saves via `autopilot.saveDream` only on a clear yes (bare yes/no count only if we just asked to add); `/qa` returns `data_changed`; topical scope guard rejects
   off-topic/abuse), **Reports**, **Plans** (pricing/subscribe), **Settings** (+ Vehicle asset field).
-- Public: `onboarding` (3-session, state→city dropdowns, risk question), `login` (+ **User/CA toggle**),
+- **D-73 growth pack:** quick onboarding (`/onboarding`: name/age/work + consent → take-home & spend → one dream with price guide + "when" chips → plan reveal incl. save+loan → Plans; the old 3-session form lives at `/onboarding/details`; mobile `app/onboarding.tsx` same flow, marks onboarding complete only on the last tap); **weekly check-in** (`services/checkin.ts`, `weekly_checkins`, `GET/POST /v1/checkin`, streak/best/history, adds the amount to the chosen dream, Friday reminder via cron; web `components/CheckinCard.tsx` on Overview, mobile `growth.tsx` CheckinCard on Home); **save + loan plans** (`brain/loanPlan.ts`: home 20% own/8.5%/20y, education 30%/10%/7y, vehicle 20%/9%/5y, business 40%/12%/5y; EMI share of take-home incl. existing EMIs → comfortable ≤30% / tight ≤45% / too high; `PlanItem.loanMix`; planning estimate, never a loan offer); **WhatsApp share** (`services/share.ts`, `plan_shares`, `POST /v1/share/plan` → pre-drafted EN/HI text + wa.me link, public `GET /v1/public/share/:token`, web page `/share?t=`; snapshot = first name + dream name/amount/date/monthly/progress only; `BRAND` constant for the rename); **segment push** (`services/segment.ts`: student / early ≤30 / established 31+ → dream quick-pick order, filing path (CA for 31+), recommended plan; `/user/me` returns `segment` + `access`; shared picks `web|mobile src/lib/dreamPicks.ts`).
+- Public: `onboarding` (quick, D-73; detailed form at `/onboarding/details`), `login` (+ **User/CA toggle**),
   landing `/`, `legal/*`. **CA portal** is separate: `/ca/login`, `/ca` (home), `/ca/client/[id]`.
 
 ---
@@ -418,7 +419,7 @@ user+fingerprint), `conversations`, `messages`, `rag_documents`, `subscriptions`
 renewal dates, encrypted file + `extracted`), `device_tokens`, `audit_log`, **`profiles.context`** (JSONB —
 occupation/employer + benefit facts), **`benefit_patterns`** (crowd-learned employer/occupation→benefit
 aggregates for the shared catalog), and the **CA portal**: `cas`,
-`ca_client_links`(handshake: status pending/active, initiated_by), `ca_messages`, `ca_documents`, **`ca_doc_requests`** (D-71).
+`ca_client_links`(handshake: status pending/active, initiated_by), `ca_messages`, `ca_documents`, **`ca_doc_requests`** (D-71), **`weekly_checkins`**, **`plan_shares`**, **`employers`** + `users.access_until/employer_id/work_email/work_email_verified` + `otp_codes.purpose` (D-73).
 
 ---
 
@@ -517,7 +518,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
 - **Env vars:** Railway → `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`,
   `NODE_ENV=production`, `SMS_PROVIDER`, `BILLING_PROVIDER`, `AA_PROVIDER`, `ANTHROPIC_API_KEY`(opt),
   `CRON_SECRET`, **`ELEVENLABS_API_KEY`+`ELEVENLABS_VOICE_ID`+`ELEVENLABS_VOICE_ID_HI`** (opt — natural voice; HI auto-picked if blank), **`SARVAM_API_KEY`** (+opt `SARVAM_SPEAKER_HI`, `SARVAM_TTS_MODEL`) for native Hindi voice, `ANTHROPIC_MODEL`/`TRANSLATE_MODEL`/`VOICE_MODEL` (opt — leave unset to use the D-56 defaults Sonnet 5.5 / Haiku 5.5 / Haiku 5.5), **`NEWSDATA_API_KEY`** (opt, paid plan) + `RBI_FEED_PERMITTED`/`SEBI_FEED_PERMITTED` (opt, `1` only with written permission), `EMAIL_PROVIDER`(dev/resend)+`RESEND_API_KEY`+`EMAIL_FROM`, `APP_URL`,
-  `FIREBASE_SERVICE_ACCOUNT`(opt — JSON string; enables FCM push delivery),
+  `FIREBASE_SERVICE_ACCOUNT`(opt — JSON string; enables FCM push delivery), **`PAYWALL`** (`off` disables the D-73 paywall), **`RAZORPAY_WEBHOOK_SECRET`** + `RAZORPAY_PLAN_STARTER_MONTHLY/_ANNUAL`, `RAZORPAY_PLAN_CFO_MONTHLY/_ANNUAL` (live billing),
   **`SUPABASE_URL`+`SUPABASE_SERVICE_KEY`+`SUPABASE_BUCKET`** (opt — enables CA document sharing; use the
   new `sb_secret_` key; create a **private** bucket `ca-documents`).
   Vercel → `NEXT_PUBLIC_API_URL` (+ `NEXT_PUBLIC_PUSH_ENABLED=1` only for mobile builds once Firebase ready).
@@ -668,7 +669,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 - Keep every money feature inside the education/organisation lane; tax features stay "prepare + guide
   self-file"; add disclaimers on new surfaces.
 - Verify with `cd server && npx tsc --noEmit` and `cd web && npx tsc --noEmit` after changes.
-- **Test suite:** `cd server && npm test` runs **263 assertions** (incl. `taxstory.test.ts`: tax-story maths, break-even, confidence, ZIP validity, CA intent) (incl. `analytics.test.ts`: funnel maths + new dream quick-picks) (incl. `dreamdraft.test.ts`) (incl. `marketdeck.test.ts`) (incl. `visuals.test.ts`: dream match, cost split, savings path, Hindi labels, trigger gate) (incl. `market.test.ts`: impacts, news themes, RSS parse, source gating) (incl. `lang.test.ts`: reply-language detection) (incl. `fileparse.test.ts`: CSV/holdings/capital-gains server parsing) (+ `translate.test.ts`: chunking, truncated-reply salvage, failure fallback) (incl. `brain.test.ts`, 44 checks: money map, planning maths
+- **Test suite:** `cd server && npm test` runs **277 assertions** (incl. `growth.test.ts`: segments, loan mix/EMI, check-in streaks, access rules, employer pricing, share text) (incl. `taxstory.test.ts`: tax-story maths, break-even, confidence, ZIP validity, CA intent) (incl. `analytics.test.ts`: funnel maths + new dream quick-picks) (incl. `dreamdraft.test.ts`) (incl. `marketdeck.test.ts`) (incl. `visuals.test.ts`: dream match, cost split, savings path, Hindi labels, trigger gate) (incl. `market.test.ts`: impacts, news themes, RSS parse, source gating) (incl. `lang.test.ts`: reply-language detection) (incl. `fileparse.test.ts`: CSV/holdings/capital-gains server parsing) (+ `translate.test.ts`: chunking, truncated-reply salvage, failure fallback) (incl. `brain.test.ts`, 44 checks: money map, planning maths
   round-trips, dreams waterfall, cascade, affordability, life events, next-moves ranking, engine-agreement) across `test/*.ts` (the script loops
   every file): `calc` (tax/filing/score/networth math + edge cases), `engines` (score dimensions, ITR
   form branches, surcharge + **marginal relief**, **capital-loss set-off / carry-forward / house-property

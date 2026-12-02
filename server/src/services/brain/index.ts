@@ -3,6 +3,7 @@
 // source the dashboard, Dreams page, alerts and Ask PayWatch read from, so every
 // surface tells the same story with the same numbers.
 
+import { loanMix } from './loanPlan';
 import { query } from '../../db';
 import { loadProfileData } from '../profile';
 import { generateActions } from '../actions';
@@ -92,6 +93,12 @@ export async function runBrain(userId: string, langOverride?: Lang): Promise<Bra
   // Autopilot on: spare cash above the safety net is auto-assigned to dreams.
   const opts: PlanOptions = { spendByCategory, lang, autoEarmark: true };
   const plan = planDreams(map, dreams, opts);
+  // Big dreams (home / studies / vehicle / business) also get a save + loan path (D-73).
+  for (const it of plan.items) {
+    if (it.virtual) continue;
+    const g = inp.goals.find((x: any) => String(x.goal_id) === it.id);
+    if (g) it.loanMix = loanMix({ goal_type: g.goal_type, name: g.name }, it, map, lang);
+  }
   const events = detectLifeEvents(txns, map.takeHome, lang);
   const actions = generateActions(p);
   let alerts: ReturnType<typeof generateAlerts> = [];

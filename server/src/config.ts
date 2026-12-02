@@ -64,11 +64,12 @@ if (config.env === 'production') {
   if (config.corsOrigin === '*') console.warn('[security] CORS_ORIGIN is "*" in production — set explicit web origins.');
 }
 
-// `monthly` = the price we actually charge (paise). `regular` = a higher
-// "list" price shown struck-through for the launch-discount illusion.
+// Paid from day 1 (D-73): no free tier, no free trial. Prices in paise, GST-inclusive.
+// Levels from the Nov 2026 survey (expected ₹600–1,000/yr; ₹99/month most picked). Annual is a real price, not
+// "10 × monthly". No struck-through "regular" prices (CCPA dark-pattern guidelines — no fake reference prices).
 export const PLANS = {
-  starter: { name: 'Starter', monthly: 19900, regular: 34900, qaLimit: 5, goalLimit: 2, policyLimit: 5, actionsPerMonth: 3 },
-  cfo: { name: 'CFO', monthly: 49900, regular: 79900, qaLimit: Infinity, goalLimit: Infinity, policyLimit: Infinity, actionsPerMonth: Infinity },
+  starter: { name: 'Starter', monthly: 9900, annual: 79900, qaLimit: 30, goalLimit: 3, policyLimit: 5, actionsPerMonth: 5 },
+  cfo: { name: 'CFO', monthly: 19900, annual: 159900, qaLimit: Infinity, goalLimit: Infinity, policyLimit: Infinity, actionsPerMonth: Infinity },
 } as const;
 
 export type PlanKey = keyof typeof PLANS;

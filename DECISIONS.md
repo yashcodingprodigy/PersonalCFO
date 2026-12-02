@@ -407,6 +407,23 @@ advisory clients vs distribution clients, never both, or (C) stay education + di
 treatment for advisory clients to be confirmed with a SEBI lawyer. Also: Task 8 dates removed (steps run in order);
 Task 8 Step 6 now models revenue under route A vs B.
 
+**D-73  Growth pack: sharpen, don't pivot; paid from day 1 — Dec 2026.** From the survey + Vighnesh's research
+(18% very disappointed vs the 40% bar → the promise was too broad, value not felt fast). Yash's calls:
+(1) **Navigation:** no feature pages removed — group them, lead with dreams (not yet regrouped in code).
+(2) **Quick onboarding:** 3 questions + one dream → plan in ~2 min, no uploads (8/20 uncomfortable uploading);
+details later. (3) **Weekly check-in** — the missing habit (13/20 top return reason). (4) **Save + loan plans** for
+big dreams (66% ≥ ₹10L) — planning estimate only, never a loan offer (lending is outside the MOA). (5) **WhatsApp
+plan share** with a pre-drafted message + "get PayWatch" invite (47% ask family). (6) **Employer package:** sell to
+companies as a joiner benefit (sponsored seats) **and** in-app employee prices for recognised companies (work-email
+OTP). (7) **Paid from day 1 — no free tier, no trial** (overrides D-68's trial-first test): Starter ₹99/mo · ₹799/yr,
+CFO ₹199/mo · ₹1,599/yr; struck "regular" prices removed (CCPA dark-pattern guidelines). (8) **Segment push:** every
+option stays, one is pushed by age/work (students / early ≤30 / established 31+: dream order, CA vs self-file, plan).
+*Risks noted:* a hard paywall before any value lowers sign-up conversion (watch the D-69 funnel); sandbox billing
+activates instantly, so the paywall only means money once Razorpay is live (needs incorporation + KYC); iOS/Android
+apps need in-app purchase / Play Billing (or alternative billing) before store launch — a paywall with no way to buy
+in the app is likely to be rejected. Existing non-paying accounts now see the paywall (demo personas exempt; grant
+pilots with `/v1/cron/grant-access`).
+
 ---
 
 ## E. Reversals / revisits log
@@ -420,6 +437,7 @@ Task 8 Step 6 now models revenue under route A vs B.
 - **Nov 2026:** D-61 refines D-43 — in chat/voice, dreams are drafted and confirmed, not auto-saved.
 - **Nov 2026:** D-62/D-63/D-65 settle D-33 (Pvt Ltd, Haryana, father as 2nd director, family CA). D-35 revisited: the
   trademark will be filed for the final brand (Neodream/Neodreams) in the company's name, not "PayWatch".
+- **Dec 2026:** D-73 supersedes D-68's trial-first pricing test — paid from day 1, no free tier/trial; new prices.
 - **Nov 2026:** D-68 supersedes D-31's monthly prices pending a trial-first pricing test (survey: ₹600–1,000/yr expected).
 - **Nov 2026:** D-44 voice now also uses Sarvam (Hindi TTS + STT fallback); D-67 records the cost picture.
 - **Oct 2026:** D-52 supersedes the Capacitor "one codebase, mobile = build step" approach (CLAUDE.md §6).

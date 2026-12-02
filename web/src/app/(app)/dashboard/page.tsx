@@ -16,6 +16,7 @@ import { inr } from '@/lib/format';
 import { useLang } from '@/lib/i18n';
 import { useAssistant, DATA_CHANGED } from '@/components/assistant/Assistant';
 import { NextMoves } from '@/components/NextMoves';
+import { CheckinCard } from '@/components/CheckinCard';
 import { ScoreGauge } from '@/components/ScoreGauge';
 import { DreamCard, MoneyFlow, AwayFeed, Reveal, Tilt, CountUp } from '@/components/overview/parts';
 
@@ -123,6 +124,9 @@ export default function Dashboard() {
         </div>
         <p className="relative text-center text-[11px] text-white/40 pb-5 tracking-wider">{t('ov.scroll')} ↓</p>
       </section>
+
+      {/* ── Weekly check-in (D-73) — the habit loop ───────────────────── */}
+      <CheckinCard />
 
       {/* ── 2 · DREAMS ─────────────────────────────────────────────────── */}
       <section>

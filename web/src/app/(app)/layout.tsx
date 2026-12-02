@@ -65,6 +65,12 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => clearInterval(t);
   }, []);
 
+  // Paid from day 1 (D-73): without an active plan, only Plans, Settings and legal pages are reachable.
+  useEffect(() => {
+    if (!user?.access || user.access.active || !user.access.paywallEnabled) return;
+    if (!/^\/(plans|settings)/.test(path || '')) router.replace('/plans?required=1');
+  }, [user, path, router]);
+
   // Close the mobile drawer whenever the route changes.
   useEffect(() => { setMenuOpen(false); }, [path]);
   const isPaid = user && (user.plan === 'cfo' || user.plan === 'family') && user.plan_status === 'active';

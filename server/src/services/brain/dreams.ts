@@ -57,6 +57,7 @@ export interface PlanItem {
   earmarked: number;             // spare cash the brain set aside for it automatically
   saved: number;                 // already put aside (user's savings + earmarked cash)
   levers: Lever[];
+  loanMix?: import('./loanPlan').LoanMix | null;  // save + loan path for big dreams (set by runBrain, D-73)
 }
 
 export interface DreamPlan {

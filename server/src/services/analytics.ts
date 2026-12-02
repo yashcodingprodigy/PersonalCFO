@@ -10,7 +10,7 @@
 import { query } from '../db';
 
 export type FunnelEvent = 'signup' | 'first_dream' | 'first_move_done';
-export type ActivityEvent = 'login' | 'dream_added' | 'move_done';
+export type ActivityEvent = 'login' | 'dream_added' | 'move_done' | 'checkin' | 'plan_shared' | 'subscribed';
 export const FUNNEL_EVENTS: FunnelEvent[] = ['signup', 'first_dream', 'first_move_done'];
 
 export function track(userId: string | undefined | null, event: ActivityEvent | FunnelEvent, meta: Record<string, unknown> = {}): void {

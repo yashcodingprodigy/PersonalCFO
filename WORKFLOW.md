@@ -238,6 +238,15 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 
 ---
 
+## 8b. Growth pack flows (D-73, Dec 2026)
+- **Quick onboarding:** `/onboarding` → PATCH `/user/me` (name, age, work) + consent → GET `/user/me` (segment → dream order) → PATCH take-home + `/user/profile/assets` monthly_expenses → POST `/goals` (allowed unpaid) → GET `/brain` (allowed unpaid) → reveal (monthly, weekly, status, loanMix) → `/plans?from=onboarding` → subscribe / work-email → `/dashboard`.
+- **Paywall:** feature request → `requirePaid` (JWT decode → `accessFor` cached 20 s) → 402 → web `api.ts` → `/plans?required=1`; app layout also redirects when `/user/me.access.active` is false. Mobile: 402 → `setPaymentRequiredHandler` → `refreshMe` → gate shows `paywall`.
+- **Subscribe:** POST `/billing/subscribe` → price after employer discount → sandbox: active + invoice now; live: Razorpay subscription (`offer_id` for employer discount) → `checkout_url` → webhook `subscription.activated/charged` → active + period end + invoice; halted/cancelled → paused/cancelled.
+- **Employer:** POST `/billing/work-email/send` (domain must match `employers.domains`, not free mail) → OTP (purpose `work`) → `/verify` → `users.employer_id` → sponsored: claim a seat atomically → `access_until` +365 d; else discount applies on `/billing/plans` + subscribe.
+- **Weekly check-in:** GET `/checkin` (week = Monday IST; goals from `runBrain` with weekly = allocated×12/52) → POST {saved, amount, goal_id} → undo last answer's amount, add new to `goals.current_amount` → upsert `weekly_checkins` → mark reminder read → brain tick. Cron: Friday+ `remindCheckin` → `notifications` (`checkin:<week>`).
+- **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get PayWatch".
+- **Loan mix:** `runBrain` → for each real plan item `loanMix(goal, item, map)` → category by goal type/name → own share saved by target date + EMI vs take-home.
+
 ## 9. Future flows (fill in as built)
 - **AIS/26AS JSON import & reconciliation** → new parser → merge into `tax_data` → same recalc loop.
 - **ERI e-filing** → after registration, `/file/self` guide → in-app one-click submit.

@@ -14,6 +14,7 @@ import { useAssistant } from '@/lib/assistant';
 import { C, FONT, R, SP } from '@/lib/theme';
 import { Card, H2, Icon, Label, Loading, Num, Orb, Section, Small, Soft, Stat, Tiny, Txt, ErrorBox, Disclaimer } from '@/components/ui';
 import { AwayFeed, DreamCard, FutureYou, MoneyFlow, NextMoves, ScoreCard } from '@/components/brain';
+import { CheckinCard } from '@/components/growth';
 
 export default function Home() {
   const { t, lang } = useLang();
@@ -76,6 +77,9 @@ export default function Home() {
             </View>
           </SafeAreaView>
         </View>
+
+        {/* Weekly check-in (D-73) */}
+        <CheckinCard />
 
         <View style={{ paddingHorizontal: SP.lg }}>
           {brain.loading && !b ? <Loading /> : brain.error && !b ? <View style={{ marginTop: SP.lg }}><ErrorBox message={brain.error} onRetry={reload} /></View> : null}

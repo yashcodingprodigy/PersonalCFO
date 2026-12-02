@@ -22,13 +22,13 @@ SystemUI.setBackgroundColorAsync(C.paper).catch(() => {});
 
 
 function Gate() {
-  const { status, needsOnboarding } = useAuth();
+  const { status, needsOnboarding, needsPlan } = useAuth();
   const { lang } = useLang();
   const inAppEarly = status === 'in' && !needsOnboarding;
   useEffect(() => { if (status !== 'loading') SplashScreen.hideAsync().catch(() => {}); }, [status]);
   useEffect(() => { if (inAppEarly) registerPush().catch(() => {}); }, [inAppEarly]);
   if (status === 'loading') return <View style={{ flex: 1, backgroundColor: C.pine950 }} />;
-  const inApp = status === 'in' && !needsOnboarding;
+  const inApp = status === 'in' && !needsOnboarding && !needsPlan;
   return (
     <>
       <Stack screenOptions={{
@@ -41,6 +41,9 @@ function Gate() {
         </Stack.Protected>
         <Stack.Protected guard={status === 'in' && needsOnboarding}>
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'in' && !needsOnboarding && needsPlan}>
+          <Stack.Screen name="paywall" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={inApp}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: lang === 'hi' ? 'होम' : 'Home' }} />

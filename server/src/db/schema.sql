@@ -487,6 +487,48 @@ CREATE TABLE IF NOT EXISTS ca_doc_requests (
 );
 CREATE INDEX IF NOT EXISTS idx_cadocreq_link ON ca_doc_requests(link_id, created_at);
 
+-- D-73 (Dec 2026): weekly check-in, WhatsApp plan sharing, paid-from-day-1 access + employer package.
+CREATE TABLE IF NOT EXISTS weekly_checkins (
+  user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  week_start  DATE NOT NULL,                       -- Monday of the week (India time)
+  saved       BOOLEAN NOT NULL,
+  amount      BIGINT NOT NULL DEFAULT 0,           -- paise put aside this week
+  goal_id     UUID REFERENCES goals(goal_id) ON DELETE SET NULL,
+  note        VARCHAR(200),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, week_start)
+);
+
+CREATE TABLE IF NOT EXISTS plan_shares (
+  token       VARCHAR(32) PRIMARY KEY,             -- random, unguessable; used in /share?t=
+  user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  goal_id     UUID REFERENCES goals(goal_id) ON DELETE SET NULL,
+  snapshot    JSONB NOT NULL,                      -- first name + dream name/amount/date/monthly/progress only
+  views       INTEGER NOT NULL DEFAULT 0,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revoked_at  TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_plan_shares_user ON plan_shares(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS employers (
+  employer_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name         VARCHAR(120) NOT NULL UNIQUE,
+  domains      TEXT[] NOT NULL DEFAULT '{}',       -- work-email domains, lower-case (e.g. {'acme.com','acme.in'})
+  discount_pct INTEGER NOT NULL DEFAULT 0 CHECK (discount_pct BETWEEN 0 AND 100),
+  sponsored    BOOLEAN NOT NULL DEFAULT false,     -- company pays → verified employees get full access
+  seats        INTEGER,                            -- sponsored seat cap (NULL = unlimited)
+  seats_used   INTEGER NOT NULL DEFAULT 0,
+  razorpay_offer_id VARCHAR(40),                   -- live-mode discount (Razorpay Offer)
+  active       BOOLEAN NOT NULL DEFAULT true,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS access_until TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS employer_id UUID REFERENCES employers(employer_id) ON DELETE SET NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS work_email VARCHAR(160);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS work_email_verified BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE otp_codes ADD COLUMN IF NOT EXISTS purpose VARCHAR(20) NOT NULL DEFAULT 'login';
+
 -- ── Product analytics (Nov 2026, D-69) ─────────────────────────────────────
 -- Server-side funnel events: signup → first_dream → first_move_done (one row per user each, enforced by
 -- the partial unique index) plus activity rows (login, dream_added, move_done). No third-party SDK.

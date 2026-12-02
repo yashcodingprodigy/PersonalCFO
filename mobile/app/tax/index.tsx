@@ -7,6 +7,7 @@ import { useApi } from '@/lib/hooks';
 import { groupIN, inr, prettyDate } from '@/lib/format';
 import { shareText, openProtectedFile } from '@/lib/files';
 import { post } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { C, FONT, R, SP } from '@/lib/theme';
 import { Bar, Bullets, Button, Card, Chip, Disclaimer, Disclosure, ErrorBox, Label, Loading, Num, Screen, Small, Soft, Tiny, Txt, H3 } from '@/components/ui';
 
@@ -23,6 +24,7 @@ const Line = ({ k, v, bold, color }: { k: string; v: string; bold?: boolean; col
 );
 
 export default function Tax() {
+  const { me } = useAuth();
   const tax = useApi<any>('/tax');
   const full = useApi<any>('/tax/full');
   const story = useApi<any>('/tax/story');
@@ -103,8 +105,12 @@ export default function Tax() {
         </Card>}
 
         {tab === 'terms' && rp && <View style={{ gap: 12, marginTop: SP.md }}>
-          <Card onPress={() => router.push('/tax/file')}><H3>File your ITR yourself →</H3><Small>Step-by-step guide for the government portal, using your computed numbers.</Small></Card>
-          <Card onPress={() => router.push('/ca')}><H3>Hand it to your CA →</H3><Small>Connect your own CA and share documents securely.</Small></Card>
+          {(() => {
+            // Both paths always shown; we push one by segment (D-73): 31+ → CA, under 31 → file yourself.
+            const self = <Card key="self" onPress={() => router.push('/tax/file')} style={me?.segment?.filing !== 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing !== 'ca' && <Chip label="Recommended for you" />}<H3>File your ITR yourself →</H3><Small>Step-by-step guide for the government portal, using your computed numbers.</Small></Card>;
+            const ca = <Card key="ca" onPress={() => router.push('/ca')} style={me?.segment?.filing === 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing === 'ca' && <Chip label="Recommended for you" />}<H3>Hand it to your CA →</H3><Small>Connect your own CA and share documents securely.</Small></Card>;
+            return me?.segment?.filing === 'ca' ? [ca, self] : [self, ca];
+          })()}
           {rp.checklist?.length > 0 && <Card><Label>Documents to keep ready</Label><View style={{ marginTop: 8 }}><Bullets items={rp.checklist} /></View></Card>}
           {rp.glossary?.length > 0 && <Card style={{ gap: 10 }}><Label>Glossary</Label>{rp.glossary.map((g: any, i: number) => <View key={i}><Txt style={{ fontWeight: '700', fontSize: 14 }}>{g.term}</Txt><Small>{g.meaning}</Small></View>)}</Card>}
         </View>}

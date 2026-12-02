@@ -79,6 +79,10 @@ export async function api<T = any>(path: string, opts: RequestInit = {}, retried
     throw new ApiError(401, 'unauthorised', 'Session expired');
   }
   const data = await res.json().catch(() => ({}));
+  // Paid from day 1 (D-73): no active plan → the Plans page (once; never loop from Plans/onboarding itself).
+  if (res.status === 402 && typeof window !== 'undefined' && !/^\/(plans|onboarding)/.test(window.location.pathname)) {
+    window.location.href = '/plans?required=1';
+  }
   if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || `Couldn’t reach PayWatch right now (error ${res.status}). Please try again.`);
   return data as T;
 }

@@ -1,208 +1,179 @@
-// Three short steps. Only take-home is required; everything else can be filled later.
-import React, { useState } from 'react';
-import { Pressable, View, Linking } from 'react-native';
-import { patch, post } from '@/lib/api';
+// Quick onboarding (D-73): 3 short questions + one dream → a real plan in ~2 minutes. No uploads, no long forms.
+// Assets, loans and insurance can be added later in Settings. onboarding_status is only marked complete on the
+// last tap, because that flips the app gate (to the paywall if the account has no plan — paid from day 1).
+import React, { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { get, patch, post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { inr, rupeesToPaise } from '@/lib/format';
-import { STATES, citiesForState } from '@/lib/india';
-import { C, R, SP } from '@/lib/theme';
-import { Bar, Button, Card, Check, H1, Input, Label, MoneyInput, Screen, Select, Small, Soft, Tiny, Txt, Gap } from '@/components/ui';
-import { WEB_URL } from '@/lib/api';
+import { inr, prettyMonth, rupeesToPaise } from '@/lib/format';
+import { useLang } from '@/lib/i18n';
+import { C, FONT, R, SP } from '@/lib/theme';
+import { Bar, Bullets, Button, Card, Check, Chip, H1, Input, MoneyInput, Screen, Small, Soft, Tiny, Txt, Gap } from '@/components/ui';
+import { PriceGuide } from '@/components/brain';
+import { LoanMixView } from '@/components/growth';
+import { DreamPick, orderedPicks, PICKS } from '@/lib/dreamPicks';
 
-const BAND: Record<string, number> = { '5-10': 75000000, '10-20': 150000000, '20-35': 275000000, '35+': 450000000 };
+const WORK = [
+  { k: 'salaried', label: 'I have a job' }, { k: 'student', label: 'I’m a student' },
+  { k: 'self_employed', label: 'Self-employed' }, { k: 'business', label: 'I run a business' },
+];
+const WHEN = [{ m: 6, label: '6 months' }, { m: 12, label: '1 year' }, { m: 24, label: '2 years' }, { m: 36, label: '3 years' }, { m: 60, label: '5 years' }, { m: 120, label: '10 years' }];
+const addMonths = (n: number) => { const d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
+
+function Pill({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: R.pill, borderWidth: 1, borderColor: on ? C.pine900 : C.paper200, backgroundColor: on ? C.pine900 : C.white }}>
+      <Txt noTr style={{ fontSize: 14, fontWeight: '600', color: on ? C.white : C.ink }}>{label}</Txt>
+    </Pressable>
+  );
+}
 
 export default function Onboarding() {
   const { refreshMe, me } = useAuth();
+  const { lang } = useLang();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [learned, setLearned] = useState('');
 
   const [name, setName] = useState(me?.name || '');
-  const [age, setAge] = useState('');
-  const [st, setSt] = useState('');
-  const [city, setCity] = useState('');
-  const [emp, setEmp] = useState('salaried');
-  const [band, setBand] = useState('10-20');
-  const [takeHome, setTakeHome] = useState('');
-  const [expenses, setExpenses] = useState('');
-  const [deps, setDeps] = useState('0');
+  const [age, setAge] = useState(me?.age ? String(me.age) : '');
+  const [work, setWork] = useState(me?.employment_type || 'salaried');
   const [consent, setConsent] = useState(false);
-  const [guardian, setGuardian] = useState('');
-  const [guardianOk, setGuardianOk] = useState(false);
+  const [takeHome, setTakeHome] = useState('');
+  const [spend, setSpend] = useState('');
+  const [picks, setPicks] = useState<DreamPick[]>(orderedPicks(me?.segment?.dreamOrder));
+  const [pick, setPick] = useState<DreamPick | null>(null);
+  const [dreamName, setDreamName] = useState('');
+  const [cost, setCost] = useState('');
+  const [months, setMonths] = useState(12);
+  const [item, setItem] = useState<any>(null);
 
-  const [savings, setSavings] = useState(''); const [fd, setFd] = useState(''); const [mf, setMf] = useState(''); const [sip, setSip] = useState('');
-  const [epf, setEpf] = useState(''); const [ppf, setPpf] = useState(''); const [stocks, setStocks] = useState(''); const [property, setProperty] = useState('');
-  const [risk, setRisk] = useState('');
+  useEffect(() => { if (me?.segment?.dreamOrder) setPicks(orderedPicks(me.segment.dreamOrder)); }, [me?.segment?.dreamOrder]);
+  const student = work === 'student';
+  const spare = Number(takeHome) && Number(spend) ? Number(takeHome) - Number(spend) : null;
 
-  const [hlOut, setHlOut] = useState(''); const [hlEmi, setHlEmi] = useState(''); const [plOut, setPlOut] = useState(''); const [plEmi, setPlEmi] = useState('');
-  const [ccOut, setCcOut] = useState(''); const [ccLimit, setCcLimit] = useState(''); const [term, setTerm] = useState(''); const [health, setHealth] = useState('');
+  async function run(fn: () => Promise<void>) { setBusy(true); setErr(''); try { await fn(); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } }
 
-  const student = emp === 'student';
-  const minor = age !== '' && Number(age) < 18;
+  const s1 = () => run(async () => {
+    await patch('/user/me', { name: name.trim() || undefined, age: Number(age), employment_type: work });
+    await post('/consents', { consent_type: 'data_processing', granted: true, meta: { at: 'quick_onboarding', platform: 'app' } }).catch(() => {});
+    const u: any = await get('/user/me');
+    setPicks(orderedPicks(u?.segment?.dreamOrder));
+    setStep(2);
+  });
+  const s2 = () => run(async () => {
+    const th = rupeesToPaise(takeHome);
+    await patch('/user/me', { monthly_take_home: th, annual_gross_income: student ? th * 12 : Math.round(th * 12 * 1.25) });
+    if (spend) await patch('/user/profile/assets', { monthly_expenses: rupeesToPaise(spend) });
+    setStep(3);
+  });
+  const s3 = () => run(async () => {
+    if (!pick) return;
+    const g: any = await post('/goals', {
+      goal_type: pick.goal_type, name: (dreamName || pick.name || 'My dream').slice(0, 100), target_amount: rupeesToPaise(cost),
+      target_date: addMonths(months), current_amount: 0, monthly_contribution: 0, meta: { kind: pick.kind, priority: 1, source: 'onboarding' },
+    });
+    const brain: any = await get(`/brain?lang=${lang}`);
+    setItem(brain?.plan?.items?.find((x: any) => x.id === String(g.goal_id)) || { name: g.name, summary: brain?.plan?.summary });
+    setStep(4);
+  });
+  const finish = () => run(async () => {
+    await patch('/user/me', { onboarding_status: { session_1: 'complete', session_2: 'deferred', session_3: 'deferred', quick: 'complete' } });
+    await refreshMe(); // flips the gate: into the app, or to the paywall if there's no active plan
+  });
 
-  async function s1() {
-    setBusy(true); setErr('');
-    try {
-      const gross = student ? rupeesToPaise(takeHome || '0') * 12 : BAND[band];
-      await patch('/user/me', {
-        name: name || undefined, city: city || undefined, state: st || undefined,
-        ...(age && Number(age) >= 18 ? { age: Number(age) } : {}),
-        employment_type: emp, annual_gross_income: gross, monthly_take_home: rupeesToPaise(takeHome), dependents_count: Number(deps),
-        onboarding_status: { session_1: 'complete', session_2: 'pending', session_3: 'pending' },
-      });
-      await post('/consents', { consent_type: 'data_processing', granted: true, meta: { at: 'onboarding', platform: 'app' } }).catch(() => {});
-      if (minor) await post('/consents', { consent_type: 'parental_consent', granted: true, meta: { guardian } }).catch(() => {});
-      if (expenses) await patch('/user/profile/assets', { monthly_expenses: rupeesToPaise(expenses) });
-      const save = expenses && Number(takeHome) > 0 ? Math.round(((Number(takeHome) - Number(expenses)) / Number(takeHome)) * 100) : null;
-      setLearned(save != null
-        ? `You save roughly ${save}% of what comes in each month. ${save >= 25 ? 'That’s already past the 25% benchmark — strong start.' : '25% is your first target.'}`
-        : 'Your income is set. Add spending later to unlock your savings rate.');
-      setStep(2);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
-  }
-  async function s2(skip = false) {
-    setBusy(true); setErr('');
-    try {
-      if (!skip) {
-        const a: any = {};
-        if (savings) a.savings_balance = rupeesToPaise(savings);
-        if (fd) a.fd_total = rupeesToPaise(fd);
-        if (mf || sip) a.mutual_funds = { value: rupeesToPaise(mf || '0'), monthly_sip: rupeesToPaise(sip || '0') };
-        if (epf) a.epf = rupeesToPaise(epf);
-        if (ppf) a.ppf = rupeesToPaise(ppf);
-        if (stocks) a.stocks = rupeesToPaise(stocks);
-        if (property) a.property = rupeesToPaise(property);
-        if (Object.keys(a).length) await patch('/user/profile/assets', a);
-      }
-      await patch('/user/me', { ...(risk && !skip ? { risk_appetite: risk } : {}), onboarding_status: { session_1: 'complete', session_2: skip ? 'deferred' : 'complete', session_3: 'pending' } });
-      const total = [savings, fd, mf, epf, ppf, stocks, property].reduce((s, v) => s + (Number(v) || 0), 0);
-      setLearned(skip ? '' : total > 0 ? `Your assets add up to about ${inr(total * 100)}. Net worth and diversification are now live.` : 'Starting from zero is fine — your plan begins with the foundations.');
-      setStep(3);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
-  }
-  async function s3(skip = false) {
-    setBusy(true); setErr('');
-    try {
-      if (!skip) {
-        const l: any = {};
-        if (hlOut) l.home_loans = [{ outstanding: rupeesToPaise(hlOut), emi: rupeesToPaise(hlEmi || '0'), rate: 8.5 }];
-        if (plOut) l.personal_loans = [{ outstanding: rupeesToPaise(plOut), emi: rupeesToPaise(plEmi || '0'), rate: 13 }];
-        if (ccOut || ccLimit) l.credit_cards = [{ outstanding: rupeesToPaise(ccOut || '0'), limit: rupeesToPaise(ccLimit || '0') }];
-        if (Object.keys(l).length) await patch('/user/profile/liabilities', l);
-        const ins: any = {};
-        if (term) ins.term = [{ sum_assured: rupeesToPaise(term) }];
-        if (health) ins.health = [{ sum_insured: rupeesToPaise(health) }];
-        if (Object.keys(ins).length) await patch('/user/profile/insurance', ins);
-      }
-      await patch('/user/me', { onboarding_status: { session_1: 'complete', session_2: 'complete', session_3: skip ? 'deferred' : 'complete' } });
-      await post('/score/recalculate').catch(() => {});
-      await refreshMe(); // flips the gate into the app
-    } catch (e: any) { setErr(e.message); setBusy(false); }
-  }
-
-  const pct = step === 1 ? 0.08 : step === 2 ? 0.4 : 0.75;
   return (
-    <Screen edges={['top', 'bottom', 'left', 'right']}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <Label>Step {step} of 3</Label><Tiny>{Math.round(pct * 100)}%</Tiny>
+    <Screen>
+      <View style={{ marginTop: SP.lg }}>
+        <Tiny>{step < 4 ? `Step ${step} of 3 · about 2 minutes` : 'Your plan is ready'}</Tiny>
+        <Bar value={step / 4} />
       </View>
-      <Bar value={pct} />
-      <Gap h={SP.lg} />
-      {learned ? <Card tone="mint" style={{ marginBottom: SP.lg }}><Label style={{ color: C.pine700 }}>What we learned</Label><Soft style={{ marginTop: 4 }}>{learned}</Soft></Card> : null}
 
       {step === 1 && (
-        <Card>
-          <H1 style={{ fontSize: 26 }}>About you & your money</H1>
-          <Soft style={{ marginTop: 4, marginBottom: SP.lg }}>About 3 minutes. Only take-home is needed — the rest makes your plan sharper.</Soft>
-          <Input label="Your name" value={name} onChangeText={setName} placeholder="Name" autoComplete="name" textContentType="name" />
-          <Input label="Age" value={age} onChangeText={(s) => setAge(s.replace(/\D/g, '').slice(0, 2))} placeholder="24" keyboardType="number-pad" />
-          <Select label="State" value={st} onChange={(v) => { setSt(v); setCity(''); }} options={STATES.map((s) => ({ v: s, label: s }))} placeholder="Select your state…" />
-          <Select label="City" value={city} onChange={setCity} options={citiesForState(st).map((c) => ({ v: c, label: c }))} placeholder={st ? 'Select your city…' : 'Pick a state first'} hint="Used for HRA and cost of living." />
-          <Select label="What do you do?" value={emp} onChange={setEmp} options={[
-            { v: 'student', label: 'Student' }, { v: 'salaried', label: 'Salaried' }, { v: 'self_employed', label: 'Self-employed' },
-            { v: 'freelancer', label: 'Freelancer' }, { v: 'business', label: 'Business owner' }, { v: 'both', label: 'Salaried + own a business' },
-          ]} />
-          {student ? (
-            <Card tone="mint" style={{ marginBottom: SP.lg }}><Small style={{ color: C.pine800 }}>Welcome 👋 No big salary or insurance yet? That’s fine — we start with the basics: saving a little and investing early.</Small></Card>
-          ) : (
-            <View style={{ marginBottom: SP.lg }}>
-              <Txt style={{ fontSize: 14, fontWeight: '600', color: C.inkSoft, marginBottom: 6 }}>Yearly income (before tax)</Txt>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {Object.keys(BAND).map((b) => (
-                  <Pressable key={b} onPress={() => setBand(b)} accessibilityRole="radio" accessibilityState={{ selected: band === b }}
-                    style={{ flex: 1, minHeight: 44, borderRadius: R.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: band === b ? C.pine900 : C.paper200, backgroundColor: band === b ? C.pine900 : C.white }}>
-                    <Txt noTr style={{ fontSize: 13, fontWeight: '700', color: band === b ? C.white : C.ink }}>₹{b}L</Txt>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
-          <MoneyInput label={student ? 'Money you get each month *' : 'Monthly take-home (after tax & PF) *'} value={takeHome} onChange={setTakeHome}
-            placeholder={student ? '8,000' : '85,000'} hint={student ? 'Allowance, stipend, part-time — a rough total is fine.' : 'What actually lands in your account.'} />
-          <MoneyInput label={student ? 'Roughly what you spend a month' : 'Monthly spending (approx.)'} value={expenses} onChange={setExpenses} hint="Unlocks your savings rate — an estimate is fine." />
-          <Select label="People who depend on your income" value={deps} onChange={setDeps} options={[0, 1, 2, 3, 4, 5].map((n) => ({ v: String(n), label: String(n) }))} />
-          {minor && (
-            <Card tone="paper" style={{ marginBottom: SP.lg }}>
-              <Small>You’re under 18, so a parent or guardian needs to consent to this account.</Small>
-              <Gap h={8} />
-              <Input label="Parent / guardian name" value={guardian} onChangeText={setGuardian} />
-              <Check checked={guardianOk} onChange={setGuardianOk}><Small>I am the parent/guardian and I consent to PayWatch processing this minor’s data.</Small></Check>
-            </Card>
-          )}
-          <Check checked={consent} onChange={setConsent}>
-            <Small>I consent to PayWatch securely processing the financial details I enter to build my plan, score and tax documents. I can export or delete my data anytime in Settings.{' '}
-              <Txt style={{ color: C.pine700, textDecorationLine: 'underline', fontSize: 13 }} onPress={() => Linking.openURL(`${WEB_URL}/legal/privacy`)}>Privacy Policy</Txt></Small>
-          </Check>
-          {err ? <Small style={{ color: C.red, marginTop: 8 }}>{err}</Small> : null}
-          <Gap h={SP.md} />
-          <Button title="Continue" onPress={s1} loading={busy} disabled={!takeHome || !consent || (minor && (!guardian || !guardianOk))} />
-        </Card>
+        <View style={{ marginTop: SP.lg, gap: 14 }}>
+          <H1>Hi! Let’s plan your dream.</H1>
+          <Soft>Three quick questions. No documents, no bank uploads.</Soft>
+          <Input label="Your first name" value={name} onChangeText={setName} placeholder="Riya" />
+          <Input label="Age" value={age} onChangeText={(v: string) => setAge(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" placeholder="26" />
+          {age !== '' && Number(age) < 18 && <Small style={{ color: C.amber }}>PayWatch is for people aged 18 and over.</Small>}
+          <Small style={{ fontWeight: '700' }}>What do you do?</Small>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{WORK.map((w) => <Pill key={w.k} on={work === w.k} label={w.label} onPress={() => setWork(w.k)} />)}</View>
+          <Check checked={consent} onChange={setConsent}>I agree to PayWatch securely processing the details I give to build my plan. I can export or delete my data anytime.</Check>
+          {!!err && <Small noTr style={{ color: C.red }}>{err}</Small>}
+          <Button title="Next" onPress={s1} loading={busy} disabled={!consent || !age || Number(age) < 18} />
+        </View>
       )}
 
       {step === 2 && (
-        <Card>
-          <H1 style={{ fontSize: 26 }}>Savings & investments</H1>
-          <Soft style={{ marginTop: 4, marginBottom: SP.lg }}>All optional. Use today’s value (what it’s worth now), not what you put in.</Soft>
-          <MoneyInput label="Savings account balance" value={savings} onChange={setSavings} hint="Used for your safety-net check." />
-          <MoneyInput label="Fixed deposits (total)" value={fd} onChange={setFd} />
-          <MoneyInput label="Mutual funds — current value" value={mf} onChange={setMf} />
-          <MoneyInput label="Monthly SIP" value={sip} onChange={setSip} />
-          <MoneyInput label="EPF balance" value={epf} onChange={setEpf} />
-          <MoneyInput label="PPF balance" value={ppf} onChange={setPpf} />
-          <MoneyInput label="Stocks — current value" value={stocks} onChange={setStocks} />
-          <MoneyInput label="Property value (if owned)" value={property} onChange={setProperty} />
-          <Txt style={{ fontSize: 14, fontWeight: '600', color: C.inkSoft, marginBottom: 6 }}>How do you feel about ups and downs?</Txt>
-          {[{ k: 'conservative', t: 'Play it safe', d: 'A drop would worry me' }, { k: 'moderate', t: 'Balanced', d: 'Some ups & downs are fine' }, { k: 'aggressive', t: 'Go for growth', d: 'I can ride out big swings' }].map((r) => (
-            <Pressable key={r.k} onPress={() => setRisk(r.k)} accessibilityRole="radio" accessibilityState={{ selected: risk === r.k }}
-              style={{ borderWidth: 1.5, borderColor: risk === r.k ? C.pine700 : C.paper200, backgroundColor: risk === r.k ? C.mint100 : C.white, borderRadius: R.md, padding: 12, marginBottom: 8 }}>
-              <Txt style={{ fontWeight: '700' }}>{r.t}</Txt><Small>{r.d}</Small>
-            </Pressable>
-          ))}
-          {err ? <Small style={{ color: C.red, marginTop: 8 }}>{err}</Small> : null}
-          <Gap h={SP.md} />
-          <Button title="Continue" onPress={() => s2(false)} loading={busy} />
-          <Button kind="ghost" title="Fill later" onPress={() => s2(true)} style={{ marginTop: 6 }} />
-        </Card>
+        <View style={{ marginTop: SP.lg, gap: 14 }}>
+          <H1>Your money in a month</H1>
+          <Soft>Rough numbers are perfect.</Soft>
+          <MoneyInput label={student ? 'Money you get each month' : 'What lands in your account each month'} hint={student ? 'Allowance, stipend, part-time — add it up.' : 'Take-home, after tax and PF.'} value={takeHome} onChange={setTakeHome} placeholder={student ? '10,000' : '60,000'} />
+          <MoneyInput label="What you spend in a month" hint="Rent, food, bills, EMIs, outings — a guess is fine." value={spend} onChange={setSpend} placeholder={student ? '7,000' : '40,000'} />
+          {spare != null && (
+            <Card tone={spare > 0 ? 'mint' : 'paper'}>
+              <Small noTr>{spare > 0 ? `You have about ${inr(spare * 100)} a month to make dreams happen.` : 'You spend about everything you earn — we’ll help you find room.'}</Small>
+            </Card>
+          )}
+          {!!err && <Small noTr style={{ color: C.red }}>{err}</Small>}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button title="Back" kind="secondary" onPress={() => setStep(1)} style={{ flex: 1 }} />
+            <Button title="Next" onPress={s2} loading={busy} disabled={!takeHome} style={{ flex: 1 }} />
+          </View>
+        </View>
       )}
 
       {step === 3 && (
-        <Card>
-          <H1 style={{ fontSize: 26 }}>Loans & insurance</H1>
-          <Soft style={{ marginTop: 4, marginBottom: SP.lg }}>{student ? 'Most students have none of these — tap “Fill later”. It won’t hurt your score.' : 'Last step — unlocks your full Money Health Score.'}</Soft>
-          <MoneyInput label="Home loan outstanding" value={hlOut} onChange={setHlOut} />
-          <MoneyInput label="Home loan EMI / month" value={hlEmi} onChange={setHlEmi} />
-          <MoneyInput label="Personal / car loan outstanding" value={plOut} onChange={setPlOut} />
-          <MoneyInput label="Its EMI / month" value={plEmi} onChange={setPlEmi} />
-          <MoneyInput label="Credit card outstanding" value={ccOut} onChange={setCcOut} />
-          <MoneyInput label="Total credit card limit" value={ccLimit} onChange={setCcLimit} />
-          <MoneyInput label="Term life cover (sum assured)" value={term} onChange={setTerm} hint="Pure term plans only." />
-          <MoneyInput label="Health cover (sum insured)" value={health} onChange={setHealth} hint="Include employer cover." />
-          {err ? <Small style={{ color: C.red, marginTop: 8 }}>{err}</Small> : null}
-          <Gap h={SP.md} />
-          <Button title="Show my plan" onPress={() => s3(false)} loading={busy} />
-          <Button kind="ghost" title="Fill later" onPress={() => s3(true)} style={{ marginTop: 6 }} />
-        </Card>
+        <View style={{ marginTop: SP.lg, gap: 14 }}>
+          <H1>What’s your dream?</H1>
+          <Soft>Pick one to start. You can add more later.</Soft>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {picks.map((p) => <Pill key={p.key} on={pick?.key === p.key} label={`${p.emoji} ${p.label}`} onPress={() => { setPick(p); setDreamName(p.name); }} />)}
+          </View>
+          {pick && (
+            <>
+              <Input label="Name it" value={dreamName} onChangeText={setDreamName} placeholder="e.g. Bali with friends" />
+              <MoneyInput label="Roughly what will it cost?" value={cost} onChange={setCost} placeholder="1,50,000" />
+              {dreamName.trim().length >= 3 && <PriceGuide text={dreamName} onPick={setCost} />}
+              <Small style={{ fontWeight: '700' }}>When do you want it?</Small>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{WHEN.map((w) => <Pill key={w.m} on={months === w.m} label={w.label} onPress={() => setMonths(w.m)} />)}</View>
+            </>
+          )}
+          {!!err && <Small noTr style={{ color: C.red }}>{err}</Small>}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button title="Back" kind="secondary" onPress={() => setStep(2)} style={{ flex: 1 }} />
+            <Button title="Show my plan" onPress={s3} loading={busy} disabled={!pick || !cost} style={{ flex: 1 }} />
+          </View>
+        </View>
+      )}
+
+      {step === 4 && item && (
+        <View style={{ marginTop: SP.lg, gap: 14 }}>
+          <Card tone="dark">
+            <Tiny style={{ color: C.mint300, fontWeight: '700', textTransform: 'uppercase' }}>Your plan{name ? `, ${name.split(' ')[0]}` : ''}</Tiny>
+            <Txt noTr style={{ fontFamily: FONT.display, fontSize: 26, color: C.white, marginTop: 6 }}>{item.name}</Txt>
+            {item.adjustedTarget != null ? (
+              <>
+                <Small noTr style={{ color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>{inr(item.adjustedTarget)} · done by {item.status === 'achieved' ? 'now' : prettyMonth(item.projectedDate || item.targetDate, lang)}</Small>
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+                  <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: R.md, padding: 12 }}><Tiny style={{ color: 'rgba(255,255,255,0.6)' }}>Put aside</Tiny><Txt noTr style={{ fontFamily: FONT.display, fontSize: 22, color: C.mint300 }}>{inr(item.allocated || item.need)}/mo</Txt></View>
+                  <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: R.md, padding: 12 }}><Tiny style={{ color: 'rgba(255,255,255,0.6)' }}>Each week</Tiny><Txt noTr style={{ fontFamily: FONT.display, fontSize: 22, color: C.mint300 }}>{inr(Math.round(((item.allocated || item.need) * 12) / 52 / 1000) * 1000)}</Txt></View>
+                </View>
+                {item.status !== 'on_track' && item.levers?.[0] && <Small noTr style={{ color: 'rgba(255,255,255,0.8)', marginTop: 10 }}>→ {item.levers[0].label}</Small>}
+              </>
+            ) : <Small noTr style={{ color: 'rgba(255,255,255,0.8)' }}>{item.summary}</Small>}
+          </Card>
+          {item.loanMix && <LoanMixView m={item.loanMix} />}
+          <Card>
+            <Txt style={{ fontWeight: '700' }}>What PayWatch does from here</Txt>
+            <Gap />
+            <Bullets items={['A 2-minute weekly check-in that moves your dream forward', 'Alerts before tax deadlines, renewals and when a dream slips', 'Tax, insurance and investing handled in the background, in plain words', 'Ask anything, in English or Hindi']} mark="✓" />
+          </Card>
+          {!!err && <Small noTr style={{ color: C.red }}>{err}</Small>}
+          <Button title="Continue" onPress={finish} loading={busy} />
+          <Tiny style={{ textAlign: 'center' }}>Educational planning — not investment advice.</Tiny>
+        </View>
       )}
     </Screen>
   );

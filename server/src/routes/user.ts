@@ -1,3 +1,5 @@
+import { segmentPush } from '../services/segment';
+import { accessFor } from '../services/access';
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, one } from '../db';
@@ -25,7 +27,8 @@ userRouter.get('/me', async (req: AuthedRequest, res) => {
     [req.userId]
   );
   if (!user) return res.status(404).json({ error: 'not_found' });
-  res.json(user);
+  // D-73: segment (what we push first) + paid access state for the clients' paywall.
+  res.json({ ...user, segment: segmentPush(user), access: await accessFor(req.userId!) });
 });
 
 const updateSchema = z.object({

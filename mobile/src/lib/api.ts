@@ -44,6 +44,9 @@ export async function clearTokens() {
 // Signed-out handler (set by the auth provider) — called when refresh fails.
 let onSignedOut: (() => void) | null = null;
 export const setSignedOutHandler = (fn: () => void) => { onSignedOut = fn; };
+// Paid from day 1 (D-73): a 402 means the plan isn't active → the auth provider re-checks and shows the paywall.
+let onPaymentRequired: (() => void) | null = null;
+export const setPaymentRequiredHandler = (fn: () => void) => { onPaymentRequired = fn; };
 
 export class ApiError extends Error {
   status: number; code: string;
@@ -94,6 +97,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     throw new ApiError(401, 'unauthorised', 'Your session has ended. Please sign in again.');
   }
   const data: any = await res.json().catch(() => ({}));
+  if (res.status === 402) onPaymentRequired?.();
   if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || friendly(res.status, data.error));
   return data as T;
 }

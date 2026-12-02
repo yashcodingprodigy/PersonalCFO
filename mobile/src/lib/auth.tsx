@@ -1,11 +1,13 @@
 // Session state for the app: signed out → login; signed in but onboarding not done → onboarding; else the app.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, clearTokens, get, getRefreshToken, loadTokens, setSignedOutHandler, setTokens, hasSession } from './api';
+import { api, clearTokens, get, getRefreshToken, loadTokens, setSignedOutHandler, setPaymentRequiredHandler, setTokens, hasSession } from './api';
 
 export interface Me {
   user_id: string; name?: string; email?: string; mobile?: string; email_verified?: boolean; language?: 'en' | 'hi';
   city?: string; state?: string; age?: number; employment_type?: string; annual_gross_income?: number; monthly_take_home?: number;
   dependents_count?: number; risk_appetite?: string; plan?: string; plan_status?: string; onboarding_status?: Record<string, string>;
+  segment?: { segment: string; filing: 'self' | 'ca'; plan: string; cycle: string; dreamOrder: string[] };
+  access?: { active: boolean; reason: string; until: string | null; paywallEnabled: boolean; employer: { name: string; sponsored: boolean; discount_pct: number } | null };
 }
 type Status = 'loading' | 'out' | 'in';
 interface Ctx {
@@ -14,6 +16,7 @@ interface Ctx {
   signOut: () => Promise<void>;
   refreshMe: () => Promise<Me | null>;
   needsOnboarding: boolean;
+  needsPlan: boolean;
 }
 const AuthCtx = createContext<Ctx>({} as Ctx);
 export const useAuth = () => useContext(AuthCtx);
@@ -28,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setSignedOutHandler(() => { setMe(null); setStatus('out'); });
+    setPaymentRequiredHandler(() => { refreshMe(); });   // a 402 anywhere → re-check access → paywall screen
     (async () => {
       await loadTokens();
       if (!hasSession()) { setStatus('out'); return; }
@@ -51,6 +55,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const needsOnboarding = !!me && (me.onboarding_status?.session_1 !== 'complete');
-  const value = useMemo(() => ({ status, me, signIn, signOut, refreshMe, needsOnboarding }), [status, me, signIn, signOut, refreshMe, needsOnboarding]);
+  // Paid from day 1 (D-73): no active plan → the paywall screen (informational in-app — store rules).
+  const needsPlan = !!me && !needsOnboarding && !!me.access && me.access.paywallEnabled && !me.access.active;
+  const value = useMemo(() => ({ status, me, signIn, signOut, refreshMe, needsOnboarding, needsPlan }), [status, me, signIn, signOut, refreshMe, needsOnboarding, needsPlan]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
