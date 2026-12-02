@@ -9,6 +9,9 @@ export const pool = new Pool({
   max: Number(process.env.DB_POOL_MAX) || 10,
   ssl: isLocalDb ? undefined : { rejectUnauthorized: false },
 });
+// An idle client losing its connection (DB restart, pooler recycle) emits 'error' on the pool; unhandled, that
+// crashes the whole API. Log it — the pool replaces the client on the next query.
+pool.on('error', (e) => console.warn('[db] idle client error:', e.message));
 
 export async function query<T = any>(text: string, params: any[] = []): Promise<T[]> {
   const res = await pool.query(text, params);

@@ -86,6 +86,7 @@ export const DIMENSION_LABELS: Record<string, string> = {
 
 export const CATEGORY_LABELS: Record<string, string> = {
   food_dining: 'Food & dining',
+  rent: 'Rent & housing',
   transport: 'Transport',
   entertainment: 'Entertainment',
   shopping: 'Shopping',

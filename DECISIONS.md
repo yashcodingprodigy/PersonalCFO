@@ -424,6 +424,18 @@ apps need in-app purchase / Play Billing (or alternative billing) before store l
 in the app is likely to be rejected. Existing non-paying accounts now see the paywall (demo personas exempt; grant
 pilots with `/v1/cron/grant-access`).
 
+**D-74  Fresh demo + full end-to-end check across many kinds of accounts — Dec 2026.** The Aarav demo had piled up
+other visitors' dreams, chats and alerts because only the profile was reset. Now: (1) every demo login wipes everything the
+persona owns and re-seeds dreams, 3 months of transactions and a check-in streak; (2) new default demo **Riya Kapoor**
+(25, first job, Pune — our first-customer persona) with a demo picker (Aarav, Priya, Sneha, Arjun); (3) `scripts/e2e.ts`
+runs ~3,000 checks over 16 personas + 8 edge accounts on a real Postgres. **Bugs it found and fixed:** `/v1/cron`,
+`/v1/public` (shared plans) and `/v1/billing/webhook` were answered 401 by the `/v1`-mounted routers' `requireAuth` (so the
+daily cron and funnel endpoint never worked in production) → mounted first; rent paid by UPI/transfer was categorised as a
+"transfer" and left out of spending (inflating free cash and savings rate for every renter) → new `rent` category; advance-tax
+due dates showed a day early on servers not on UTC; tax story told salaried people "nothing has been deducted" → TDS wording;
+score could hit 100 with no spending data → unknown savings rate counts as neutral 40; loan path now shows only for homes or
+dreams that don't fit; past target dates get a "pick a new date" lever; an idle DB connection error no longer crashes the API.
+
 ---
 
 ## E. Reversals / revisits log

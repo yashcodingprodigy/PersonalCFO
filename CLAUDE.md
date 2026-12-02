@@ -3,14 +3,14 @@
 > Single source of truth for the PayWatch project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **1 Dec 2026** (Dec: **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by PayWatch + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **2 Dec 2026** (Dec: **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by PayWatch + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-73). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-74). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** PayWatch is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -108,8 +108,12 @@ PayWatch/
 - **Auth (Oct 2026):** **email OTP is the primary real-user login** (`/auth/email/send|verify`, via Resend) because
   Indian SMS OTP needs TRAI DLT registration (needs an incorporated company). Only OTP-proven emails
   (`users.email_verified`) can log in; a verified login email is locked in Settings; `users.mobile` is now nullable.
-  **One-tap demo** `POST /auth/demo` logs into persona Aarav (+919000000001, re-seeded each login, CFO plan; disable
-  with `DEMO_LOGIN=off`). Mobile OTP (+91) still exists for existing/legacy accounts. JWT 15-min access + 90-day rotating refresh.
+  **One-tap demo** `POST /auth/demo` logs into **Riya Kapoor** (+919000000016, 25, first job in Pune — the "Daisy"
+  persona; Dec 2026) or another persona via `{persona:'aarav'|'priya'|'sneha'|'arjun'|'rohan'}` (`GET /auth/demo/personas`;
+  web login + mobile login show the picker). **Every demo login wipes everything the persona owns** (`personaSeed.wipePersonaData`:
+  every table with a `user_id` except users/profiles/auth/audit/consents/product_events) and re-seeds profile, dreams
+  (persona's own or `defaultDreams` by life stage, with goal-type inflation meta), 3 months of categorised transactions and a
+  past check-in streak (this week left open). CFO plan; disable with `DEMO_LOGIN=off`; `DEMO_MOBILE` overrides the default. Mobile OTP (+91) still exists for existing/legacy accounts. JWT 15-min access + 90-day rotating refresh.
   **Security:** schema.sql ends with an idempotent block enabling RLS on every owned public table and revoking
   Supabase `anon`/`authenticated` access (the app connects as table owner, so it bypasses RLS) — keep it LAST. Tokens in `localStorage`
   (`paywatch_access` / `paywatch_refresh`). OTP is **never** returned to the client — read from Railway
@@ -669,6 +673,16 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 - Keep every money feature inside the education/organisation lane; tax features stay "prepare + guide
   self-file"; add disclaimers on new surfaces.
 - Verify with `cd server && npx tsc --noEmit` and `cd web && npx tsc --noEmit` after changes.
+- **E2E (Dec 2026):** `server/scripts/e2e.ts` — re-seeds all 16 personas + 8 edge accounts (zero income, overspender,
+  ultra-rich, past-dated/achieved/₹1 dreams, bare student, Hindi user, unpaid newcomer, discount employee), hits every user
+  endpoint and checks: 200s, no NaN/undefined/Infinity text, plan allocations ≤ free cash, loan mix adds up, tax story total =
+  headline, score 0–100, check-in adds/edits without double counting, share link public→revoked, paywall 402s, quick
+  onboarding allowed calls, segment, employer sponsored seat + 25% discount + subscribe/invoice/cancel, demo login reset,
+  ITR pack is a zip. Run against a local Postgres: `DATABASE_URL=… CRON_SECRET=test-cron RATE_LIMIT=off npx tsx src/index.ts`
+  then `DATABASE_URL=… CRON_SECRET=test-cron npx tsx scripts/e2e.ts` (`E2E_REPORT=1` prints a per-account summary).
+  `RATE_LIMIT=off` only works outside production. Last run: 2,995 checks, 0 failed.
+- **Route order gotcha:** routers mounted at `/v1` (insights, compliance) call `requireAuth` for every path they see, so any
+  route WITHOUT a user token (`/v1/cron`, `/v1/billing/webhook`, `/v1/public`) must be mounted BEFORE them in `index.ts`.
 - **Test suite:** `cd server && npm test` runs **277 assertions** (incl. `growth.test.ts`: segments, loan mix/EMI, check-in streaks, access rules, employer pricing, share text) (incl. `taxstory.test.ts`: tax-story maths, break-even, confidence, ZIP validity, CA intent) (incl. `analytics.test.ts`: funnel maths + new dream quick-picks) (incl. `dreamdraft.test.ts`) (incl. `marketdeck.test.ts`) (incl. `visuals.test.ts`: dream match, cost split, savings path, Hindi labels, trigger gate) (incl. `market.test.ts`: impacts, news themes, RSS parse, source gating) (incl. `lang.test.ts`: reply-language detection) (incl. `fileparse.test.ts`: CSV/holdings/capital-gains server parsing) (+ `translate.test.ts`: chunking, truncated-reply salvage, failure fallback) (incl. `brain.test.ts`, 44 checks: money map, planning maths
   round-trips, dreams waterfall, cascade, affordability, life events, next-moves ranking, engine-agreement) across `test/*.ts` (the script loops
   every file): `calc` (tax/filing/score/networth math + edge cases), `engines` (score dimensions, ITR

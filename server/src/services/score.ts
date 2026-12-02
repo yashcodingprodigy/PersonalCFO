@@ -279,11 +279,14 @@ export function computeScore(p: ProfileData): ScoreResult {
     tax_efficiency: taxEfficiencyScore(p),
   };
   const active = Object.values(dims).filter((d) => d.available);
-  const totalWeight = active.reduce((s, d) => s + d.weight, 0);
+  // Savings rate is the core number. If it's unknown (no spending entered), it counts as a neutral 40 instead of
+  // being dropped — otherwise someone who entered almost nothing could score 100 from "no debt" alone (Dec 2026 fix).
+  const scored = dims.savings_rate.available || !p.user.monthly_take_home ? active : [...active, { ...dims.savings_rate, score: 40 }];
+  const totalWeight = scored.reduce((s, d) => s + d.weight, 0);
   const score =
     totalWeight === 0
       ? 0
-      : Math.round(active.reduce((s, d) => s + d.score * d.weight, 0) / totalWeight);
+      : Math.round(scored.reduce((s, d) => s + d.score * d.weight, 0) / totalWeight);
   return { score: clamp(score), dimensions: dims };
 }
 

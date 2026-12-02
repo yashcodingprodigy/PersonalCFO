@@ -200,9 +200,17 @@ authRouter.post('/email/verify', rateLimit({ windowMs: 60_000, max: 10, keyPrefi
 // POST /auth/demo — one-tap login into the demo persona (fake data only).
 // The persona is re-seeded on every demo login, so each visitor starts from a
 // clean, fully-onboarded CFO-plan account and nobody's edits leak to the next.
-authRouter.post('/demo', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'demo' }), async (_req, res) => {
+// GET /auth/demo/personas — the demo picker (fake people only).
+authRouter.get('/demo/personas', (_req, res) => {
+  if (!config.demoLoginEnabled) return res.json([]);
+  res.json(PERSONAS.filter((p) => p.key).map((p) => ({ key: p.key, name: p.name.split(' ')[0], age: p.age, city: p.city, blurb: p.blurb, default: p.mobile === config.demoMobile })));
+});
+
+authRouter.post('/demo', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'demo' }), async (req, res) => {
   if (!config.demoLoginEnabled) return res.status(404).json({ error: 'demo_disabled', message: 'Demo login is not available.' });
-  const persona = PERSONAS.find((p) => p.mobile === config.demoMobile);
+  // Optional {persona:'riya'|'aarav'|'priya'|…} picks another fake persona; default = DEMO_MOBILE (Riya, first earner).
+  const key = String(req.body?.persona || '').toLowerCase().slice(0, 20);
+  const persona = (key && PERSONAS.find((p) => p.key === key)) || PERSONAS.find((p) => p.mobile === config.demoMobile);
   if (!persona) return res.status(500).json({ error: 'demo_misconfigured', message: 'Demo account is not configured.' });
 
   // Show the full product in the demo: CFO plan, active.

@@ -55,10 +55,10 @@ export default function Login() {
   }
 
   // One-tap demo: logs into a sample account (fake data) — no OTP needed.
-  async function tryDemo() {
+  async function tryDemo(persona?: string) {
     setErr(''); setBusy(true);
     try {
-      const res = await api('/auth/demo', { method: 'POST', body: '{}' });
+      const res = await api('/auth/demo', { method: 'POST', body: JSON.stringify(persona ? { persona } : {}) });
       clearCache();
       setTokens(res.access_token, res.refresh_token);
       router.push('/dashboard');
@@ -97,12 +97,18 @@ export default function Login() {
 
           {/* One-tap demo — sample account, no OTP */}
           <button
-            type="button" onClick={tryDemo} disabled={busy}
+            type="button" onClick={() => tryDemo()} disabled={busy}
             className="mt-6 w-full rounded-xl border-2 border-mint-500 bg-mint-100/60 px-4 py-3 text-left hover:bg-mint-100 transition disabled:opacity-60"
           >
             <span className="block text-sm font-bold text-pine-900">{busy ? 'Opening demo…' : 'Explore the live demo →'}</span>
-            <span className="block text-xs text-ink-soft mt-0.5">One tap, no sign-up. A sample account with example data.</span>
+            <span className="block text-xs text-ink-soft mt-0.5">One tap, no sign-up. Riya, 25, first job in Pune — example data, fresh every time.</span>
           </button>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-ink-faint items-center">
+            Or try:
+            {[['aarav', 'Aarav · techie, 26'], ['priya', 'Priya · family, 34'], ['sneha', 'Sneha · student, 22'], ['arjun', 'Arjun · 52, near retirement']].map(([k, l]) => (
+              <button key={k} type="button" disabled={busy} onClick={() => tryDemo(k)} className="rounded-full border border-paper-200 px-2.5 py-1 hover:border-pine-600 text-ink-soft">{l}</button>
+            ))}
+          </div>
           <div className="flex items-center gap-3 mt-6 text-xs text-ink-faint">
             <span className="h-px flex-1 bg-paper-200" />or sign in<span className="h-px flex-1 bg-paper-200" />
           </div>

@@ -73,7 +73,12 @@ export function taxStory(p: ProfileData, docTypes: string[] = []): TaxStory {
   const sentence =
     status === 'no_tax' ? `You owe no income tax for FY ${f.fy}. At your income, the ${f.recommendedRegime} regime's rebate covers you fully.`
     : status === 'refund' ? `You'll pay about ${R(total)} in tax for FY ${f.fy} (≈ ${R(Math.round(total / 12))} a month). ${R(rec.taxesPaid)} has already been deducted, so about ${R(rp)} should come back to you as a refund.`
-    : status === 'payable' ? `You'll pay about ${R(total)} in tax for FY ${f.fy} (≈ ${R(Math.round(total / 12))} a month). ${rec.taxesPaid > 0 ? `${R(rec.taxesPaid)} is already paid, so` : 'Nothing has been deducted yet, so'} about ${R(-rp)} is still to pay.`
+    : status === 'payable' ? `You'll pay about ${R(total)} in tax for FY ${f.fy} (≈ ${R(Math.round(total / 12))} a month). ${rec.taxesPaid > 0
+        ? `${R(rec.taxesPaid)} is already paid, so about ${R(-rp)} is still to pay.`
+        : ['salaried', 'both'].includes(String(p.user.employment_type))
+          // Salaried: TDS is almost always being deducted — we just don't have the numbers yet (Dec 2026 wording fix).
+          ? 'Your employer normally deducts this from your salary every month (TDS). Add a payslip or Form 16 so I can check how much is already paid.'
+          : `No tax payments are recorded yet — pay it as advance tax through the year (15 Jun, 15 Sep, 15 Dec, 15 Mar) to avoid interest.`}`
     : `You'll pay about ${R(total)} in tax for FY ${f.fy}, and what's already been deducted covers it. Nothing more to pay, no refund due.`;
 
   // What PayWatch's choices save: picking the cheaper regime + the deductions claimed in it.

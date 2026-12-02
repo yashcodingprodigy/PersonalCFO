@@ -23,13 +23,60 @@ export interface Persona {
   liabilities: any;
   insurance: any;
   tax_data: any;
+  // Demo extras (Dec 2026): seeded fresh on every demo login so a demo never inherits old edits/chats.
+  key?: string;                      // short id for the demo picker (POST /auth/demo {persona})
+  dreams?: DemoDream[];              // defaults by life stage if omitted (see defaultDreams)
+  checkinStreak?: number;            // past weeks with a "yes, I saved" check-in
+}
+export interface DemoDream { goal_type: string; name: string; kind: string; priority: 1 | 2 | 3; target: number; months: number; saved?: number }
+
+/** Sensible dreams for personas that don't list their own (by life stage). */
+export function defaultDreams(p: Persona): DemoDream[] {
+  const th = p.monthly_take_home;
+  const exp = Number(p.assets?.monthly_expenses) || Math.round(th * 0.6);   // safety net = 6 months of SPENDING (engine rule)
+  if (p.employment_type === 'student') return [
+    { goal_type: 'custom', name: 'New laptop', kind: 'purchase', priority: 2, target: R(70000), months: 8, saved: R(8000) },
+    { goal_type: 'custom', name: 'Goa trip with friends', kind: 'experience', priority: 3, target: R(25000), months: 5 },
+  ];
+  if (p.age >= 50) return [
+    { goal_type: 'retirement', name: 'Retirement top-up', kind: 'growth', priority: 2, target: Math.max(L(50), exp * 12 * 5), months: Math.max(60, (62 - p.age) * 12) },
+    { goal_type: 'custom', name: 'Parents’ / own health cover top-up', kind: 'family', priority: 1, target: L(1), months: 6 },
+  ];
+  if (p.age >= 31) return [
+    ...(p.dependents_count > 0 ? [{ goal_type: 'child_education', name: 'Children’s education', kind: 'family', priority: 1 as const, target: L(25), months: 120, saved: L(2) }] : []),
+    { goal_type: 'emergency_fund', name: 'Emergency fund', kind: 'safety', priority: 1, target: exp * 6, months: 12, saved: Math.round(exp * 1.5) },
+    { goal_type: 'custom', name: 'Family trip to Kerala', kind: 'experience', priority: 2, target: L(1.5), months: 9 },
+  ];
+  return [
+    { goal_type: 'custom', name: 'Bali trip', kind: 'experience', priority: 2, target: L(1.2), months: 10, saved: R(15000) },
+    { goal_type: 'emergency_fund', name: 'Emergency fund', kind: 'safety', priority: 1, target: exp * 6, months: 18, saved: exp },
+    { goal_type: 'home_purchase', name: 'Home down payment', kind: 'purchase', priority: 2, target: L(8), months: 60 },
+  ];
 }
 
 export const ONBOARDING_DONE = JSON.stringify({ session_1: 'complete', session_2: 'complete', session_3: 'complete' });
 
 export const PERSONAS: Persona[] = [
   {
-    mobile: '+919000000001', name: 'Aarav Sharma', age: 26, city: 'Bengaluru', state: 'Karnataka',
+    // DEFAULT DEMO (Dec 2026): our first customer — "Daisy", a 22–30 first earner. Fresh every demo login.
+    key: 'riya', mobile: '+919000000016', name: 'Riya Kapoor', age: 25, city: 'Pune', state: 'Maharashtra',
+    employment_type: 'salaried', risk_appetite: 'moderate', annual_gross_income: L(9.5), monthly_take_home: R(64000),
+    dependents_count: 0, plan: 'starter', plan_status: 'trial',
+    blurb: 'First job (2 yrs), rents in Pune, small SIP, dreams of Bali + an MBA abroad (education-loan path) — the Daisy persona.',
+    assets: { savings_balance: R(85000), liquid_funds: R(20000), fd_total: 0, epf: R(70000), ppf: 0, nps: 0,
+      mutual_funds: { value: R(48000), monthly_sip: R(3000) }, stocks: 0, gold: 0, property: 0, monthly_expenses: R(40000) },
+    liabilities: { credit_cards: [{ outstanding: R(14000), limit: L(1) }] },
+    insurance: { health: [{ sum_insured: L(3), employer_provided: true }], term: [] },
+    tax_data: { regime: 'new', epf_contribution_annual: R(43200), rent_paid_annual: R(180000) },
+    dreams: [
+      { goal_type: 'custom', name: 'Bali trip with friends', kind: 'experience', priority: 2, target: L(1.2), months: 10, saved: R(18000) },
+      { goal_type: 'custom', name: 'MBA abroad', kind: 'growth', priority: 2, target: L(30), months: 36, saved: R(20000) },
+      { goal_type: 'emergency_fund', name: 'Emergency fund', kind: 'safety', priority: 1, target: L(2.4), months: 18, saved: R(40000) },
+    ],
+    checkinStreak: 3,
+  },
+  {
+    key: 'aarav', mobile: '+919000000001', name: 'Aarav Sharma', age: 26, city: 'Bengaluru', state: 'Karnataka',
     employment_type: 'salaried', risk_appetite: 'aggressive', annual_gross_income: L(28), monthly_take_home: R(175000),
     dependents_count: 0, plan: 'starter', plan_status: 'trial',
     blurb: 'High-earning single techie, no dependents (no term needed), aggressive investor, new-regime tax.',
@@ -40,7 +87,7 @@ export const PERSONAS: Persona[] = [
     tax_data: { regime: 'new', epf_contribution_annual: L(1.8), elss_annual: 0 },
   },
   {
-    mobile: '+919000000002', name: 'Priya Nair', age: 34, city: 'Mumbai', state: 'Maharashtra',
+    key: 'priya', mobile: '+919000000002', name: 'Priya Nair', age: 34, city: 'Mumbai', state: 'Maharashtra',
     employment_type: 'salaried', risk_appetite: 'moderate', annual_gross_income: L(18), monthly_take_home: R(115000),
     dependents_count: 2, plan: 'cfo', plan_status: 'active',
     blurb: 'Married, 2 kids, home loan, ZERO term cover — should flag the #1 high-priority insurance gap. CFO (Plus) plan.',
@@ -51,7 +98,7 @@ export const PERSONAS: Persona[] = [
     tax_data: { regime: 'old', epf_contribution_annual: L(1.5), ppf_annual: L(1), home_loan_interest_annual: L(2), home_loan_principal_annual: L(1.2), health_premium_self_annual: R(25000) },
   },
   {
-    mobile: '+919000000003', name: 'Rohan Mehta', age: 41, city: 'New Delhi', state: 'Delhi',
+    key: 'rohan', mobile: '+919000000003', name: 'Rohan Mehta', age: 41, city: 'New Delhi', state: 'Delhi',
     employment_type: 'business', risk_appetite: 'moderate', annual_gross_income: L(45), monthly_take_home: R(300000),
     dependents_count: 3, plan: 'cfo', plan_status: 'active',
     blurb: 'Business owner, ~₹5Cr net worth heavily concentrated in property → diversification penalty; term gap vs 25x.',
@@ -62,7 +109,7 @@ export const PERSONAS: Persona[] = [
     tax_data: { regime: 'old', nps_80ccd1b_annual: R(50000), health_premium_self_annual: R(35000), health_premium_parents_annual: R(50000), parents_senior: true, ppf_annual: L(1.5) },
   },
   {
-    mobile: '+919000000004', name: 'Sneha Reddy', age: 22, city: 'Hyderabad', state: 'Telangana',
+    key: 'sneha', mobile: '+919000000004', name: 'Sneha Reddy', age: 22, city: 'Hyderabad', state: 'Telangana',
     employment_type: 'student', risk_appetite: 'conservative', annual_gross_income: L(3), monthly_take_home: R(25000),
     dependents_count: 0, plan: 'starter', plan_status: 'trial',
     blurb: 'Student/intern — insurance & tax dimensions should be EXCLUDED; invest framing = start small / index funds.',
@@ -114,7 +161,7 @@ export const PERSONAS: Persona[] = [
     tax_data: { regime: 'new' },
   },
   {
-    mobile: '+919000000009', name: 'Arjun Patel', age: 52, city: 'Surat', state: 'Gujarat',
+    key: 'arjun', mobile: '+919000000009', name: 'Arjun Patel', age: 52, city: 'Surat', state: 'Gujarat',
     employment_type: 'business', risk_appetite: 'conservative', annual_gross_income: L(60), monthly_take_home: R(350000),
     dependents_count: 2, plan: 'cfo', plan_status: 'active',
     blurb: 'High net worth (~₹6.5Cr) but low equity / property+gold heavy; retirement & estate-planning focus. CFO plan.',

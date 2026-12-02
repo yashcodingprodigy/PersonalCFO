@@ -427,7 +427,8 @@ export function taxCopilot(p: ProfileData): TaxCopilot {
   ];
   const instalments = dates.map((d) => {
     const yr = d.month === 2 ? y + 1 : y;
-    const due = new Date(yr, d.month, d.day);
+    // Build the date in UTC so the ISO date stays the 15th whatever the server's time zone (was showing "14 Dec" in IST).
+    const due = new Date(Date.UTC(yr, d.month, d.day));
     const days = (due.getTime() - now.getTime()) / (24 * 3600 * 1000);
     const status: 'paid_window' | 'due_soon' | 'upcoming' | 'passed' =
       days < -3 ? 'passed' : days <= 15 ? 'due_soon' : days <= 45 ? 'upcoming' : 'paid_window';

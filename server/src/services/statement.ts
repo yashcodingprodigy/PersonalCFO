@@ -19,7 +19,7 @@ const inr = inrIN;
 const CATEGORY_LABELS: Record<string, string> = {
   food_dining: 'Food & dining', transport: 'Transport', entertainment: 'Entertainment',
   shopping: 'Shopping', utilities: 'Utilities & bills', health: 'Health', education: 'Education',
-  emi: 'Loan EMIs', investments: 'Investments & insurance', transfers: 'Transfers',
+  emi: 'Loan EMIs', rent: 'Rent & housing', investments: 'Investments & insurance', transfers: 'Transfers',
   atm_cash: 'ATM / cash', salary: 'Salary', unknown: 'Other / uncategorised',
 };
 const DISCRETIONARY = new Set(['food_dining', 'entertainment', 'shopping']);

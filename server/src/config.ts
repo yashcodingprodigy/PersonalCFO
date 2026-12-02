@@ -49,7 +49,7 @@ export const config = {
   // registration (needs an incorporated entity), so this is how reviewers/
   // mentors try the app until then.
   demoLoginEnabled: (process.env.DEMO_LOGIN || 'on') !== 'off',
-  demoMobile: process.env.DEMO_MOBILE || '+919000000001',
+  demoMobile: process.env.DEMO_MOBILE || '+919000000016', // Riya (first earner); Aarav = +919000000001
 };
 
 // Fail fast in production if signing secrets were left at their dev defaults —

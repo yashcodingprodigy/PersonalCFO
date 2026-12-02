@@ -75,6 +75,7 @@ export function categorise(description: string): string {
     [/BESCOM|AIRTEL|JIO|BWSSB|ELECTRICITY|BROADBAND|DTH|GAS/i, 'utilities'],
     [/PHARM|1MG|APOLLO|PRACTO|HOSPITAL|CLINIC|LAB/i, 'health'],
     [/SCHOOL|COURSERA|UDEMY|UNIVERSITY|TUITION|FEES/i, 'education'],
+    [/\bRENT\b|LANDLORD|NOBROKER|HOUSE ?RENT|PG RENT|SOCIETY MAINT|MAINTENANCE CHARGE/i, 'rent'],   // before transfers: rent via UPI is spending
     [/ATM|CASH/i, 'atm_cash'],
     [/UPI|IMPS|TRANSFER/i, 'transfers'],
   ];

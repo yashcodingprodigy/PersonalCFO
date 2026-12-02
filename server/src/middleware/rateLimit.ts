@@ -6,6 +6,8 @@ const buckets = new Map<string, number[]>();
 
 export function rateLimit(opts: { windowMs: number; max: number; keyPrefix: string }) {
   return (req: Request, res: Response, next: NextFunction) => {
+    // Local end-to-end runs only (scripts/e2e.ts fires thousands of calls from one IP). Never in production.
+    if (process.env.RATE_LIMIT === 'off' && process.env.NODE_ENV !== 'production') return next();
     const key = `${opts.keyPrefix}:${req.ip}`;
     const now = Date.now();
     const hits = (buckets.get(key) || []).filter((t) => now - t < opts.windowMs);

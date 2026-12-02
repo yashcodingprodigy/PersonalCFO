@@ -84,6 +84,12 @@ app.use(['/v1/score', '/v1/actions', '/v1/goals', '/v1/brain', '/v1/qa', '/v1/re
   '/v1/records', '/v1/files', '/v1/voice', '/v1/checkin', '/v1/share', '/v1/aa', '/v1/user/ca', '/v1/user/itr-pack',
   '/v1/networth', '/v1/tax', '/v1/insurance', '/v1/invest', '/v1/market', '/v1/statements', '/v1/holdings',
   '/v1/transactions', '/v1/spend', '/v1/context'], requirePaid);
+// Routes WITHOUT a user token must be mounted before the routers mounted at '/v1' (insights, compliance),
+// whose router-level requireAuth would otherwise answer 401 for every unknown /v1/* path. (Dec 2026 fix:
+// /v1/cron was being shadowed — cron runs and the funnel endpoint returned 401.)
+app.use('/v1/cron', cronRouter);                      // secret-protected (x-cron-key)
+app.use('/v1/billing/webhook', billingWebhookRouter); // Razorpay → HMAC-verified
+app.use('/v1/public', publicRouter);                  // shared plan links
 app.use('/v1/auth', authRouter);
 app.use('/v1/ca', caRouter);
 app.use('/v1/user', userRouter);
@@ -95,11 +101,9 @@ app.use('/v1/brain', brainRouter);   // money brain: map, dreams plan, next move
 app.use('/v1/voice', voiceRouter);   // ElevenLabs TTS/STT proxy (falls back to device voice)
 app.use('/v1/i18n', i18nRouter);     // Hindi translation with shared cache
 app.use('/v1/qa', qaRouter);
-app.use('/v1/billing/webhook', billingWebhookRouter); // Razorpay → HMAC-verified, no user auth
 app.use('/v1/billing', billingRouter);
 app.use('/v1/checkin', checkinRouter);   // weekly check-in (D-73)
 app.use('/v1/share', shareRouter);       // WhatsApp plan share (D-73)
-app.use('/v1/public', publicRouter);     // unauthenticated: shared plan links
 app.use('/v1', complianceRouter);     // /data/export /user/me(DELETE) /consents
 app.use('/v1/aa', aaRouter);
 app.use('/v1/reports', reportsRouter);
@@ -107,7 +111,6 @@ app.use('/v1/alerts', alertsRouter);
 app.use('/v1/documents', documentsRouter);
 app.use('/v1/records', recordsRouter);   // monthly financial records (payslip/statement/holdings…)
 app.use('/v1/files', filesRouter);       // server-side file parsing for the native apps
-app.use('/v1/cron', cronRouter);   // secret-protected (x-cron-key), not requireAuth
 
 // 404
 app.use((_req, res) => res.status(404).json({ error: 'not_found' }));

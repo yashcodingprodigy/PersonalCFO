@@ -94,10 +94,19 @@ export async function runBrain(userId: string, langOverride?: Lang): Promise<Bra
   const opts: PlanOptions = { spendByCategory, lang, autoEarmark: true };
   const plan = planDreams(map, dreams, opts);
   // Big dreams (home / studies / vehicle / business) also get a save + loan path (D-73).
+  // Shown only where it helps: homes (usually bought with a loan) and dreams that don't fit by saving alone.
+  const todayIso = new Date().toISOString().slice(0, 10);
   for (const it of plan.items) {
     if (it.virtual) continue;
     const g = inp.goals.find((x: any) => String(x.goal_id) === it.id);
-    if (g) it.loanMix = loanMix({ goal_type: g.goal_type, name: g.name }, it, map, lang);
+    if (!g) continue;
+    const lm = it.status === 'achieved' ? null : loanMix({ goal_type: g.goal_type, name: g.name }, it, map, lang);
+    it.loanMix = lm && (lm.category === 'home' || it.status === 'stretch' || it.status === 'needs_tradeoff') ? lm : null;
+    // A target date in the past: say so plainly instead of asking for the whole amount this month.
+    const td = g.target_date ? new Date(g.target_date).toISOString().slice(0, 10) : null;
+    if (td && td < todayIso && it.status !== 'achieved') {
+      it.levers.unshift({ kind: 'extend', label: lang === 'hi' ? 'आपकी चुनी तारीख निकल चुकी है — नई तारीख चुनें, मैं प्लान दोबारा बना दूँगा।' : 'The date you picked has passed — set a new date and I’ll re-plan it.' });
+    }
   }
   const events = detectLifeEvents(txns, map.takeHome, lang);
   const actions = generateActions(p);

@@ -40,9 +40,9 @@ export default function Login() {
       await signIn(res);
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
-  async function demo() {
+  async function demo(persona?: string) {
     setErr(''); setDemoBusy(true);
-    try { const res: any = await api('/auth/demo', { method: 'POST', body: {} }); await signIn(res); }
+    try { const res: any = await api('/auth/demo', { method: 'POST', body: persona ? { persona } : {} }); await signIn(res); }
     catch (e: any) { setErr(e.message); } finally { setDemoBusy(false); }
   }
 
@@ -81,8 +81,13 @@ export default function Login() {
         )}
       </Card>
       <Gap h={SP.lg} />
-      <Button kind="secondary" title={t('login.demo')} icon="sparkles-outline" onPress={demo} loading={demoBusy} />
-      <Tiny style={{ textAlign: 'center', marginTop: 8 }}>Demo data only — a sample person’s finances, reset every time.</Tiny>
+      <Button kind="secondary" title={t('login.demo')} icon="sparkles-outline" onPress={() => demo()} loading={demoBusy} />
+      <Tiny style={{ textAlign: 'center', marginTop: 8 }}>Demo data only — Riya, 25, first job. Reset every time.</Tiny>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 8 }}>
+        {[['aarav', 'Aarav · techie'], ['priya', 'Priya · family'], ['sneha', 'Sneha · student'], ['arjun', 'Arjun · 52']].map(([k, l]) => (
+          <Pressable key={k} disabled={demoBusy} onPress={() => demo(k)} style={{ borderWidth: 1, borderColor: C.paper200, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}><Tiny noTr>{l}</Tiny></Pressable>
+        ))}
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 28 }}>
         <Pressable onPress={() => router.push('/legal/terms')}><Tiny style={{ textDecorationLine: 'underline' }}>Terms</Tiny></Pressable>
         <Pressable onPress={() => router.push('/legal/privacy')}><Tiny style={{ textDecorationLine: 'underline' }}>Privacy</Tiny></Pressable>
