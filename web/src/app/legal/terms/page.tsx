@@ -54,8 +54,9 @@ export default function Terms() {
 
       <h2>7. Data</h2>
       <p>
-        Your data is handled per our Privacy Policy. You can export or delete it at any time. We process bank
-        data only via the RBI-regulated Account Aggregator framework under your revocable consent.
+        Your data is handled per our Privacy Policy. You can export or delete it at any time. Bank data comes
+        from statements you upload; Account Aggregator access, once available, will only ever be used with your
+        revocable consent.
       </p>
 
       <h2>8. Changes & termination</h2>

@@ -8,7 +8,7 @@ import { Button, Card, Screen, Soft, H3 } from '@/components/ui';
 const TITLES: Record<string, string> = { terms: 'Terms of use', privacy: 'Privacy policy', disclosures: 'Disclosures' };
 const SUMMARY: Record<string, string> = {
   terms: 'PayWatch is a financial education, organisation and tax-preparation tool. It does not give SEBI-registered investment advice, sell insurance itself, or replace a Chartered Accountant.',
-  privacy: 'Your data is used only to run PayWatch for you. Documents are encrypted, data is stored in India, we never sell it, and you can export or delete everything from Settings at any time.',
+  privacy: 'Your data is used only to run PayWatch for you. Saved documents are encrypted and stored in India; AI, voice and email providers process only what each feature needs. We never sell your data, and you can export or delete everything from Settings at any time. Full policy: paywatch.in/legal/privacy.',
   disclosures: 'Investment guidance is at asset-class / fund-category level only. Insurance is arranged through an IRDAI-licensed partner. Projections are illustrations, not guarantees.',
 };
 

@@ -10,7 +10,8 @@ export default function Privacy() {
       <ul>
         <li><strong>Identity:</strong> mobile number, name, city, age — to run your account and personalise calculations.</li>
         <li><strong>Financial data you enter:</strong> income, assets, loans, insurance, tax inputs — the entire product runs on this.</li>
-        <li><strong>Bank data via Account Aggregator:</strong> only with your explicit consent, only the scope you approve (balances, transactions, holdings — view only), fetched through the RBI-regulated AA framework. We never receive or store your bank credentials.</li>
+        <li><strong>Documents and statements you upload:</strong> bank statements, payslips, Form 16, policies and other records you choose to add. Files you save are stored encrypted (AES-256) and used only to run your plan and, if you ask, to share with your own CA.</li>
+        <li><strong>Bank data via Account Aggregator (not live yet):</strong> today bank data comes only from statements you upload. Automatic bank data through the RBI-regulated Account Aggregator framework will be offered only once we (or a regulated partner) are eligible, and only with your explicit consent for the scope you approve. We never ask for or store your bank credentials.</li>
         <li><strong>Usage data:</strong> which features you use, anonymised — to improve the product.</li>
       </ul>
 
@@ -24,11 +25,13 @@ export default function Privacy() {
       <h2>Service providers we use</h2>
       <p>
         To run PayWatch we rely on a small number of processors that handle data strictly on our instructions:
-        our cloud hosting &amp; database provider (Railway), our email provider (Resend, only if you add an email),
-        push-notification delivery (Google Firebase Cloud Messaging, only on the mobile app), and our payment
-        provider (Razorpay, for subscriptions). When you scan a statement, the file is parsed <strong>on your own
-        device</strong> using libraries loaded from a public CDN (Cloudflare) — the file itself never leaves your
-        device. We do not sell or rent your data to anyone.
+        application hosting (Railway); database and encrypted file storage (Supabase, India region); AI answers and
+        document reading (Anthropic — the text needed for your question or document is sent for processing and is
+        not used to train their models); voice (ElevenLabs and Sarvam AI, only when you use voice); email (Resend);
+        push notifications (Google Firebase Cloud Messaging, mobile app only); and payments (Razorpay). On the
+        website, a bank statement scan is parsed in your browser; on the mobile app and for documents you choose to
+        save (Monthly records, Vault, insurance policies, CA sharing), files are sent to our servers and stored
+        encrypted. We do not sell or rent your data to anyone.
       </p>
 
       <h2>Where your data lives</h2>
@@ -37,7 +40,7 @@ export default function Privacy() {
         at rest by our hosting and database providers. Depending on the hosting region in use, some processing may
         occur on servers outside India; where that happens it is done under the safeguards permitted by the DPDP
         Act. We are working toward an India-region deployment for full data residency. Passwords are not used
-        (mobile-OTP login); OTPs and session tokens are stored only in hashed form.
+        (one-time-code login by email or mobile); OTPs and session tokens are stored only in hashed form.
       </p>
 
       <h2>Children</h2>
@@ -66,7 +69,7 @@ export default function Privacy() {
       <p>
         Active accounts: data retained while you use the service. Cancelled subscriptions: data retained 90 days
         so you can return, then queued for deletion. Deleted accounts: removed within 7 days of the request.
-        Statement and Form-16 files are parsed entirely on your device and are never uploaded to our servers.
+        Files you save are kept, encrypted, until you remove them or delete your account.
       </p>
 
       <h2>Cookies & tracking</h2>

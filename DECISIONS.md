@@ -436,6 +436,22 @@ due dates showed a day early on servers not on UTC; tax story told salaried peop
 score could hit 100 with no spending data → unknown savings rate counts as neutral 40; loan path now shows only for homes or
 dreams that don't fit; past target dates get a "pick a new date" lever; an idle DB connection error no longer crashes the API.
 
+**D-75  Task 8 review: legal copy corrected, RIA also unlocks Account Aggregator, partner order — Dec 2026.**
+Vighnesh's Task 8 (report, deck, workbook) reviewed and spot-verified. Confirmed: AA fees from 1 Dec 2026 (₹5.88–6.55 per
+7-month, ₹8.64–9.60 per 13-month statement, per account, pre-GST); Sahamati FAQ — an unregulated fintech or an MF
+distributor cannot be an FIU, while SEBI RIAs (INDmoney, Epifi Wealth, FeeOnly) are FIUs → **RIA registration (D-72) is also
+the route to AA bank data**; filing at ₹11 (Paytm+ClearTax) / ₹24 (PhonePe/JioFinance+TaxBuddy); IRDAI's 23 Sep 2026 draft
+commission caps; Fi's banking wind-down; Kite Connect ₹500/month or free for startups building retail products; ERI fee
+₹4,000 + GST. **Site copy was wrong and is fixed:** disclosures claimed AMFI ARN + IRDAI POSP referral income (we hold
+neither), "bank data exclusively via AA" (it's uploads), AI answers "reviewed by a licensed professional" (they aren't),
+FY2025-26 law; privacy said files never leave the device and omitted Supabase/Anthropic/voice processors. Counsel to review.
+**Model gaps sent back:** economics used the old ₹199/₹499 + free-tier + 2% conversion (D-73 is ₹99/₹799 · ₹199/₹1,599,
+paid from day 1 → judge CAC against first-year contribution, ~₹400–1,100 today); the ₹31,200 tax saving comes from
+₹30–50L profiles with large deductions — for our 22–30 core the new regime usually means ₹0 tax; "26 months sooner" is an
+assumption, not evidence; Task 4 SAM (₹10–50L) doesn't match the persona; Task 3 vs Task 5 CA counts disagree.
+**Partner order:** before incorporation only Kite Connect + CASParser (PDF route) are realistic; after incorporation
+smallcase Gateway, Keka, DigiLocker, Turtlemint/Riskcovry; after RIA: AA (Setu etc.), BSE StAR MF direct, ERI.
+
 ---
 
 ## E. Reversals / revisits log
