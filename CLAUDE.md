@@ -10,7 +10,7 @@ analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-75). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-76). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** PayWatch is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -47,8 +47,8 @@ product to launch-ready behind integration seams; research is time-boxed and fee
 Non-code deliverables live in the project root: `PayWatch-Detailed-Deck.pptx/pdf` (self-explanatory investor/
 mentor deck), `PayWatch-Pitch-Deck.pptx`, `PayWatch-Poster.*`, `PayWatch-Hiring-Poster.*` (intern recruiting),
 `PayWatch-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
-*tracking, not acting* — PayWatch's guidance/action layer + moving score is the antidote; monetisation is
-distribution-native (insurance + MF commission), which is where every neobank/PFM player eventually pivoted.
+*tracking, not acting* — PayWatch's guidance/action layer + moving score is the antidote; monetisation was once framed as
+distribution (insurance + MF commission) — **superseded Dec 2026 by D-76: subscription-only revenue, no commissions ever** (we will be a SEBI RIA giving personalised advice).
 
 ---
 
@@ -86,6 +86,12 @@ tax-preparation** tool. It is **NOT** a SEBI-registered Investment Adviser and n
 specific stock, mutual-fund scheme or product — only asset-class / fund-**category** guidance. For tax
 it *prepares and computes* returns and guides self-filing; it is not a CA. See §8 for the legal limits
 (ERI for one-click e-filing; audits/certifications legally need a CA).
+**Dec 2026 (D-76): REVENUE = SUBSCRIPTION ONLY.** PayWatch will give personalised advice as a SEBI RIA, so it takes **no
+commissions, referral fees or partner payouts of any kind** (insurance, MF trail, broker referral, lending) — not even through
+a group company. Investments → **direct plans only**; insurance → education + compare, then the user buys on the insurer's
+own site (no commission). The AMFI-ARN distributor path and the IRDAI corporate-agent / commission-earning partner model in
+§8 are **dropped**. Partners we PAY for data (AA via TSP, Kite, CASParser, smallcase, Keka, DigiLocker, ERI) are fine.
+**Until the RIA registration is granted, the app stays in the education lane below.**
 **Nov 2026 (D-72): we intend to register as a SEBI Investment Adviser (RIA) before commercial launch / partner deals.**
 Until registered, the education-only lane above stays exactly as is (app copy keeps "not a SEBI-registered Investment
 Adviser" because it is true today). Docs say "not yet SEBI-registered; applying for RIA before commercial launch".
@@ -556,7 +562,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 - **RBI Account Aggregator:** live bank data needs **FIU** registration (Sahamati + Finvu). Keep
   `AA_PROVIDER=mock` + statement-upload until then.
 - **Payments:** Razorpay is the PA; PayWatch is a merchant (needs Razorpay KYC, not a PA licence).
-- **Investing (SEBI + AMFI) — CHOSEN NEAR-TERM PATH: AMFI Mutual Fund Distributor (ARN).** To move Invest
+- **[SUPERSEDED by D-76 — no ARN, no commissions; RIA + direct plans only. Kept for history.]** **Investing (SEBI + AMFI) — old near-term path: AMFI Mutual Fund Distributor (ARN).** To move Invest
   from category-only guidance to letting users actually invest in named funds/SIPs, become an **AMFI-registered
   MFD** (NISM Series V-A exam + ARN, ~₹3–5k — low barrier) and route transactions through **BSE StAR MF** (via
   infra like Cybrilla/FintechPrimitives, MfAPIs, or smallcase). MFD = distribution (trail commission from AMCs),
@@ -574,7 +580,8 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   and shares documents — that's fine. Do **NOT** build a CA discovery/listing/quotes marketplace, and **never take
   commission from CAs** (monetise the user, not the CA). If discovery is ever wanted, point to ICAI's own CA
   Connect portal.
-- **Insurance — NEAR-TERM MODEL (refined with owner, Jul 2026): tech + discovery layer ON TOP OF a licensed
+- **[D-76: insurance earns us nothing — education, needs check, compare, then buy on the insurer's own site; the
+  licensed-partner commission model and corporate-agent plan below are dropped.]** **Insurance — old near-term model (Jul 2026): tech + discovery layer ON TOP OF a licensed
   partner.** PayWatch builds the whole experience (education, needs discovery, comparison-style UX, policy
   management) but the **regulated sale is owned by a licensed insurance partner** (embedded-insurance infra such
   as Zopper / Riskcovry, or a broker) via their quote/issue APIs — go live WITHOUT our own licence first, validate
@@ -645,7 +652,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
    Update legal copy CIN/address once incorporated. (Unlocks DLT SMS, Razorpay live, partner contracts.)
 2. **Trademark** for the final brand ("Neodream" / "Neodreams", not "PayWatch") with IP India (classes 9 / 36 / 42) —
    file in the company's name (₹4,500/class for startups/MSMEs) before heavy promotion.
-2b. **AMFI Mutual Fund Distributor (ARN)** — NISM V-A exam + ARN; unlocks in-app fund/SIP investing via BSE StAR
+2b. ~~**AMFI Mutual Fund Distributor (ARN)**~~ (dropped, D-76 — conflicts with RIA advice; use direct plans via BSE StAR MF as an RIA) — NISM V-A exam + ARN; unlocks in-app fund/SIP investing via BSE StAR
    MF + trail commission. Cheapest "actually invest" step. See §8. (Stocks need a separate broker partner.)
 3. **GST registration** (billing already issues 18% GST invoices).
 4. **DPDP baseline** — consent notice, grievance officer, breach plan, under-18, security docs (lawyer).
@@ -653,7 +660,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 6. **ERI registration** (Income Tax Dept) — unlocks true one-click e-filing from the app.
 7. **Razorpay live KYC** — for live subscriptions.
 8. **AA / FIU** (Sahamati + Finvu) — only when moving off mock bank data.
-9. **IRDAI Corporate-Agent registration (CHOSEN)** — ₹50L net worth + board-approved open-architecture policy +
+9. ~~**IRDAI Corporate-Agent registration**~~ (dropped, D-76 — no commission income) — ₹50L net worth + board-approved open-architecture policy +
    Principal Officer/PoSP + tie-ups & quote/issue APIs with partner insurers (≤9/line). Turns the in-app
    application flow into real KYC+payment+issuance and the indicative premiums into live quotes. Interim
    accelerator: partner with an existing licensed broker/embedded-insurance provider. See §8. UI/engine already

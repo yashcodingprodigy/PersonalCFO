@@ -45,12 +45,12 @@ export default function Disclosures() {
         decisions independently.
       </p>
 
-      <h2>Referral commissions</h2>
+      <h2>How we earn money</h2>
       <p>
-        PayWatch does not currently hold an AMFI ARN, an IRDAI licence or a SEBI registration, and earns no
-        commission today. If we later earn a referral commission through a licensed partner or our own
-        registration, it will be disclosed here and labelled inside the app before you click. Commission
-        relationships will never change the substance of our analysis, which is computed from rule-based benchmarks.
+        PayWatch earns only from your subscription. We do not take commissions, referral fees or any other payment
+        from insurers, fund houses, brokers, lenders or anyone else whose products we discuss, so nothing we show you
+        is shaped by what we would earn. Where we point you to a product, it is to a direct (no-commission) option or
+        to the provider&apos;s own website.
       </p>
 
       <h2>Data and the Account Aggregator framework</h2>

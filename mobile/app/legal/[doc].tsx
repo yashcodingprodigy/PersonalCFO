@@ -9,7 +9,7 @@ const TITLES: Record<string, string> = { terms: 'Terms of use', privacy: 'Privac
 const SUMMARY: Record<string, string> = {
   terms: 'PayWatch is a financial education, organisation and tax-preparation tool. It does not give SEBI-registered investment advice, sell insurance itself, or replace a Chartered Accountant.',
   privacy: 'Your data is used only to run PayWatch for you. Saved documents are encrypted and stored in India; AI, voice and email providers process only what each feature needs. We never sell your data, and you can export or delete everything from Settings at any time. Full policy: paywatch.in/legal/privacy.',
-  disclosures: 'Investment guidance is at asset-class / fund-category level only. Insurance is arranged through an IRDAI-licensed partner. Projections are illustrations, not guarantees.',
+  disclosures: 'Investment guidance is at asset-class / fund-category level only. PayWatch earns only from your subscription — no commissions or referral fees from insurers, fund houses or brokers. Projections are illustrations, not guarantees.',
 };
 
 export default function Legal() {

@@ -452,6 +452,19 @@ assumption, not evidence; Task 4 SAM (₹10–50L) doesn't match the persona; Ta
 **Partner order:** before incorporation only Kite Connect + CASParser (PDF route) are realistic; after incorporation
 smallcase Gateway, Keka, DigiLocker, Turtlemint/Riskcovry; after RIA: AA (Setu etc.), BSE StAR MF direct, ERI.
 
+**D-76  Subscription-only revenue — no commissions, ever — Dec 2026.** Yash's call: PayWatch gives personalised
+advice (as a SEBI-registered Investment Adviser, D-72), and SEBI doesn't let an adviser (or its group) also earn
+distribution commission from the same client — so we take the adviser route for everyone. Revenue = subscriptions
+(Starter ₹99/mo · ₹799/yr, CFO ₹199/mo · ₹1,599/yr, D-73) and nothing else: no insurance commission, MF trail, broker
+referral, lending lead fees or partner payouts. **Consequences:** investing → direct plans only (BSE StAR MF / NSE MF
+Invest as an RIA, user's own money flows, we never touch it); insurance → education, cover check and comparison, then
+the user buys on the insurer's own site; the AMFI-ARN and IRDAI corporate-agent plans are dropped; Task 8's "Route B"
+is closed. Data partners we pay for stay (AA once we're an RIA/FIU, Kite, CASParser, smallcase, Keka, DigiLocker, ERI).
+Unit economics now rest entirely on subscription vs acquisition cost (~₹400–1,100 kept per paying user a year today) and
+on keeping bank-data fetches sparing. **Until the RIA certificate is granted, the app stays education-only** (no
+personalised investment advice). Benefit: a clean trust story — "we only earn from you". Legal copy updated (privacy,
+disclosures, mobile). *Not legal advice — confirm the RIA set-up and insurance hand-off wording with a SEBI lawyer.*
+
 ---
 
 ## E. Reversals / revisits log
@@ -465,6 +478,7 @@ smallcase Gateway, Keka, DigiLocker, Turtlemint/Riskcovry; after RIA: AA (Setu e
 - **Nov 2026:** D-61 refines D-43 — in chat/voice, dreams are drafted and confirmed, not auto-saved.
 - **Nov 2026:** D-62/D-63/D-65 settle D-33 (Pvt Ltd, Haryana, father as 2nd director, family CA). D-35 revisited: the
   trademark will be filed for the final brand (Neodream/Neodreams) in the company's name, not "PayWatch".
+- **Dec 2026:** D-76 supersedes the distribution/commission plans (ARN, IRDAI corporate agent, licensed-partner insurance sale) — subscription only.
 - **Dec 2026:** D-73 supersedes D-68's trial-first pricing test — paid from day 1, no free tier/trial; new prices.
 - **Nov 2026:** D-68 supersedes D-31's monthly prices pending a trial-first pricing test (survey: ₹600–1,000/yr expected).
 - **Nov 2026:** D-44 voice now also uses Sarvam (Hindi TTS + STT fallback); D-67 records the cost picture.

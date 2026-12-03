@@ -64,6 +64,12 @@ dreams & nominees (next) · user ↔ friend (referral, shareable “yes” cards
 ≥3 users, DPDP-safe).
 
 ## 5. Lifecycle economics per user (what each step costs and earns)
+
+> **Dec 2026 update (D-76): revenue is subscription only — no commissions.** Any commission/referral lines below are
+> historical. Current picture per paying user per year, after running costs (AI, voice, SMS, hosting, payments):
+> Starter yearly ₹799 → ~₹414 · CFO yearly ₹1,599 → ~₹1,078 · 60/40 yearly mix → ~₹680 (≈ ₹400 if bank data is pulled
+> monthly via AA). Rule: acquisition cost per paying user must stay below ~₹400–1,100; pull bank data on demand, not monthly.
+
 Detailed model: `PayWatch-Unit-Economics-Model.xlsx` / `PayWatch-Investor-Model.xlsx`. The logic:
 
 - **Acquire (CAC):** cheapest → most expensive: referral & campus (≈₹0–50) · content/community · employer/college B2B2C

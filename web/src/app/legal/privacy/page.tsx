@@ -17,7 +17,7 @@ export default function Privacy() {
 
       <h2>What we never do</h2>
       <ul>
-        <li>We never sell your data. Our revenue is subscriptions (and any clearly disclosed referral commissions) — not your data.</li>
+        <li>We never sell your data. Our only revenue is your subscription — no commissions, no ads, not your data.</li>
         <li>We never share your individual financial data with advertisers or employers.</li>
         <li>We never train shared/public AI models on your personal data. Your private personalisation memory is scoped to your account alone and is deleted with your account.</li>
       </ul>
