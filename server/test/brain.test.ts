@@ -322,7 +322,7 @@ check('Hindi: plan, levers, afford and moves speak Hindi with the same numbers',
   assert(moves.every((m) => m.source !== 'dream' || /[ऀ-ॿ]/.test(m.title)));
 });
 
-console.log('\nASK PAYWATCH — AFFORD INTENT');
+console.log('\nASK NEO — AFFORD INTENT');
 check('parses amount, horizon and item', () => {
   assert.deepStrictEqual(parseAffordIntent('Can I afford a ₹15L car next year?'), { amount: R(15_00_000), months: 12, label: 'a car' });
   assert.deepStrictEqual(parseAffordIntent('can i afford the 2 lakh course'), { amount: R(2_00_000), months: null, label: 'a course' });

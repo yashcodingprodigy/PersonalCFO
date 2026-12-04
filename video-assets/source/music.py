@@ -1,4 +1,4 @@
-# Procedural score + SFX for the PayWatch promo, synced to render.py's timeline.
+# Procedural score + SFX for the Neodreams promo, synced to render.py's timeline.
 import numpy as np, sys, os
 from scipy.signal import lfilter, butter
 from scipy.io import wavfile

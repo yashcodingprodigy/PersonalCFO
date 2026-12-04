@@ -163,7 +163,7 @@ export default function SettingsPage() {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'paywatch-data-export.json';
+    a.download = 'neodreams-data-export.json';
     a.click();
   }
 
@@ -218,7 +218,7 @@ export default function SettingsPage() {
               ) : (
                 <>
                   <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-                  <p className="text-[11px] text-ink-faint mt-1">Optional — add it to get PayWatch reminders by email, not just in-app.</p>
+                  <p className="text-[11px] text-ink-faint mt-1">Optional — add it to get Neodreams reminders by email, not just in-app.</p>
                 </>
               )}
             </div>
@@ -287,7 +287,7 @@ export default function SettingsPage() {
         <section className="card p-6 space-y-5">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint">Work &amp; benefits</h2>
-            <p className="text-xs text-ink-soft mt-1">Your job and the perks you get change your advice. Tell us once — PayWatch remembers and applies it everywhere (e.g. an employer health booster means we won&apos;t nag you to buy cover you already have).</p>
+            <p className="text-xs text-ink-soft mt-1">Your job and the perks you get change your advice. Tell us once — Neodreams remembers and applies it everywhere (e.g. an employer health booster means we won&apos;t nag you to buy cover you already have).</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div><label className="label">Occupation</label><input className="input" placeholder="e.g. University faculty" value={ctx.occupation || ''} onChange={(e) => setCtx({ ...ctx, occupation: e.target.value })} /></div>

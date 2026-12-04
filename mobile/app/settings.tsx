@@ -14,6 +14,7 @@ import { STATES, citiesForState } from '@/lib/india';
 import { BIOLOCK_KEY } from '@/lib/prefs';
 import { C, SP } from '@/lib/theme';
 import { Button, Card, Disclaimer, Input, Label, Loading, MoneyInput, Row, Screen, Segmented, Select, Small, Soft, Tiny, Txt, H3, Icon } from '@/components/ui';
+import { BRAND } from '@/lib/brand';
 
 type Tab = 'you' | 'money' | 'tax' | 'work' | 'app';
 
@@ -174,7 +175,7 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
     await SecureStore.setItemAsync(BIOLOCK_KEY, v ? '1' : '0'); setBio(v);
   }
   async function exportData() {
-    try { const d = await get('/data/export'); await shareText('paywatch-data-export.json', JSON.stringify(d, null, 2)); } catch (e: any) { flash(e.message); }
+    try { const d = await get('/data/export'); await shareText('neodreams-data-export.json', JSON.stringify(d, null, 2)); } catch (e: any) { flash(e.message); }
   }
   function deleteAccount() {
     Alert.alert('Delete your account?', 'This permanently erases your profile, plans, documents, conversations and everything else. It cannot be undone.', [
@@ -195,7 +196,7 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
         <Label style={{ marginBottom: 4 }}>Security</Label>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
           <Icon name="finger-print" color={C.pine700} />
-          <View style={{ flex: 1 }}><Txt style={{ fontWeight: '600' }}>App lock</Txt><Tiny>{bioAvail ? 'Ask for Face ID / fingerprint when opening PayWatch.' : 'Set up Face ID, fingerprint or a passcode on this phone to use app lock.'}</Tiny></View>
+          <View style={{ flex: 1 }}><Txt style={{ fontWeight: '600' }}>App lock</Txt><Tiny>{bioAvail ? 'Ask for Face ID / fingerprint when opening Neodreams.' : 'Set up Face ID, fingerprint or a passcode on this phone to use app lock.'}</Tiny></View>
           <Switch value={bio} onValueChange={toggleBio} disabled={!bioAvail} trackColor={{ true: C.mint500 }} accessibilityLabel="App lock" />
         </View>
       </Card>
@@ -209,11 +210,11 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
         <Row icon="download-outline" title="Export my data" subtitle="Everything we hold about you, as a JSON file." onPress={exportData} />
         <Row icon="shield-outline" title="Privacy policy" onPress={() => Linking.openURL(`${WEB_URL}/legal/privacy`)} />
         <Row icon="document-text-outline" title="Terms" onPress={() => Linking.openURL(`${WEB_URL}/legal/terms`)} />
-        <Row icon="mail-outline" title="Contact & grievance" subtitle="grievance@paywatch.in" onPress={() => Linking.openURL('mailto:grievance@paywatch.in')} last />
+        <Row icon="mail-outline" title="Contact & grievance" subtitle={BRAND.grievanceEmail} onPress={() => Linking.openURL(`mailto:${BRAND.grievanceEmail}`)} last />
       </Card>
       <Button kind="secondary" title="Sign out" icon="log-out-outline" onPress={signOut} />
       <Button kind="danger" title="Delete my account" icon="trash-outline" onPress={deleteAccount} />
-      <Disclaimer>PayWatch is a financial education, organisation and tax-preparation tool. It is not a SEBI-registered investment adviser, an insurer or a Chartered Accountant.</Disclaimer>
+      <Disclaimer>Neodreams is a financial education, organisation and tax-preparation tool. It is not a SEBI-registered investment adviser, an insurer or a Chartered Accountant.</Disclaimer>
     </View>
   );
 }

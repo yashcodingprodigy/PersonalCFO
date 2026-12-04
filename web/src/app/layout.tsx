@@ -7,11 +7,11 @@ import './globals.css';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: { default: 'PayWatch — Watch your money grow', template: '%s · PayWatch' },
+  title: { default: 'Neodreams — Every dream, a plan', template: '%s · Neodreams' },
   description:
-    "India's personal finance operating system. One app that knows your full financial picture — and tells you exactly what to do next. Financial education and organisation, not SEBI investment advice.",
+    "Neodreams turns every dream into a plan — a trip, a home, your parents' health — and quietly handles tax, insurance and saving in the background. Ask Neo, your money buddy, in Hindi or English. Financial education and organisation, not SEBI investment advice.",
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'PayWatch' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Neodreams' },
 };
 
 export const viewport: Viewport = {

@@ -2,7 +2,7 @@
 // and categories, with their public features and claim-settlement ratios.
 //
 // COMPLIANCE (see CLAUDE.md §8): this is EDUCATIONAL comparison information, not
-// solicitation or advice. PayWatch itself is not (yet) an IRDAI-registered
+// solicitation or advice. Neodreams itself is not (yet) an IRDAI-registered
 // insurance intermediary — the model is a tech + discovery layer ON TOP OF a
 // licensed insurance partner:
 //   • premiums shown are INDICATIVE estimates (see insuranceMarket.ts), NOT live
@@ -225,4 +225,4 @@ export const CATEGORY_ADDONS: Partial<Record<PlanCategory, AddOn[]>> = {
 };
 
 export const verifyNote =
-  'Plans, features and claim-settlement ratios are from public/IRDAI sources and can change — always confirm the current terms on the insurer’s own page. Premiums shown are PayWatch indicative estimates, not live insurer quotes.';
+  'Plans, features and claim-settlement ratios are from public/IRDAI sources and can change — always confirm the current terms on the insurer’s own page. Premiums shown are Neodreams indicative estimates, not live insurer quotes.';

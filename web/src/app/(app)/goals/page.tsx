@@ -1,6 +1,6 @@
 'use client';
 
-// Dreams — the dreams-first heart of PayWatch. Every dream gets a plan from the
+// Dreams — the dreams-first heart of Neodreams. Every dream gets a plan from the
 // money brain (/brain): what it needs a month, what the plan sets aside, when it
 // will be done, and — if it doesn't fit — the exact levers that make it a yes.
 // Dreams are stored as goals (meta.kind / meta.priority), so nothing else breaks.
@@ -231,7 +231,7 @@ export default function DreamsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="font-bold truncate">{it.name}</h2>
-                  <p className="text-xs text-ink-faint capitalize">{it.virtual ? 'suggested by PayWatch' : `${it.kind} · ${PRIORITY.find((p) => p.v === it.priority)?.label}`}</p>
+                  <p className="text-xs text-ink-faint capitalize">{it.virtual ? 'suggested by Neo' : `${it.kind} · ${PRIORITY.find((p) => p.v === it.priority)?.label}`}</p>
                 </div>
                 <span className={`chip shrink-0 ${st.cls}`}>{st.label}</span>
               </div>

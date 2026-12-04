@@ -1,7 +1,7 @@
 // Save + loan plans for big dreams (D-73). 66% of dreams in our survey cost ₹10 lakh+ (home, higher studies,
 // business, vehicle) — saving the full amount is often unrealistic, and a plan that pretends otherwise feels fake.
 // For those dreams we show a second path: save the down payment (own share), take a loan for the rest, and check
-// the EMI against take-home (incl. existing EMIs). PLANNING ONLY — indicative rates, not a loan offer; PayWatch
+// the EMI against take-home (incl. existing EMIs). PLANNING ONLY — indicative rates, not a loan offer; Neodreams
 // doesn't lend or sell loans (lending is outside the company's objects).
 import { monthlyNeeded, rateFor, inr } from './dreams';
 import type { MoneyMap } from './cashflow';

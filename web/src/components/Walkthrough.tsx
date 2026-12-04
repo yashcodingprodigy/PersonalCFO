@@ -12,7 +12,7 @@ const STEPS = [
   { href: '/tax', emoji: '🧾', title: 'Tax', body: 'See exactly how to cut your tax — regime choice, deductions and advance tax, all in plain English.' },
   { href: '/file', emoji: '📄', title: 'File your ITR', body: 'A guided wizard computes your whole return, then either walks you through filing it yourself or hands your CA a ready-to-file pack.' },
   { href: '/invest', emoji: '📈', title: 'Invest', body: 'A personalised plan for where to put your money, matched to your age and risk. Categories, never specific tips.' },
-  { href: '/alerts', emoji: '🔔', title: 'Alerts', body: 'PayWatch keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
+  { href: '/alerts', emoji: '🔔', title: 'Alerts', body: 'Neodreams keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
   { href: '/dashboard', emoji: '🎉', title: "You're all set!", body: 'Every feature lives in the menu — the ☰ button (top-left) on mobile, the sidebar on desktop. Enjoy!' },
 ];
 
@@ -27,7 +27,7 @@ export function Walkthrough() {
     let isWelcome = false;
     try { isWelcome = new URLSearchParams(window.location.search).get('welcome') === '1'; } catch {}
     let toured = false;
-    try { toured = !!localStorage.getItem('paywatch_toured'); } catch {}
+    try { toured = !!localStorage.getItem('neodreams_toured'); } catch {}
     if (isWelcome || !toured) {
       setVisible(true);
       // strip the ?welcome flag so a refresh doesn't re-trigger
@@ -36,7 +36,7 @@ export function Walkthrough() {
   }, []);
 
   function done() {
-    try { localStorage.setItem('paywatch_toured', '1'); } catch {}
+    try { localStorage.setItem('neodreams_toured', '1'); } catch {}
     setVisible(false);
     router.push('/dashboard');
   }

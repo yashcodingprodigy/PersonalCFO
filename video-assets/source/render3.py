@@ -1,4 +1,4 @@
-# PayWatch promo v3 — varied feature layouts, chat→goal, markets & X-ray, in-app insurance purchase flow.
+# Neodreams promo v3 — varied feature layouts, chat→goal, markets & X-ray, in-app insurance purchase flow.
 import sys, os, math, subprocess, cairo
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 import render as R
@@ -102,7 +102,7 @@ def chat_screen(lt, phase_goal=0.0, gl=0.0):
     def scr(ctx, x, y, w, h):
         a = 1
         logo_mark(ctx, x+50, y+92, 40)
-        text(ctx, 'Ask PayWatch', x+82, y+90, SANS8, 22, INK, a); text(ctx, '● grounded in your data', x+82, y+114, SANS6, 15, MINT, a)
+        text(ctx, 'Ask Neo', x+82, y+90, SANS8, 22, INK, a); text(ctx, '● grounded in your data', x+82, y+114, SANS6, 15, MINT, a)
         setc(ctx, PAPER200, a); ctx.rectangle(x+20, y+134, w-40, 2); ctx.fill()
         q = 'Can I afford a ₹15L car next year?'
         n = int(len(q)*prog(lt, 0.5, 1.0))
@@ -154,7 +154,7 @@ def s_chat3(ctx, lt, dur):
     aurora(ctx, lt + 20)
     phone(ctx, 560, 560, 460, 900, 1.0, chat_screen(lt))
     tap(ctx, 560-230+14+20+60, 560-450+14+430+23, lt, 3.9)
-    copy_block(ctx, 1000, 330, '02 · Ask PayWatch', Wd('An AI advisor that', WHITE), It('knows your numbers.', MINT300),
+    copy_block(ctx, 1000, 330, '02 · Ask Neo', Wd('An AI advisor that', WHITE), It('knows your numbers.', MINT300),
                ['Ask in plain language. Answers', 'come from your real data.'], lt, dark=True)
     enter = 1 - eo_expo(prog(lt, 0, 0.6))
     if enter > 0: setc(ctx, PINE900, enter); ctx.paint()
@@ -431,7 +431,7 @@ def s_alerts3(ctx, lt, dur):
             ctx.save(); ctx.translate(0, -60*(1-e))
             rrect(ctx, x+16, yy, w-32, 112, 24); ctx.set_source_rgba(1, 1, 1, .9*clamp(p*2)); ctx.fill()
             rrect(ctx, x+34, yy+18, 34, 34, 9); setc(ctx, MINT, clamp(p*2)); ctx.fill()
-            text(ctx, 'PAYWATCH', x+80, yy+42, SANS8, 13, INKFAINT, clamp(p*2), track=2)
+            text(ctx, 'NEODREAMS', x+80, yy+42, SANS8, 13, INKFAINT, clamp(p*2), track=2)
             setc(ctx, col, clamp(p*2)); ctx.new_sub_path(); ctx.arc(x+w-46, yy+36, 7, 0, 2*math.pi); ctx.fill()
             text(ctx, t1, x+34, yy+76, SANS8, 18, INK, clamp(p*2)); text(ctx, t2, x+34, yy+98, SANS5, 14, INKSOFT, clamp(p*2))
             ctx.restore()
@@ -470,7 +470,7 @@ def s_ca3(ctx, lt, dur):
     paper_bg(ctx, lt); a = scene_alpha(lt, dur)
     eyebrow(ctx, '10 · Works with your CA', W/2 - text_w(ctx, '10 · WORKS WITH YOUR CA', SANS8, 20, 4)/2, 150, a)
     kinetic(ctx, Wd('Your CA gets') + It('a ready pack.'), W/2, 240, 72, lt, .08, stagger=.05, align='center', out_t=dur-.3)
-    for side, (lab, sub, ini, cx) in enumerate((('You', 'PayWatch app', 'Y', 420), ('CA Rajesh Mehta', 'Connected privately', 'RM', 1500))):
+    for side, (lab, sub, ini, cx) in enumerate((('You', 'Neodreams app', 'Y', 420), ('CA Rajesh Mehta', 'Connected privately', 'RM', 1500))):
         p = eo_back(prog(lt, .15 + side*.1, .5)) if prog(lt, .15 + side*.1, .5) > 0 else 0
         ctx.save(); ctx.translate(cx, 560); ctx.scale(max(p, 1e-3), max(p, 1e-3))
         card(ctx, -190, -170, 380, 340, 40, WHITE, a)
@@ -497,7 +497,7 @@ def s_grid3(ctx, lt, dur):
     out = eio_cubic(prog(lt, dur-0.35, 0.35)); a0 = 1-out
     kinetic(ctx, [('One', SERIF, WHITE), ('app.', SERIF, WHITE), ('Your', SERIFI, MINT300), ('whole', SERIFI, MINT300), ('financial', SERIFI, MINT300), ('life.', SERIFI, MINT300)],
             W/2, 220, 76, lt, 0.05, stagger=0.05, align='center', out_t=dur-0.35)
-    tiles = [('Money Health Score', 'Score'), ('Ask PayWatch AI', 'Chat'), ('Goals from chat', 'Invest'), ('Tax & ITR prep', 'Tax'),
+    tiles = [('Money Health Score', 'Score'), ('Ask Neo AI', 'Chat'), ('Goals from chat', 'Invest'), ('Tax & ITR prep', 'Tax'),
              ('Insurance marketplace', 'Shield'), ('Markets & news', 'Invest'), ('Portfolio X-ray', 'Net'), ('Statement scan', 'Score'),
              ('Proactive alerts', 'Shield'), ('Document vault', 'Vault'), ('Works with your CA', 'CA'), ('Net worth tracker', 'Net')]
     tw, th, gap = 380, 150, 24; gx0 = W/2 - (4*tw + 3*gap)/2
@@ -549,7 +549,7 @@ def main():
                 CLIPS[key] = c
             frame(T); surf.write_to_png(f'p3_{T:05.1f}.png')
         return
-    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/PayWatch-Promo-v3.mp4'
+    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/Neodreams-Promo-v3.mp4'
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', '/sessions/blissful-gifted-volta/mnt/outputs/video/sfx3.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
                             '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', outp], stdin=subprocess.PIPE)

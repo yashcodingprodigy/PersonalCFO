@@ -1,4 +1,4 @@
-// Assistant actions — lets Ask PayWatch (chat AND voice) DO things in the app:
+// Assistant actions — lets Ask Neo (chat AND voice) DO things in the app:
 //   • take you to any page ("show me some health insurance" → marketplace, Health tab)
 //   • put a personal guide in the corner of that page (what to do / what to avoid)
 //   • change a dream's amount or date ("move my Bali trip to March", "make the laptop 90k")

@@ -16,7 +16,7 @@ export default function Paywall() {
       <View style={{ marginTop: SP.xl }}>
         <Txt style={{ fontFamily: FONT.display, fontSize: 28 }}>Your plan isn’t active yet</Txt>
         <Soft style={{ marginTop: 8 }}>
-          {me?.name ? `${me.name.split(' ')[0]}, your` : 'Your'} dream plan is saved. PayWatch is a paid service, and this account doesn’t have an active plan right now.
+          {me?.name ? `${me.name.split(' ')[0]}, your` : 'Your'} dream plan is saved. Neodreams is a paid service, and this account doesn’t have an active plan right now.
         </Soft>
       </View>
       <Card style={{ marginTop: SP.lg }}>

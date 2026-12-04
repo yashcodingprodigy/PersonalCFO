@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'in.paywatch.app',
-  appName: 'PayWatch',
+  appId: 'in.neodreams.app',
+  appName: 'Neodreams',
   webDir: 'out',
   backgroundColor: '#07211D',
   ios: { backgroundColor: '#07211D', contentInset: 'always' },

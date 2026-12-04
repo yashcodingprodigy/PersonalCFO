@@ -1,0 +1,38 @@
+// Brand in one place (D-78). The product is Neodreams; its AI and mascot is Neo.
+// The web address is still paywatch.in until a Neodreams domain is set up — change
+// DOMAIN here (and NEXT_PUBLIC_API_URL / APP_URL / CORS_ORIGIN) when it moves.
+export const BRAND = {
+  name: 'Neodreams',
+  assistant: 'Neo',
+  tagline: 'Every dream, a plan',
+  taglineHi: 'हर सपना, एक प्लान',
+  domain: 'paywatch.in',
+  site: 'https://paywatch.in',
+  supportEmail: 'support@paywatch.in',
+  grievanceEmail: 'grievance@paywatch.in',
+} as const;
+
+// One-time move of anything saved on this device under the pre-rebrand key names
+// (paywatch_*) to the new names (neodreams_*), so nobody is logged out or loses their
+// language, chat or tour state. Old Hindi translation caches are dropped (their text
+// carries the old name). Safe to run many times; runs on import in the browser.
+const OLD = 'paywatch_';
+const NEW = 'neodreams_';
+export function migrateLegacyStorage() {
+  if (typeof window === 'undefined') return;
+  for (const store of [window.localStorage, window.sessionStorage]) {
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k && k.startsWith(OLD)) keys.push(k); }
+      for (const k of keys) {
+        const rest = k.slice(OLD.length);
+        if (!rest.startsWith('tr_hi')) {
+          const v = store.getItem(k);
+          if (v !== null && store.getItem(NEW + rest) === null) store.setItem(NEW + rest, v);
+        }
+        store.removeItem(k);
+      }
+    } catch { /* storage blocked (private mode) — nothing to move */ }
+  }
+}
+migrateLegacyStorage();

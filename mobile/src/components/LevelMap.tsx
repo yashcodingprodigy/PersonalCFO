@@ -93,7 +93,7 @@ export function LevelMap({ actions, onPick }: { actions: any[]; onPick: (id: str
             })}
           </View>
         </ScrollView>
-      ) : <Tiny style={{ padding: 16 }}>Your levels appear here as PayWatch finds steps for you.</Tiny>}
+      ) : <Tiny style={{ padding: 16 }}>Your levels appear here as Neodreams finds steps for you.</Tiny>}
       {current ? (
         <Pressable onPress={() => onPick(current.id)} style={{ padding: 14, borderTopWidth: 1, borderTopColor: C.paper100 }}>
           <Tiny noTr style={{ fontWeight: '800', letterSpacing: 1.5 }}>{`NEXT UP · LEVEL ${current.n}`}</Tiny>

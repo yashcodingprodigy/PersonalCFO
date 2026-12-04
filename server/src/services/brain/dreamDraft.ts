@@ -13,7 +13,7 @@ export interface DreamDraft {
   kind: DreamKind;
   goalType: string;
   amount: number;                  // paise
-  amountFromUser: boolean;         // false = PayWatch's typical estimate
+  amountFromUser: boolean;         // false = Neodreams' typical estimate
   months: number;                  // horizon used for planning
   monthsFromUser: boolean;         // false = default horizon
   inflation: number;
@@ -75,9 +75,9 @@ export function draftNote(d: DreamDraft, affordHeadline: string | null, inr: (p:
   const need = missing(d);
   return [
     `DREAM BEING DISCUSSED (NOT SAVED YET): ${d.name}.`,
-    `Budget: ${inr(d.amount)} ${d.amountFromUser ? '(the user said this)' : '(PayWatch typical estimate — the user has NOT given a number)'}.`,
+    `Budget: ${inr(d.amount)} ${d.amountFromUser ? '(the user said this)' : '(Neodreams typical estimate — the user has NOT given a number)'}.`,
     `Timing: ${d.monthsFromUser ? `by ${whenText} (the user said this)` : `not given yet (we'd assume ~${whenText})`}.`,
-    affordHeadline ? `Affordability from the PayWatch brain (true numbers — use them, never contradict): ${affordHeadline}` : '',
+    affordHeadline ? `Affordability from the Neodreams brain (true numbers — use them, never contradict): ${affordHeadline}` : '',
     need.length
       ? `YOUR JOB NOW: talk it through like a friend. Ask ONLY for what's missing (${need.map((x) => (x === 'amount' ? 'how much they want to spend' : 'roughly when')).join(' and ')}) — one short question. You can mention the typical cost range to help them pick.`
       : `YOUR JOB NOW: say plainly whether it's comfortable, a stretch or not yet (from the affordability line), suggest one adjustment if needed, then ask: "Shall I add it to your dreams?"`,

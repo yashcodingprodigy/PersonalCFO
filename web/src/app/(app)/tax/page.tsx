@@ -38,7 +38,7 @@ function TaxCopilot({ c }: { c: any }) {
   function downloadPack() {
     const p = c.readyPack;
     const lines = [
-      `PayWatch — Tax Ready Pack (FY ${p.fy})`,
+      `Neodreams — Tax Ready Pack (FY ${p.fy})`,
       `Generated: ${new Date(p.generatedAt).toLocaleString('en-IN')}`,
       ``,
       `Recommended regime: ${p.recommendedRegime.toUpperCase()}`,
@@ -57,9 +57,9 @@ function TaxCopilot({ c }: { c: any }) {
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `paywatch-tax-pack-${p.fy}.txt`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `neodreams-tax-pack-${p.fy}.txt`; a.click();
   }
-  const mailto = `mailto:?subject=${encodeURIComponent(`My tax pack (FY ${c.readyPack.fy})`)}&body=${encodeURIComponent('Hi, attaching my PayWatch tax summary for filing. Please find the figures and document list in the attached file.')}`;
+  const mailto = `mailto:?subject=${encodeURIComponent(`My tax pack (FY ${c.readyPack.fy})`)}&body=${encodeURIComponent('Hi, attaching my Neodreams tax summary for filing. Please find the figures and document list in the attached file.')}`;
 
   return (
     <Section id="copilot" title="Plan ahead through the year" hint="The things a CA usually tracks — sorted for you.">
@@ -148,7 +148,7 @@ function FullBreakdown({ f, onFile }: { f: any; onFile: () => void }) {
 
   function download() {
     const L: string[] = [
-      `PayWatch — Full Tax Computation (FY ${f.fy})`, `Generated: ${new Date().toLocaleString('en-IN')}`, '',
+      `Neodreams — Full Tax Computation (FY ${f.fy})`, `Generated: ${new Date().toLocaleString('en-IN')}`, '',
       `ITR form: ${f.form.code} (${f.form.name}) — ${f.form.why}`, `Recommended regime: ${f.recommendedRegime.toUpperCase()}`, '',
       'INCOME', ...incomeRows.map(([l, v]) => `  ${l.padEnd(36)} ${R(v)}`),
       `  ${'Gross total income'.padEnd(36)} ${R(rec.grossTotalIncome)}`, '',
@@ -175,7 +175,7 @@ function FullBreakdown({ f, onFile }: { f: any; onFile: () => void }) {
       'Estimate for self-filing — cross-check against Form 26AS / AIS before filing.',
     ];
     const blob = new Blob([L.filter((x) => x !== undefined).join('\n')], { type: 'text/plain' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `paywatch-tax-computation-${f.fy}.txt`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `neodreams-tax-computation-${f.fy}.txt`; a.click();
   }
 
   return (
@@ -273,7 +273,7 @@ const STATUS_UI: Record<string, { label: string; cls: string }> = {
 function ItrPackActions({ caLinkId, compact = false }: { caLinkId: string | null; compact?: boolean }) {
   const [busy, setBusy] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
   async function download() { setBusy('dl'); setErr(''); try { await downloadFile('/user/itr-pack', 'ITR-pack.zip'); setMsg('Downloaded — the zip has your computation and every document, sorted into folders.'); } catch (e: any) { setErr(e.message); } finally { setBusy(''); } }
-  async function send() { if (!caLinkId) return; setBusy('send'); setErr(''); try { const r = await post(`/user/ca/links/${caLinkId}/itr-pack`, {}); setMsg(`Sent to your CA — ${r.included.length} sections.${r.missing.length ? ` Not in PayWatch yet: ${r.missing.join(', ')}.` : ''}`); } catch (e: any) { setErr(e.message); } finally { setBusy(''); } }
+  async function send() { if (!caLinkId) return; setBusy('send'); setErr(''); try { const r = await post(`/user/ca/links/${caLinkId}/itr-pack`, {}); setMsg(`Sent to your CA — ${r.included.length} sections.${r.missing.length ? ` Not in Neodreams yet: ${r.missing.join(', ')}.` : ''}`); } catch (e: any) { setErr(e.message); } finally { setBusy(''); } }
   return (
     <div className={compact ? '' : 'card p-5 bg-pine-950 text-white'}>
       {!compact && <><p className="text-sm font-bold text-mint-300">📦 Your ITR pack, in one click</p>
@@ -335,7 +335,7 @@ function StoryView({ s, goto }: { s: any; goto: (t: string) => void }) {
           {s.confidence.missingDocs.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">{s.confidence.missingDocs.map((m: any) => <Link key={m.type} href="/records" className="chip bg-paper-100 text-ink hover:bg-mint-100">+ {m.label}</Link>)}</div>
           )}
-          <p className="text-[11px] text-ink-faint mt-3">Soon PayWatch will fetch these for you automatically (with your permission) — no uploads.</p>
+          <p className="text-[11px] text-ink-faint mt-3">Soon Neodreams will fetch these for you automatically (with your permission) — no uploads.</p>
         </div>
       </div>
 
@@ -574,7 +574,7 @@ export default function TaxPage() {
 
       {tab === 'file' && (
         <div className="space-y-4 max-w-2xl pw-fade-up">
-          <p className="text-sm text-ink-soft leading-relaxed">Two ways to file. Either way, PayWatch has already done the maths.</p>
+          <p className="text-sm text-ink-soft leading-relaxed">Two ways to file. Either way, Neodreams has already done the maths.</p>
           {story && <ItrPackActions caLinkId={story.caLinkId} />}
           <div className="grid sm:grid-cols-2 gap-3">
             <Link href="/advisor" className="card p-5 hover:border-pine-600 hover:shadow-card transition-all">

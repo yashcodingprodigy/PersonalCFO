@@ -1,4 +1,5 @@
 'use client';
+import './brand'; // moves pre-rebrand saved keys (paywatch_*) before any token read
 
 // API client with automatic token refresh (rotating refresh tokens).
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
@@ -6,19 +7,19 @@ const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
 export function getTokens() {
   if (typeof window === 'undefined') return { access: null, refresh: null };
   return {
-    access: localStorage.getItem('paywatch_access'),
-    refresh: localStorage.getItem('paywatch_refresh'),
+    access: localStorage.getItem('neodreams_access'),
+    refresh: localStorage.getItem('neodreams_refresh'),
   };
 }
 
 export function setTokens(access: string, refresh: string) {
-  localStorage.setItem('paywatch_access', access);
-  localStorage.setItem('paywatch_refresh', refresh);
+  localStorage.setItem('neodreams_access', access);
+  localStorage.setItem('neodreams_refresh', refresh);
 }
 
 export function clearTokens() {
-  localStorage.removeItem('paywatch_access');
-  localStorage.removeItem('paywatch_refresh');
+  localStorage.removeItem('neodreams_access');
+  localStorage.removeItem('neodreams_refresh');
   clearCache();
 }
 
@@ -83,7 +84,7 @@ export async function api<T = any>(path: string, opts: RequestInit = {}, retried
   if (res.status === 402 && typeof window !== 'undefined' && !/^\/(plans|onboarding)/.test(window.location.pathname)) {
     window.location.href = '/plans?required=1';
   }
-  if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || `Couldn’t reach PayWatch right now (error ${res.status}). Please try again.`);
+  if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || `Couldn’t reach Neodreams right now (error ${res.status}). Please try again.`);
   return data as T;
 }
 
@@ -101,7 +102,7 @@ export const del = <T = any>(path: string) => api<T>(path, { method: 'DELETE' })
 // clears the cache, so you never act on stale numbers.
 type CacheEntry = { data: any; ts: number };
 const mem = new Map<string, CacheEntry>();
-const SS_KEY = 'paywatch_cache_';
+const SS_KEY = 'neodreams_cache_';
 
 function readCache(path: string): CacheEntry | null {
   if (mem.has(path)) return mem.get(path)!;

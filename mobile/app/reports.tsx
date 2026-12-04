@@ -12,8 +12,8 @@ export default function Reports() {
   if (loading && !r) return <Screen><Loading /></Screen>;
   if (!r) return <Screen><ErrorBox message={error || 'Could not load'} onRetry={reload} /></Screen>;
   const s = r.snapshot || {};
-  const share = () => shareText(`paywatch-report-${String(r.month).replace(/\s/g, '-')}.txt`, [
-    `PayWatch — Money report, ${r.month}`, '', `Money Health Score: ${r.score.current}${r.score.vs_last_month != null ? ` (${r.score.vs_last_month >= 0 ? '+' : ''}${r.score.vs_last_month} vs last month)` : ''}`,
+  const share = () => shareText(`neodreams-report-${String(r.month).replace(/\s/g, '-')}.txt`, [
+    `Neodreams — Money report, ${r.month}`, '', `Money Health Score: ${r.score.current}${r.score.vs_last_month != null ? ` (${r.score.vs_last_month >= 0 ? '+' : ''}${r.score.vs_last_month} vs last month)` : ''}`,
     `Net worth: ${inr(s.net_worth)}  (assets ${inr(s.total_assets)}, liabilities ${inr(s.total_liabilities)})`, `Monthly income: ${inr(s.monthly_income)} · spending: ${inr(s.monthly_expenses)}`,
     s.savings_rate != null ? `Savings rate: ${Math.round(s.savings_rate * 100)}%` : '', '', `Actions done this month: ${r.actions.completed_this_month} · open: ${r.actions.open}`,
     ...(r.actions.top_priorities || []).map((a: any) => `  → ${a.title}`), '', `Tax (FY ${r.tax.fy}): ${r.tax.recommended_regime} regime saves ${inr(r.tax.savings_vs_other)}`,

@@ -1,4 +1,4 @@
-# PayWatch promo v2 — stronger problem, many fast feature scenes, net-worth aftermath, SFX-only audio.
+# Neodreams promo v2 — stronger problem, many fast feature scenes, net-worth aftermath, SFX-only audio.
 import sys, os, math, subprocess, cairo
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 import render as R
@@ -325,7 +325,7 @@ def s_grid2(ctx, lt, dur):
     out = eio_cubic(prog(lt, dur-0.35, 0.35)); a0 = 1-out
     kinetic(ctx, [('One', SERIF, WHITE), ('app.', SERIF, WHITE), ('Your', SERIFI, MINT300), ('whole', SERIFI, MINT300), ('financial', SERIFI, MINT300), ('life.', SERIFI, MINT300)],
             W/2, 220, 76, lt, 0.05, stagger=0.05, align='center', out_t=dur-0.35)
-    tiles = [('Money Health Score', 'Score'), ('Ask PayWatch AI', 'Chat'), ('Tax & ITR prep', 'Tax'), ('Insurance check', 'Shield'),
+    tiles = [('Money Health Score', 'Score'), ('Ask Neo AI', 'Chat'), ('Tax & ITR prep', 'Tax'), ('Insurance check', 'Shield'),
              ('Investment plan', 'Invest'), ('Net worth tracker', 'Net'), ('Document vault', 'Vault'), ('Works with your CA', 'CA'),
              ('Statement scan', 'Invest'), ('Goals autopilot', 'Score'), ('Proactive alerts', 'Shield'), ('Monthly briefing', 'Chat')]
     tw, th, gap = 380, 150, 24
@@ -449,7 +449,7 @@ def main():
                 CLIPS[key] = c
             frame(T); surf.write_to_png(f'p2_{T:05.1f}.png')
         return
-    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/PayWatch-Promo-v2.mp4'
+    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/Neodreams-Promo-v2.mp4'
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', '/sessions/blissful-gifted-volta/mnt/outputs/video/sfx.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
                             '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', outp], stdin=subprocess.PIPE)

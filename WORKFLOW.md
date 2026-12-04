@@ -1,6 +1,6 @@
-# PayWatch — WORKFLOW (living log of how the app actually works)
+# Neodreams — WORKFLOW (living log of how the app actually works)
 
-> Companion to `CLAUDE.md`. CLAUDE.md = *what* PayWatch is and *why* (context + memory).
+> Companion to `CLAUDE.md`. CLAUDE.md = *what* Neodreams is and *why* (context + memory).
 > This file = *how it runs end-to-end*: request/response flow, function calls, API calls,
 > data flow, and per-feature pipelines. **Keep updating this whenever a flow changes or a
 > feature is added.** Last updated: Aug 2026 (initial full pass; SSE realtime, vault,
@@ -46,7 +46,7 @@ POST /v1/auth/otp/verify    { mobile, otp }            → { access_token(15m), 
 POST /v1/auth/token/refresh { refresh_token }          → new access + ROTATED refresh (old one invalidated)
 ```
 
-- Tokens stored in `localStorage` (`paywatch_access` / `paywatch_refresh`). CA side uses separate `paywatch_ca_*` keys via `lib/caApi.ts`.
+- Tokens stored in `localStorage` (`neodreams_access` / `neodreams_refresh`). CA side uses separate `neodreams_ca_*` keys via `lib/caApi.ts`.
 - OTP is **never** returned to the client (read from Railway logs in dev).
 - `middleware/auth.ts`: `requireAuth` (rejects CA tokens), `requireCa` (guards `/v1/ca/*`, needs `role:'ca'`).
 - `middleware/rateLimit.ts`: global 1000/min + tighter limits on OTP, AI Q&A, statement/txn/filing routes.
@@ -58,7 +58,7 @@ POST /v1/auth/token/refresh { refresh_token }          → new access + ROTATED 
 ```
 Native launch → native.ts (biometric lock overlay, splash, status bar, haptics, push register → POST /user/push-token)
 Web/native route load → (app) layout: AuthRedirect (guards token) → sidebar + mobile nav
-   → WelcomeSplash ("Hello, {name}") once per app-open (sessionStorage paywatch_greeted)
+   → WelcomeSplash ("Hello, {name}") once per app-open (sessionStorage neodreams_greeted)
    → NavTransition thin top progress bar flashes on usePathname change
 Each page: swr() the data it needs → deferred LoadingScreen shows ONLY if still loading after delayMs(200ms)
    → content gated on !loading; global "Profile updated" toasts via lib/toast + <Toaster/>
@@ -91,7 +91,7 @@ Read side: `GET /v1/score` → latest `score_history` row → dashboard `ScoreGa
 ---
 
 ## 4b. THE money brain (`services/brain/*`, `routes/brain.ts`) — Oct 2026
-One pass, used by dashboard (`NextMoves`), Dreams page (`/goals`), alerts and Ask PayWatch:
+One pass, used by dashboard (`NextMoves`), Dreams page (`/goals`), alerts and Ask Neo:
 ```
 loadProfileData + goals + last-6-months transactions
   → buildMoneyMap(p)            free = take-home − expenses(incl. EMIs) − SIP; liquidReserve(); safety net 6× (3× students)
@@ -103,7 +103,7 @@ GET  /v1/brain            → { map, plan, moves, events, phase }
 POST /v1/brain/afford     → affordCheck(): yes_now | yes_by | stretch | not_yet (+ affects, levers)
 GET  /v1/brain/readiness  → integration seams: live/mock/off + what flips each live
 ```
-Ask PayWatch (`cfo-ai.ts`): `parseAffordIntent()` → `brainAfford()` verdict injected into the AI context (and prepended in
+Ask Neo (`cfo-ai.ts`): `parseAffordIntent()` → `brainAfford()` verdict injected into the AI context (and prepended in
 rules mode); plan summary + every dream's status are in the context. `monitor.gatherSignals` derives goal health from
 `planDreams` so goal alerts match the Dreams page. Tests: `server/test/brain.test.ts` (37 checks, incl. engine-agreement).
 
@@ -143,12 +143,12 @@ Multiple encrypted files per slot → `POST /v1/documents/:id/file` (AES-256-GCM
 ### Alerts (`(app)/alerts` → `services/alerts.ts`, `services/monitor.ts`)
 `GET /v1/alerts` → generators (urgent/warning/info/good) over `monitor.gatherSignals`. Mark read/dismiss. Cron (`/v1/cron/run`, `x-cron-key`) regenerates for all users + emails (Resend) + pushes (FCM) digests once (`emailed_at`).
 
-### Ask PayWatch (`(app)/ask` → `services/cfo-ai.ts`, `services/rag.ts`)
+### Ask Neo (`(app)/ask` → `services/cfo-ai.ts`, `services/rag.ts`)
 `POST /v1/qa` → `cfo-ai`: `checkScope()` topical guard → RAG (`rag.ts`, Postgres FTS over 47-doc KB + user context: active goals + uploaded insurance policies with exact dates) → Claude (`claude-sonnet-4`) or rules fallback. Can create goals from chat (`parseGoalIntent()`).
 
 ### Your CA / CA portal (`(app)/advisor` + `/ca/*` → `services/caLink.ts`, `services/caShare.ts`)
 Handshake: each side has a `connect_code` (`PW-…`/`CA-…`) → enter other's code → `ca_client_links` pending → other approves → active (auto-activates if both requested). Active: `ca_messages` (encrypted) + `ca_documents` (encrypted, Supabase, signed URLs). SSE (`/v1/events`) pushes instant refresh on message/handshake. CA read-only client view computes score/net-worth/full ITR (`fullFiling`) live + downloadable summary. **Private tool, never a marketplace (ICAI).**
-**Requests + ITR pack (D-71):** CA ticks docs → `POST /ca/clients/:id/requests` → `ca_doc_requests` row + "📄 Requested" message → `notifyUserOfCa('request')` → `notifications` (Alerts, one per link/day) + SSE. Client taps "Let PayWatch send them" → `POST /user/ca/links/:id/requests/:rid/fulfil` (or Ask PayWatch: `/qa` → `detectCaIntent` → `fulfilAllPending`) → `caDocs.gatherFiles` per key (records / vault / policies; `tax_computation` generated from `taxStory`) → `caShare.addDoc` (encrypted) → checklist ticked → reply message listing sent + missing → status fulfilled/partial. ITR pack: `buildItrPack` → zip (README + computation + numbered folders) → `GET /user/itr-pack` download or `POST /user/ca/links/:id/itr-pack` (≤8 MB) into the thread. CA messages/docs also call `notifyUserOfCa('message')`.
+**Requests + ITR pack (D-71):** CA ticks docs → `POST /ca/clients/:id/requests` → `ca_doc_requests` row + "📄 Requested" message → `notifyUserOfCa('request')` → `notifications` (Alerts, one per link/day) + SSE. Client taps "Let Neo send them" → `POST /user/ca/links/:id/requests/:rid/fulfil` (or Ask Neo: `/qa` → `detectCaIntent` → `fulfilAllPending`) → `caDocs.gatherFiles` per key (records / vault / policies; `tax_computation` generated from `taxStory`) → `caShare.addDoc` (encrypted) → checklist ticked → reply message listing sent + missing → status fulfilled/partial. ITR pack: `buildItrPack` → zip (README + computation + numbered folders) → `GET /user/itr-pack` download or `POST /user/ca/links/:id/itr-pack` (≤8 MB) into the thread. CA messages/docs also call `notifyUserOfCa('message')`.
 
 ### Tax story (`(app)/tax` default tab → `GET /v1/tax/story` → `services/taxStory.ts`, D-70)
 Profile + doc types held (monthly_records + vault) → `prepareFiling` (recommended regime) → headline, saving (vs other regime + vs zero deductions), waterfall steps, `salaryTaxBreakdown` slabs, `breakEvenExtraDeductions` (binary search), top `taxReductionPlan` moves, confidence from Form 16 / 26AS-AIS / payslip / interest cert, `ca` = `fullFiling`. Response also carries `caLinkId` for the pack buttons.
@@ -166,11 +166,11 @@ Profile + doc types held (monthly_records + vault) → `prepareFiling` (recommen
   goal with `meta.source/estimated` → tick. Spare cash is earmarked in `planDreams(autoEarmark)`.
 - **Voice:** `AssistantProvider` → `VoiceMode` → `lib/voice.listen` (ElevenLabs Scribe via `POST /voice/stt`, or Web
   Speech) → `/qa … {mode:'voice', lang}` → `lib/voice.speak` (`POST /voice/tts` → MP3, or device voice) → listen again.
-- **Language:** `LanguageProvider` (localStorage `paywatch_lang` + `users.language`) → dictionary `t()`; `AutoTranslate`
+- **Language:** `LanguageProvider` (localStorage `neodreams_lang` + `users.language`) → dictionary `t()`; `AutoTranslate`
   batches remaining text to `POST /i18n/translate` (Claude + `translations` table cache). Brain text comes back in the
   user's language from the server.
-- **Overlay:** nav "Ask PayWatch", bottom-nav centre button and floating button → `useAssistant().open('chooser')`.
-  After the assistant changes data it fires `paywatch:data-changed`; the Overview listens, refreshes and pulses the 3D brain.
+- **Overlay:** nav "Ask Neo", bottom-nav centre button and floating button → `useAssistant().open('chooser')`.
+  After the assistant changes data it fires `neodreams:data-changed`; the Overview listens, refreshes and pulses the 3D brain.
 - **Overview:** `dashboard/page.tsx` + `components/overview/{BrainScene,parts}.tsx` — reads `/brain`, `/brain/activity`,
   `/score`, `/networth`, `/user/me`.
 
@@ -244,7 +244,7 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 - **Subscribe:** POST `/billing/subscribe` → price after employer discount → sandbox: active + invoice now; live: Razorpay subscription (`offer_id` for employer discount) → `checkout_url` → webhook `subscription.activated/charged` → active + period end + invoice; halted/cancelled → paused/cancelled.
 - **Employer:** POST `/billing/work-email/send` (domain must match `employers.domains`, not free mail) → OTP (purpose `work`) → `/verify` → `users.employer_id` → sponsored: claim a seat atomically → `access_until` +365 d; else discount applies on `/billing/plans` + subscribe.
 - **Weekly check-in:** GET `/checkin` (week = Monday IST; goals from `runBrain` with weekly = allocated×12/52) → POST {saved, amount, goal_id} → undo last answer's amount, add new to `goals.current_amount` → upsert `weekly_checkins` → mark reminder read → brain tick. Cron: Friday+ `remindCheckin` → `notifications` (`checkin:<week>`).
-- **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get PayWatch".
+- **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get Neodreams".
 - **Loan mix:** `runBrain` → for each real plan item `loanMix(goal, item, map)` → category by goal type/name → own share saved by target date + EMI vs take-home.
 
 ## 9. Future flows (fill in as built)

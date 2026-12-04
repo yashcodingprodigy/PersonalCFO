@@ -40,7 +40,7 @@ export default function AdvisorThread() {
   function loadDocs() { get(`/user/ca/links/${id}/documents`).then(setDocs).catch(() => {}); }
   function loadChk() { get(`/user/ca/links/${id}/checklist`).then(setChk).catch(() => {}); }
   function loadReqs() { get(`/user/ca/links/${id}/requests`).then(setRequests).catch(() => {}); }
-  // One tap: PayWatch finds every requested document it already holds and sends it to the CA (D-71).
+  // One tap: Neodreams finds every requested document it already holds and sends it to the CA (D-71).
   async function fulfil(rid: string) {
     setBusyReq(rid); setErr('');
     try { const r = await post(`/user/ca/links/${id}/requests/${rid}/fulfil`, {}); setReqResult((m) => ({ ...m, [rid]: r })); loadMsgs(); loadDocs(); loadChk(); loadReqs(); }
@@ -48,7 +48,7 @@ export default function AdvisorThread() {
   }
   async function sendPack() {
     setPackBusy(true); setPackMsg(''); setErr('');
-    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setPackMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in PayWatch yet: ${r.missing.join(', ')}.` : ''}`); loadMsgs(); loadDocs(); loadChk(); }
+    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setPackMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in Neodreams yet: ${r.missing.join(', ')}.` : ''}`); loadMsgs(); loadDocs(); loadChk(); }
     catch (e: any) { setErr(e.message); } finally { setPackBusy(false); }
   }
   async function toggleChk(key: string, _field: 'sent' | 'received', value: boolean) { await patch(`/user/ca/links/${id}/checklist`, { key, sent: value }); loadChk(); }
@@ -78,15 +78,15 @@ export default function AdvisorThread() {
       </div>
       {err && <p className="text-sm text-signal-red">{err}</p>}
 
-      {/* CA document requests — PayWatch sends them for you (D-71) */}
+      {/* CA document requests — Neodreams sends them for you (D-71) */}
       {requests.filter((r) => r.status !== 'fulfilled').map((r) => (
         <div key={r.request_id} className="card p-5 border-l-4 border-l-signal-amber">
           <p className="text-xs font-bold uppercase tracking-widest text-ink-faint">{caName} asked for</p>
           <ul className="mt-2 flex flex-wrap gap-2">{r.items.map((it: any) => <li key={it.key} className="chip bg-paper-100 text-ink">{it.label}</li>)}</ul>
           {r.note && <p className="text-sm text-ink-soft mt-2">“{r.note}”</p>}
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button onClick={() => fulfil(r.request_id)} disabled={busyReq === r.request_id} className="rounded-full bg-pine-900 text-white px-5 py-2 text-sm font-bold hover:bg-pine-800 disabled:opacity-50">{busyReq === r.request_id ? 'Finding your documents…' : '✨ Let PayWatch send them'}</button>
-            <span className="text-xs text-ink-faint">PayWatch picks them from your records, vault and policies. Or just tell Ask PayWatch: “send my CA what he asked for”.</span>
+            <button onClick={() => fulfil(r.request_id)} disabled={busyReq === r.request_id} className="rounded-full bg-pine-900 text-white px-5 py-2 text-sm font-bold hover:bg-pine-800 disabled:opacity-50">{busyReq === r.request_id ? 'Finding your documents…' : '✨ Let Neo send them'}</button>
+            <span className="text-xs text-ink-faint">Neodreams picks them from your records, vault and policies. Or just tell Ask Neo: “send my CA what he asked for”.</span>
           </div>
           {reqResult[r.request_id] && <p className="text-sm mt-3 whitespace-pre-wrap">{reqResult[r.request_id].message}</p>}
           {r.status === 'partial' && r.result?.missing?.length > 0 && <p className="text-xs text-ink-soft mt-2">Still missing: {r.result.missing.join(', ')} — upload them on <Link href="/records" className="text-pine-700 underline">Monthly records</Link>, then tap again.</p>}

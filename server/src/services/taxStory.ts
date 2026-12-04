@@ -1,7 +1,7 @@
 // Tax story (D-70, Nov 2026) — the tax page explained like a person would explain it.
 // One pure function turns the full ITR computation (taxFiling.ts, the single source of tax truth) into:
 //   headline     "You'll pay ₹X this year — ₹Y a month. ₹Z is already deducted, so ₹W comes back."
-//   saving       how much PayWatch's choices already save (regime + deductions), in rupees
+//   saving       how much Neodreams' choices already save (regime + deductions), in rupees
 //   steps        a plain-language waterfall from "you earned" to "refund / to pay"
 //   slabs        where the tax actually comes from (slab by slab)
 //   regime       old vs new in one sentence + the break-even deduction amount
@@ -81,7 +81,7 @@ export function taxStory(p: ProfileData, docTypes: string[] = []): TaxStory {
           : `No tax payments are recorded yet — pay it as advance tax through the year (15 Jun, 15 Sep, 15 Dec, 15 Mar) to avoid interest.`}`
     : `You'll pay about ${R(total)} in tax for FY ${f.fy}, and what's already been deducted covers it. Nothing more to pay, no refund due.`;
 
-  // What PayWatch's choices save: picking the cheaper regime + the deductions claimed in it.
+  // What Neodreams' choices save: picking the cheaper regime + the deductions claimed in it.
   const regimeSaving = Math.max(0, other.totalTax - rec.totalTax);
   const zeroDed: FilingInputs = { ...i, ded80C: 0, ded80CCD1B: 0, ded80D: 0, ded24b: 0, ded80G: 0, ded80TTA: 0, ded80E: 0, hraExempt: 0, employerNps: 0 };
   const noDed = prepareFiling(zeroDed, f.fy);

@@ -7,18 +7,19 @@
 //     in the page and swaps in Hindi from our server (/i18n/translate — shared
 //     cache + AI). No AI key on the server → everything simply stays English.
 // Language is remembered on the device and on the account (users.language), and
-// it drives the brain's sentences, Ask PayWatch replies and the voice.
+// it drives the brain's sentences, Ask Neo replies and the voice.
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api, getTokens, patch } from './api';
+import './brand';
 
 export type Lang = 'en' | 'hi';
-const KEY = 'paywatch_lang';
+const KEY = 'neodreams_lang';
 
 const D = {
   // shell & nav
   'nav./dashboard': ['Overview', 'होम'],
-  'nav./ask': ['Ask PayWatch', 'PayWatch से पूछें'],
+  'nav./ask': ['Ask Neo', 'Neo से पूछें'],
   'nav./alerts': ['Alerts', 'अलर्ट'],
   'nav./actions': ['Actions', 'करने लायक'],
   'nav./goals': ['Dreams', 'सपने'],
@@ -36,7 +37,7 @@ const D = {
   'nav.more': ['More', 'और'],
   'nav.ask_short': ['Ask', 'पूछें'],
   'shell.signout': ['Sign out', 'साइन आउट'],
-  'shell.upgrade': ['✦ Upgrade to PayWatch Plus', '✦ PayWatch Plus लें'],
+  'shell.upgrade': ['✦ Upgrade to Neodreams Plus', '✦ Neodreams Plus लें'],
   'shell.plan': ['plan', 'प्लान'],
   'shell.locked': ['Locked for your security', 'आपकी सुरक्षा के लिए लॉक है'],
   'shell.unlock': ['Unlock', 'खोलें'],
@@ -70,7 +71,7 @@ const D = {
   'vo.noMic': ['Microphone isn’t available here — use chat instead.', 'यहाँ माइक्रोफ़ोन उपलब्ध नहीं है — चैट का इस्तेमाल करें।'],
   'vo.err.denied': ['Microphone access is blocked. Click the 🔒 / mic icon in the address bar → Allow microphone, then tap the orb.', 'माइक्रोफ़ोन की अनुमति बंद है। एड्रेस बार में 🔒 / माइक आइकन पर क्लिक करें → माइक्रोफ़ोन Allow करें, फिर ऑर्ब छुएँ।'],
   'vo.err.noMic': ['No working microphone found. Check it’s plugged in and not used by another app (Zoom, Meet…).', 'कोई चालू माइक्रोफ़ोन नहीं मिला। देखिए माइक जुड़ा है और कोई दूसरा ऐप (Zoom, Meet…) उसे इस्तेमाल नहीं कर रहा।'],
-  'vo.err.unsupported': ['This browser can’t turn speech into text. Open PayWatch in Chrome or Edge — or use chat.', 'यह ब्राउज़र आवाज़ को टेक्स्ट में नहीं बदल पाता। PayWatch को Chrome या Edge में खोलें — या चैट इस्तेमाल करें।'],
+  'vo.err.unsupported': ['This browser can’t turn speech into text. Open Neodreams in Chrome or Edge — or use chat.', 'यह ब्राउज़र आवाज़ को टेक्स्ट में नहीं बदल पाता। Neodreams को Chrome या Edge में खोलें — या चैट इस्तेमाल करें।'],
   'vo.err.network': ['This browser’s speech service isn’t reachable (Brave, Arc and some others block it). Use Chrome or Edge — or use chat.', 'इस ब्राउज़र की स्पीच सर्विस नहीं मिल रही (Brave, Arc जैसे ब्राउज़र इसे रोकते हैं)। Chrome या Edge इस्तेमाल करें — या चैट करें।'],
   'vo.err.dictation': ['Safari needs Dictation turned on: System Settings → Keyboard → Dictation → On. Then tap the orb.', 'Safari के लिए Dictation चालू करना होगा: System Settings → Keyboard → Dictation → On। फिर ऑर्ब छुएँ।'],
   'vo.err.stt': ['Couldn’t process that recording — tap and try again.', 'रिकॉर्डिंग समझ नहीं पाया — छूकर फिर से कोशिश करें।'],
@@ -226,7 +227,7 @@ export function LanguageChooser() {
 // Walks every visible text node (pages, overlays, modals, toasts), batches the
 // English ones to /i18n/translate, and swaps in Hindi. Only real Hindi results are
 // cached on the device, so a failed attempt is retried later instead of sticking.
-const CACHE_KEY = 'paywatch_tr_hi_v2';
+const CACHE_KEY = 'neodreams_tr_hi_v2';
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA', 'INPUT', 'SELECT', 'SVG', 'CANVAS', 'NOSCRIPT']);
 const hasLatin = (s: string) => /[A-Za-z]{2,}/.test(s);
 const isDevanagari = (s: string) => /[ऀ-ॿ]/.test(s);
@@ -236,7 +237,7 @@ export function AutoTranslate() {
   const [state, setState] = useState<'idle' | 'working' | 'off'>('idle');
   useEffect(() => {
     if (lang !== 'hi') { setState('idle'); return; }
-    try { localStorage.removeItem('paywatch_tr_hi_v1'); } catch {}
+    try { localStorage.removeItem('neodreams_tr_hi_v1'); } catch {} // (pre-rebrand caches are cleared in lib/brand)
     let cache: Record<string, string> = {};
     try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch {}
     let stopped = false, timer: any = null, busy = false, fails = 0;

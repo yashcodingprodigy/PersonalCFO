@@ -12,11 +12,11 @@ export async function ensureUserConnectCode(userId: string): Promise<string> {
   const u = await one<{ connect_code: string | null }>(`SELECT connect_code FROM users WHERE user_id = $1`, [userId]);
   if (u?.connect_code) return u.connect_code;
   for (let i = 0; i < 6; i++) {
-    const code = makeConnectCode('PW');
+    const code = makeConnectCode('ND');
     const ex = await one(`SELECT 1 FROM users WHERE connect_code = $1`, [code]);
     if (!ex) { await query(`UPDATE users SET connect_code = $2 WHERE user_id = $1`, [userId, code]); return code; }
   }
-  const fallback = makeConnectCode('PW') + crypto.randomBytes(1).toString('hex').toUpperCase();
+  const fallback = makeConnectCode('ND') + crypto.randomBytes(1).toString('hex').toUpperCase();
   await query(`UPDATE users SET connect_code = $2 WHERE user_id = $1`, [userId, fallback]);
   return fallback;
 }

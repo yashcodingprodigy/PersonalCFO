@@ -1,4 +1,4 @@
-# PayWatch — Demo Customer Personas (for testing)
+# Neodreams — Demo Customer Personas (for testing)
 
 15 diverse demo accounts to verify the app across incomes, ages, cities, family
 situations, employment types, debt levels and risk profiles. Each is fully
@@ -79,7 +79,7 @@ Computed live from the seeded data — your dashboard should match closely:
 - **Tax:** regime comparison (old-regime users 2/5/7/11 should show a real choice; sub-threshold users 10/14 should say "no tax to optimise").
 - **Insurance:** term/health rings + rounded "target" ranges (e.g. Priya's term target).
 - **Invest:** allocation matched to risk (Aarav aggressive vs Ramesh conservative).
-- **File ITR / Net worth / Ask your CFO:** try "Should I prepay my home loan or invest?" on Rahul (#11).
+- **File ITR / Net worth / Ask Neo:** try "Should I prepay my home loan or invest?" on Rahul (#11).
 - **Student (#4)** and **sub-threshold (#10, #14):** confirm insurance/tax are gracefully excluded, not zeroed.
 
 ## Removing the demo accounts later

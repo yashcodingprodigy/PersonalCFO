@@ -1,6 +1,6 @@
 'use client';
 
-// Ask PayWatch, everywhere. One tap from any screen opens a small chooser —
+// Ask Neo, everywhere. One tap from any screen opens a small chooser —
 // Talk (voice) or Type (chat) — and the assistant appears ON TOP of the page you
 // are on. Voice and chat share ONE conversation (switch any time, history stays),
 // and the assistant can act: open pages, update dreams, change settings, and pin
@@ -32,9 +32,9 @@ const AssistantCtx = createContext<Ctx>({ open: () => {}, close: () => {}, mode:
 export const useAssistant = () => useContext(AssistantCtx);
 
 /** Fired after the assistant changes data (e.g. captured a dream) so pages refresh. */
-export const DATA_CHANGED = 'paywatch:data-changed';
-const CONV_KEY = 'paywatch_conv';
-const GUIDE_KEY = 'paywatch_guide';
+export const DATA_CHANGED = 'neodreams:data-changed';
+const CONV_KEY = 'neodreams_conv';
+const GUIDE_KEY = 'neodreams_guide';
 
 export function AssistantProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();

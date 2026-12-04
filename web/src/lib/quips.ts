@@ -109,7 +109,7 @@ const ROUTE_QUIPS: [string, string[]][] = [
     'Turning data into bragging rights…',
   ]],
   ['/plans', [
-    'Lining up what PayWatch Plus unlocks…',
+    'Lining up what Neodreams Plus unlocks…',
     'Doing the “is it worth it?” math…',
     'Loading the good stuff…',
   ]],

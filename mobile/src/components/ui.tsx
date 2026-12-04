@@ -1,4 +1,4 @@
-// PayWatch native UI kit. Every screen is built from these, so sizing, spacing,
+// Neodreams native UI kit. Every screen is built from these, so sizing, spacing,
 // touch targets (≥44pt), Dynamic Type and Hindi translation behave the same everywhere.
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -255,7 +255,7 @@ export function Bar({ value, color = C.mint500, height = 8, track = C.paper100 }
   </View>;
 }
 
-/** The PayWatch orb — the brain's face. Breathes; pulses with voice level. */
+/** The Neodreams orb — the brain's face. Breathes; pulses with voice level. */
 export function Orb({ size = 160, level = 0, mode = 'idle' }: { size?: number; level?: number; mode?: 'idle' | 'listening' | 'thinking' | 'speaking' }) {
   const breathe = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;

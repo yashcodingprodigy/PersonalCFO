@@ -1,4 +1,4 @@
-// Ask PayWatch, everywhere in the app. Voice and chat share ONE conversation, and the
+// Ask Neo, everywhere in the app. Voice and chat share ONE conversation, and the
 // assistant can act: open a screen, pin a "do / avoid" guide, refresh data, switch language.
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { router } from 'expo-router';

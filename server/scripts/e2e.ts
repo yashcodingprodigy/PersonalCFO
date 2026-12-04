@@ -97,7 +97,7 @@ async function sweep(label: string, userId: string) {
     ok(r.status === 200 || r.status === 201, `${label} POST ${p} → ${r.status} ${JSON.stringify(r.data)?.slice(0, 160)}`);
     if (r.status < 300) { const bt = badText(r.data); ok(!bt.length, `${label} POST ${p} bad text: ${bt.slice(0, 2).join(' | ')}`); }
   }
-  // Ask PayWatch (rules engine when no AI key)
+  // Ask Neo (rules engine when no AI key)
   for (const q of ['Can I afford a ₹2 lakh trip in 6 months?', 'How much tax will I pay this year?', 'send my CA what he asked for', 'मेरा टैक्स कितना है?']) {
     const r = await call('POST', '/qa/conversations', t, { content: q, lang: 'en' });
     const ok2 = r.status === 200 || r.status === 201;

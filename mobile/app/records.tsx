@@ -1,4 +1,4 @@
-// Monthly records — upload a few documents each month; PayWatch reads them (AI for free-form PDFs,
+// Monthly records — upload a few documents each month; Neodreams reads them (AI for free-form PDFs,
 // structured parsers for statements/holdings/P&L), you confirm the figures, and your plan + tax update.
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';

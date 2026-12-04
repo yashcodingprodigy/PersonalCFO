@@ -34,11 +34,11 @@ export default function CaClient() {
   function loadDocs() { caGet(`/ca/clients/${id}/documents`).then(setDocs).catch(() => {}); }
   function loadChk() { caGet(`/ca/clients/${id}/checklist`).then(setChk).catch(() => {}); }
   function loadReqs() { caGet(`/ca/clients/${id}/requests`).then((d) => { setReqTypes(d.types || []); setReqs(d.requests || []); }).catch(() => {}); }
-  // Structured request (D-71): the client gets an alert and can let PayWatch send everything in one tap.
+  // Structured request (D-71): the client gets an alert and can let Neodreams send everything in one tap.
   async function sendRequest(keys: string[], note = '') {
     if (!keys.length) return;
     setReqBusy(true); setReqMsg(''); setErr('');
-    try { await caPost(`/ca/clients/${id}/requests`, { keys, note: note || undefined }); setPick([]); setReqNote(''); setReqMsg('Request sent. Your client has been alerted and can let PayWatch send these in one tap.'); loadReqs(); loadMsgs(); }
+    try { await caPost(`/ca/clients/${id}/requests`, { keys, note: note || undefined }); setPick([]); setReqNote(''); setReqMsg('Request sent. Your client has been alerted and can let Neodreams send these in one tap.'); loadReqs(); loadMsgs(); }
     catch (e: any) { setErr(e.message); } finally { setReqBusy(false); }
   }
   async function toggleChk(key: string, _field: 'sent' | 'received', value: boolean) { await caPatch(`/ca/clients/${id}/checklist`, { key, received: value }); loadChk(); }
@@ -57,7 +57,7 @@ export default function CaClient() {
   async function download(docId: string) { const d = docs.find((x) => x.document_id === docId); await caDownloadFile(`/ca/clients/${id}/documents/${docId}/file`, d?.file_name || 'document'); }
   async function removeDoc(docId: string) { await caDel(`/ca/clients/${id}/documents/${docId}`); loadDocs(); }
   function requestDoc(key: string, name: string) {
-    // Checklist "request" now creates a structured request the client's PayWatch can fulfil automatically.
+    // Checklist "request" now creates a structured request the client's Neodreams can fulfil automatically.
     if (reqTypes.some((t) => t.key === key)) { sendRequest([key]); }
     else setDraft(`Hi, could you please share your ${name} for the ITR? 🙏`);
     chatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -69,7 +69,7 @@ export default function CaClient() {
     const R = (v: number) => `₹${Math.round((v || 0) / 100).toLocaleString('en-IN')}`;
     const ff = ov.fullFiling; const rec = ff ? (ff.recommendedRegime === 'old' ? ff.old : ff.new) : null;
     const L = [
-      `PayWatch — Client Summary (CA copy)`, `Client: ${ov.client.name} · ${ov.client.mobile}`,
+      `Neodreams — Client Summary (CA copy)`, `Client: ${ov.client.name} · ${ov.client.mobile}`,
       `${[ov.client.city, ov.client.state].filter(Boolean).join(', ')} · ${ov.client.employment_type || ''} · ${ov.client.dependents || 0} dependents`,
       `Generated: ${new Date().toLocaleString('en-IN')}`, '',
       `Money Health Score: ${ov.score}/100`,
@@ -100,7 +100,7 @@ export default function CaClient() {
   return (
     <main className="min-h-screen bg-paper">
       <header className="bg-pine-950 text-white px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2"><Link href="/ca" aria-label="PayWatch home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" /></Link><span className="text-[10px] uppercase tracking-wider text-mint-300 font-bold">CA</span></div>
+        <div className="flex items-center gap-2"><Link href="/ca" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" /></Link><span className="text-[10px] uppercase tracking-wider text-mint-300 font-bold">CA</span></div>
         <Link href="/ca" className="text-xs text-white/70 underline">← All clients</Link>
       </header>
 
@@ -282,11 +282,11 @@ export default function CaClient() {
         {/* Shared document checklist */}
         {chk?.documents && <ChecklistPanel role="ca" documents={chk.documents} state={chk.state || {}} onToggle={toggleChk} onRequest={requestDoc} />}
 
-        {/* Request documents — the client's PayWatch can send them automatically */}
+        {/* Request documents — the client's Neodreams can send them automatically */}
         {reqTypes.length > 0 && (
           <div className="card p-6">
             <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint mb-1">Request documents</h2>
-            <p className="text-xs text-ink-soft mb-3">Tick what you need. Your client gets an alert, and PayWatch can send everything it already holds in one tap.</p>
+            <p className="text-xs text-ink-soft mb-3">Tick what you need. Your client gets an alert, and Neodreams can send everything it already holds in one tap.</p>
             <div className="flex flex-wrap gap-2">
               {reqTypes.map((t) => {
                 const on = pick.includes(t.key);

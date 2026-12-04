@@ -1,6 +1,6 @@
-# PayWatch — DECISIONS (why we chose what we chose)
+# Neodreams — DECISIONS (why we chose what we chose)
 
-> A running ledger of the meaningful decisions behind PayWatch — product, technical, compliance
+> A running ledger of the meaningful decisions behind Neodreams — product, technical, compliance
 > and business — each with the reasoning and the main alternative we rejected. Read this before
 > re-litigating a settled choice. **Append new decisions as they're made; don't delete history —
 > if a decision is reversed, add a new dated entry noting what changed and why.**
@@ -15,7 +15,7 @@ savings, investments, loans, insurance, tax — that tells you *what to do next*
 *tracking, not acting*; the guidance/action layer + a moving score is the antidote and the differentiator.
 *Rejected: pure expense tracker / single-vertical app (commoditised, low retention).*
 
-**D-02  "Ask your CFO" → renamed "Ask PayWatch" as the hero.** A private CFO in your pocket, grounded in
+**D-02  "Ask Neo" → renamed "Ask Neo" as the hero.** A private CFO in your pocket, grounded in
 the user's own numbers, in beginner language. Why: it's the emotional hook and the thing no silo competitor
 offers; surfaced in nav + dashboard + landing. *Rejected: burying AI as a sub-feature.*
 
@@ -34,8 +34,8 @@ engine is what justifies a subscription and drives retention. *Rejected: one-off
 **D-06  Money Health Score is the dashboard hero, animates 0→score on every visit.** Why: one understandable
 number turns a diffuse financial picture into something a beginner can act on and feel progress against.
 
-**D-07  Tagline "Watch your money grow."** Why: ties to the brand name, positive/aspirational, compliant
-(growth of *their* money, not a return promise).
+**D-07  Tagline (first "Watch your money grow", tied to the old name; since D-78: "Every dream, a plan.").** Why: positive/aspirational, compliant
+(their dreams and their money, not a return promise).
 
 ---
 
@@ -75,7 +75,7 @@ So: no CA discovery/listing/ratings/quotes, and **never take commission from CAs
 *Rejected: CA marketplace/directory (ICAI violation).*
 
 **D-15  Data residency + DPDP posture.** Supabase Postgres **Mumbai** for India residency; consent ledger,
-JSON export, hard delete, AA revocation, audit log built. Why: PayWatch is a Data Fiduciary under DPDP 2023.
+JSON export, hard delete, AA revocation, audit log built. Why: Neodreams is a Data Fiduciary under DPDP 2023.
 *To formalise: standalone consent notice, breach process, grievance officer, under-18 parental consent.*
 
 **D-16  Keep AA on mock until FIU.** Bank data via statement upload, not live AA pull. Why: live AA needs
@@ -113,7 +113,7 @@ identifies + validates doc type + reads fields + `readable` flag; deterministic 
 fallback when no API key. Why: layout-robust extraction without trusting the model blindly; graceful degradation.
 
 **D-23  Every write recalculates the score + saves a RAG note.** Single funnel `recalculateAndStoreScore()`.
-Why: keeps the score and Ask PayWatch always consistent with the latest data. *If you add a write path and skip
+Why: keeps the score and Ask Neo always consistent with the latest data. *If you add a write path and skip
 this, you ship stale numbers.*
 
 **D-24  Reverse-on-delete for records.** Each record stores a `contribution` JSONB (prev tax_data + txn
@@ -165,12 +165,12 @@ worth). Needs 2 directors/shareholders → add a trusted hometown family member/
 keeping control. *Rejected: OPC (can't take VC, must convert), LLP (VCs won't fund), sole proprietorship
 (unlimited liability, not fundable). Also do Startup India (DPIIT).* *(Not yet incorporated — confirm with the attorney/CA.)*
 
-**D-34  Intern documentation handled via the IC pre-incorporation.** Since PayWatch isn't registered, the IC
+**D-34  Intern documentation handled via the IC pre-incorporation.** Since Neodreams isn't registered, the IC
 registers the intern and issues the internship letter on the founder's recommendation; founder mails induction +
 completion. Why: can't issue a company-letterhead offer/certificate before incorporation; protects against
-mis-issuing documents. Stipend is PayWatch's own call (paid by founder from 22 Aug start).
+mis-issuing documents. Stipend is Neodreams' own call (paid by founder from 22 Aug start).
 
-**D-35  Trademark before heavy public promotion.** File "PayWatch" (classes 9/36/42) with IP India via the
+**D-35  Trademark before heavy public promotion.** File the brand (then "PayWatch", now "Neodreams" — D-78) (classes 9/36/42) with IP India via the
 attorney (Mr. Pranav Bhat) before loud launch. Why: promote a name we have a claim to; avoid weakening the IP
 position. *Placement note: IC confirmed no MIT placement-cell bar on having a registered startup; manageable via
 shutting/transferring directorship if a placement offer is taken.*
@@ -183,7 +183,7 @@ money; delight and engagement come from life outcomes. *Rejected: leading with "
 red ocean vs FOLO/Jumpp/INDmoney).*
 
 **D-37  The Money Brain is the single source of truth.** `services/brain/` (money map → dreams plan → life events →
-ranked next moves) feeds the dashboard, Dreams page, alerts and Ask PayWatch, so every surface tells the same story
+ranked next moves) feeds the dashboard, Dreams page, alerts and Ask Neo, so every surface tells the same story
 with the same numbers. Goal alerts now come from the brain's plan; one `liquidReserve()` definition (savings + liquid
 funds + FDs) is shared by score, actions, alerts, investment and the brain. Why: a finance product that contradicts
 itself loses trust instantly. *Rejected: each page computing its own view.*
@@ -194,7 +194,7 @@ floor (10% if no SIP) → joy budget (10%, guilt-free) → dreams by priority th
 to the next. *Rejected: optimiser/black-box allocation (unexplainable to a beginner and to a regulator).*
 
 **D-39  "Can I afford it?" is deterministic, never guessed by the LLM.** `affordCheck()` returns yes-now / yes-by /
-stretch / not-yet + the dreams it would squeeze + levers; Ask PayWatch injects the verdict and the AI must lead with it.
+stretch / not-yet + the dreams it would squeeze + levers; Ask Neo injects the verdict and the AI must lead with it.
 Why: affordability is the most emotional, most-asked question — it must be exact and consistent. Growth assumptions are
 conservative by horizon (6–10%) and labelled as planning estimates, not returns (SEBI lane).
 
@@ -204,8 +204,8 @@ quote/issue, MF execution, ERI e-filing, SMS, email, payments, push, storage) ha
 must be one "link the API" away from launch. Research continues in parallel, time-boxed (see STRATEGY.md).
 
 **D-41  "Personal financial advisor" tagline — owner's choice, with a guardrail.** The owner chose the line for the promo;
-because PayWatch is not a SEBI RIA, public surfaces carry "Not a SEBI-registered investment adviser", and the in-app copy
-avoids "advisor" claims (Ask PayWatch no longer promises "human advisor review"). Revisit with counsel (Pranav) before
+because Neodreams is not a SEBI RIA, public surfaces carry "Not a SEBI-registered investment adviser", and the in-app copy
+avoids "advisor" claims (Ask Neo no longer promises "human advisor review"). Revisit with counsel (Pranav) before
 public launch; personalised allocation/SIP suggestions may count as "financial planning" under the IA Regulations →
 options: RIA partner, own RIA registration, or keep investing educational.
 
@@ -229,7 +229,7 @@ Speech recognition, so voice always works — it just sounds better with the key
 auto-translated on the fly by Claude with a DB + device cache (`/v1/i18n/translate`, `AutoTranslate`). First-run
 language prompt; language stored on the account so voice, alerts and Ask follow it.
 
-**D-46  Ask PayWatch is an overlay, not a page.** From any screen: Talk / Type chooser → full-screen voice orb or a
+**D-46  Ask Neo is an overlay, not a page.** From any screen: Talk / Type chooser → full-screen voice orb or a
 side panel/bottom sheet chat on top of the current page. `/ask` remains only for long history.
 
 **D-47  Overview sells the dream.** Story order: live 3D money brain with dreams in orbit → illustrated dream cards →
@@ -262,7 +262,7 @@ designed in: in-app account deletion, no in-app purchase of digital subscription
 features unlock if the account has a plan), minimal permissions, privacy manifest. Trade-off: a second UI to maintain —
 mitigated by keeping logic on the server.
 
-**D-53  Own the intelligence; use AI for language, not for facts.** PayWatch must feel like a finance brain of its own,
+**D-53  Own the intelligence; use AI for language, not for facts.** Neodreams must feel like a finance brain of its own,
 not an AI wrapper. Rule: facts, prices, maths, routing and decisions come from first-party engines and data we own and
 test (tax/insurance/brain engines, `priceCatalog.ts`, `planNavigation`, `detectReplyLang`); the LLM only phrases answers
 and handles open-ended language, and is never allowed to override our own data (sanity bounds). Also: always answer in
@@ -300,7 +300,7 @@ request ("reply in Hindi", "hindi mein batao", "in English please") — it also 
 (2) Hindi actually used — Devanagari or Hindi in Latin letters (device speech-to-text writes spoken Hindi that way);
 (3) the app language. Speech-to-text no longer forces the app language (Scribe/Sarvam auto-detect). Server STT order:
 ElevenLabs Scribe → Sarvam saaras (if `SARVAM_API_KEY`) → device recogniser. Device recogniser on desktop now runs
-continuously and PayWatch ends the turn after ~1.2 s of silence, so short answers like "yes" are kept.
+continuously and Neodreams ends the turn after ~1.2 s of silence, so short answers like "yes" are kept.
 
 **D-59  Markets as "Money Wrapped" flip pamphlets (Nov 2026).** A list of headlines was boring and the "what it means for
 you" part sat far below. Now every fact/news item is a bold card (Spotify-Wrapped style); tapping flips it to the
@@ -309,7 +309,7 @@ web and mobile match. Same licensed sources and education-only rules as D-54.
 
 **D-60  Gamify the action plan with a level map (Nov 2026).** PFM apps die from tracking, not acting; a visible
 Candy-Crush-style path makes each finished action feel like progress (level up, stars, worlds). Levels are the user's
-real actions in the order PayWatch recommends — no fake tasks, no streak pressure; XP = the score points each action adds.
+real actions in the order Neodreams recommends — no fake tasks, no streak pressure; XP = the score points each action adds.
 
 **D-61  Dreams are talked through before they're saved (Nov 2026).** Auto-capturing a dream the moment it was mentioned
 ("Added Wedding — ₹10L estimated") felt presumptuous. In chat/voice a dream is now a draft: the assistant asks roughly when
@@ -344,7 +344,7 @@ need (no fee/timeline questions — discussed personally): Claude Doc + Google D
 assignment and a founders' agreement are included so the pre-incorporation code/domain belong to the company.
 
 **D-66  Validation surveys stay unbranded, Google Forms only — Nov 2026.** Trademark isn't filed and a rebrand is
-pending, so surveys, posters and posts never show "PayWatch". Segmented forms (students with a free-entry gift-card draw;
+pending, so surveys, posters and posts never show "Neodreams". Segmented forms (students with a free-entry gift-card draw;
 25–40 and 50+/retirement on a shared form), static QR posters, link-in-first-comment on LinkedIn, HOD-circulated email to
 faculty. Draw contact details kept separate from answers and deleted after the draw (DPDP). *Rejected: a "Dream Check"
 mini-site (revealed the brand, asked for income — nobody types income into a random site) and an unbranded
@@ -382,11 +382,11 @@ picture, old-vs-new in one sentence incl. the **break-even extra deductions** th
 moves. Tabs: Your tax · Save more · For your CA (the full `fullFiling` computation, unchanged) · Plan ahead · File my
 ITR · Learn. Same engine (`taxFiling.ts`) underneath, so the story and the CA view always match. Web + mobile.
 
-**D-71  CA requests fulfilled by PayWatch, CA alerts, one-click ITR pack; uploads become automatic via data tie-ups —
+**D-71  CA requests fulfilled by Neodreams, CA alerts, one-click ITR pack; uploads become automatic via data tie-ups —
 Nov 2026.** (1) The CA ticks documents needed (`POST /ca/clients/:id/requests` → `ca_doc_requests` + a "📄 Requested"
 chat message). (2) Every CA message, document and request creates an **Alert** for the client (`notifyUserOfCa`, one per
-link per day, re-marked unread on new activity) + SSE refresh. (3) The client taps **"Let PayWatch send them"** or tells
-Ask PayWatch "send my CA what he asked for" (EN/Hinglish/Hindi, `detectCaIntent`) → `fulfilRequest` pulls each item
+link per day, re-marked unread on new activity) + SSE refresh. (3) The client taps **"Let Neo send them"** or tells
+Ask Neo "send my CA what he asked for" (EN/Hinglish/Hindi, `detectCaIntent`) → `fulfilRequest` pulls each item
 from records / vault / policies (`caDocs.DOC_SOURCES`), generates the tax computation itself, shares the files into the
 thread, ticks the shared checklist and lists what's missing. (4) **ITR pack**: one zip (README + printable computation +
 numbered folders of every filing document; dependency-free ZIP writer) — sent to the CA (≤8 MB) or downloaded
@@ -396,7 +396,7 @@ reports**, ERI (AIS/26AS), payroll/HRMS (payslips, Form 16), insurers/repositori
 stores so nothing downstream changes. Still ICAI-safe: the user's own CA only, no listing, no commission.
 
 **D-72  Go for SEBI Investment Adviser (RIA) registration before commercial launch — Nov 2026 (open question inside).**
-Yash's intent: PayWatch's value is advice ("what should I do next"), so register as an RIA before going commercial or
+Yash's intent: Neodreams' value is advice ("what should I do next"), so register as an RIA before going commercial or
 signing partners. **Wording:** docs/decks say "not yet SEBI-registered; we plan to apply for RIA registration before
 commercial launch; until then education and fund-category guidance only". App copy stays "not a SEBI-registered
 Investment Adviser" until the registration is granted (it must be literally true). **The catch (open):** SEBI IA
@@ -413,7 +413,7 @@ Task 8 Step 6 now models revenue under route A vs B.
 (2) **Quick onboarding:** 3 questions + one dream → plan in ~2 min, no uploads (8/20 uncomfortable uploading);
 details later. (3) **Weekly check-in** — the missing habit (13/20 top return reason). (4) **Save + loan plans** for
 big dreams (66% ≥ ₹10L) — planning estimate only, never a loan offer (lending is outside the MOA). (5) **WhatsApp
-plan share** with a pre-drafted message + "get PayWatch" invite (47% ask family). (6) **Employer package:** sell to
+plan share** with a pre-drafted message + "get Neodreams" invite (47% ask family). (6) **Employer package:** sell to
 companies as a joiner benefit (sponsored seats) **and** in-app employee prices for recognised companies (work-email
 OTP). (7) **Paid from day 1 — no free tier, no trial** (overrides D-68's trial-first test): Starter ₹99/mo · ₹799/yr,
 CFO ₹199/mo · ₹1,599/yr; struck "regular" prices removed (CCPA dark-pattern guidelines). (8) **Segment push:** every
@@ -452,7 +452,7 @@ assumption, not evidence; Task 4 SAM (₹10–50L) doesn't match the persona; Ta
 **Partner order:** before incorporation only Kite Connect + CASParser (PDF route) are realistic; after incorporation
 smallcase Gateway, Keka, DigiLocker, Turtlemint/Riskcovry; after RIA: AA (Setu etc.), BSE StAR MF direct, ERI.
 
-**D-76  Subscription-only revenue — no commissions, ever — Dec 2026.** Yash's call: PayWatch gives personalised
+**D-76  Subscription-only revenue — no commissions, ever — Dec 2026.** Yash's call: Neodreams gives personalised
 advice (as a SEBI-registered Investment Adviser, D-72), and SEBI doesn't let an adviser (or its group) also earn
 distribution commission from the same client — so we take the adviser route for everyone. Revenue = subscriptions
 (Starter ₹99/mo · ₹799/yr, CFO ₹199/mo · ₹1,599/yr, D-73) and nothing else: no insurance commission, MF trail, broker
@@ -472,6 +472,25 @@ disclosures, mobile). *Not legal advice — confirm the RIA set-up and insurance
 employer pilots), target a pre-seed ~mid-2027 after incorporation, SEBI RIA and ~100 paying founding members; avoid
 small cheques at low prices (₹10L for 20%). **Pricing v2 (Yash's structure, 3 Dec; pending implementation, `config.PLANS` unchanged):** **Plan ₹249/mo or ₹1,999/yr** (no voice; chat + AI document reads capped) · **Pro ₹399/mo or ₹3,499/yr** (Plan + voice assistant EN/HI + unlimited chat/doc reading under a fair-use cap ~200 voice replies/mo + auto sync when live) · **Student ₹100/mo or ₹799/yr** (Plan features, verified) · **Enterprise = custom per-seat quote** (joiner benefit; model assumes ~₹1,400/seat). Pro raised from Yash's "a little higher" to ₹3,499 because at ₹2,999 a Pro user kept less than a Plan user (₹1,241 vs ₹1,407) due to voice cost. Keep the 30-day money-back guarantee; no founding/struck prices. Supersedes v1 (₹1,499 Plan / ₹999 founding / Pro ₹2,999). Model (`Neodreams-Financial-Model.xlsx`, base case incl. a price penalty of CAC +30% and churn +5 pts): Plan yearly keeps ~₹1,407/user/yr (v1 ₹855); blended LTV/CAC ~5x; Y5 net revenue ~₹22.7 Cr, gross margin ~74%, break-even Y4, ~₹1.3 Cr needed before break-even (v1: ₹18.4 Cr, Y5, ₹3.0 Cr). Risk: ₹1,999 is above the survey's "too expensive" point (~₹1,500) → test ₹1,999 vs ₹1,499 with real money; switch English TTS to a cheaper model (at ₹2.7/reply the need rises to ₹1.83 Cr). Prep doc (Claude Doc): https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5
 
+**D-78  Rebrand to Neodreams; the AI and mascot is Neo — 4 Dec 2026.** Yash's call after the trademark search came back
+clear in classes 9/36/42 and the company name (Neodream Technologies Pvt Ltd) was approved. **What changed:** every
+user-facing word in web, mobile and server (landing, login, onboarding, all app pages, emails, invoices from now on, AI
+prompts, push channel, PDFs/ZIPs/downloads) now says **Neodreams**; "Ask PayWatch" → **"Ask Neo"** and the assistant
+introduces itself as Neo (orb visual kept for now — mascot artwork later); wordmark "Neo*dreams*"; tagline **"Every
+dream, a plan"** (हर सपना, एक प्लान); packages `neodreams-api/web/mobile`; mobile **bundle id / package `in.neodreams.app`,
+scheme `neodreams`, slug `neodreams`** (fresh install; needs `npx expo prebuild --clean` + new EAS builds; EAS project
+slug must match — rename it on expo.dev or run `eas init`); legacy Capacitor app ids + splash images updated; saved
+browser keys moved `paywatch_*` → `neodreams_*` automatically (`web/src/lib/brand.ts`, nobody is logged out); user CA
+connect codes `PW-…` → `ND-…` (schema migration; old codes still accepted); stored product text (knowledge base, memory
+notes, alerts, actions, brain feed) rewritten by the idempotent schema migration; old Hindi translation caches dropped;
+ElevenLabs Hindi voice reused under its old name. **Kept on purpose:** the domain **paywatch.in / api.paywatch.in** and
+the paywatch.in email addresses until a Neodreams domain is bought (single setting in `lib/brand.ts`, server
+`APP_URL`/`EMAIL_FROM`, `CORS_ORIGIN`, `EXPO_PUBLIC_API_URL`), the GitHub repo / folder name `PersonalCFO`, past invoices
+and chat history (records of the time). **Files:** every `PayWatch-*` doc renamed `Neodreams-*` with the text inside
+rewritten; images/videos/PDFs that show the old name moved to `archive/old-brand/` (regenerated where possible).
+Supersedes D-66's "no brand in public" rule for the app itself (surveys already done). Trademark filing still waits for
+incorporation — until filed, avoid heavy paid promotion of the name.
+
 ---
 
 ## E. Reversals / revisits log
@@ -484,7 +503,8 @@ small cheques at low prices (₹10L for 20%). **Pricing v2 (Yash's structure, 3 
 - **Nov 2026:** D-58 refines D-57 (spoken/typed Hindi or an explicit request beats the app language).
 - **Nov 2026:** D-61 refines D-43 — in chat/voice, dreams are drafted and confirmed, not auto-saved.
 - **Nov 2026:** D-62/D-63/D-65 settle D-33 (Pvt Ltd, Haryana, father as 2nd director, family CA). D-35 revisited: the
-  trademark will be filed for the final brand (Neodream/Neodreams) in the company's name, not "PayWatch".
+  trademark will be filed for the final brand (Neodream/Neodreams) in the company's name, not the old name (PayWatch).
+- **Dec 2026:** D-78 renames the product PayWatch → Neodreams (AI = Neo); supersedes D-07's old tagline and D-66's no-brand rule for the app.
 - **Dec 2026:** D-76 supersedes the distribution/commission plans (ARN, IRDAI corporate agent, licensed-partner insurance sale) — subscription only.
 - **Dec 2026:** D-73 supersedes D-68's trial-first pricing test — paid from day 1, no free tier/trial; new prices.
 - **Nov 2026:** D-68 supersedes D-31's monthly prices pending a trial-first pricing test (survey: ₹600–1,000/yr expected).

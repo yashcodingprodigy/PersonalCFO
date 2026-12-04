@@ -1,4 +1,4 @@
-// Visual cards under an Ask PayWatch reply (D-55) — same data as the web: dream plan, cost split,
+// Visual cards under an Ask Neo reply (D-55) — same data as the web: dream plan, cost split,
 // savings path, price tiers and the afford verdict. Numbers come from the server's brain (paise).
 import React from 'react';
 import { View } from 'react-native';

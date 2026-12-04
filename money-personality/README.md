@@ -2,7 +2,7 @@
 
 A tiny standalone web game: 7 "this or that" money dilemmas + 4 quick research questions →
 a shareable personality result (🧭 Planner · 🐿️ Squirrel · 🎯 Smart Spender · 🎢 YOLO Dreamer).
-English + Hindi. No sign-up, no income question, **no PayWatch branding anywhere**.
+English + Hindi. No sign-up, no income question, **no Neodreams branding anywhere**.
 
 ## What it collects (anonymous) → your Google Sheet
 | Column | Meaning |

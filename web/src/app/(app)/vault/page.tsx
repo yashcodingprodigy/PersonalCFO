@@ -66,7 +66,7 @@ export default function VaultPage() {
       <UpgradeBanner feature="The document vault and renewal reminders" />
 
       <div className="card p-4 border-l-4 border-l-mint-500">
-        <p className="text-xs text-ink-soft leading-relaxed">Add as many files as you like under each heading — each is <strong>AES-256 encrypted</strong> before storage. PayWatch reminds you in Alerts before anything lapses, and you can share a file straight to your CA. Removing a file asks for confirmation.</p>
+        <p className="text-xs text-ink-soft leading-relaxed">Add as many files as you like under each heading — each is <strong>AES-256 encrypted</strong> before storage. Neodreams reminds you in Alerts before anything lapses, and you can share a file straight to your CA. Removing a file asks for confirmation.</p>
       </div>
 
       <div className="space-y-3">

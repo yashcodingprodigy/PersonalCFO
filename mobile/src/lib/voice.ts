@@ -1,4 +1,4 @@
-// Native voice for Ask PayWatch.
+// Native voice for Ask Neo.
 //  Listening: record with the phone mic (expo-audio, metering on) and detect when the user
 //    stops talking; the clip goes to our server (/voice/stt → ElevenLabs Scribe, EN/HI auto-detect).
 //    If the server has no speech key, fall back to the phone's own recogniser (expo-speech-recognition).

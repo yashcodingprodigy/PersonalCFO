@@ -16,7 +16,7 @@ export interface Capability {
 export function integrationReadiness(): Capability[] {
   return [
     { key: 'ai', name: 'AI reasoning (Claude)', mode: config.anthropicApiKey ? 'live' : 'mock',
-      powers: 'Ask PayWatch answers, document reading', goLive: 'ANTHROPIC_API_KEY (deterministic fallbacks always on)', seam: 'services/cfo-ai.ts, services/docAI.ts' },
+      powers: 'Ask Neo answers, document reading', goLive: 'ANTHROPIC_API_KEY (deterministic fallbacks always on)', seam: 'services/cfo-ai.ts, services/docAI.ts' },
     { key: 'bank', name: 'Bank data (Account Aggregator)', mode: config.aaProvider === 'mock' ? 'mock' : 'live',
       powers: 'Money map, spending, life events, idle cash', goLive: 'FIU registration (Sahamati) + AA partner (e.g. Finvu); AA_PROVIDER=finvu. Statement upload works today.', seam: 'adapters/aa.ts → transactions table' },
     { key: 'insurance', name: 'Insurance quotes & issuance', mode: 'mock',

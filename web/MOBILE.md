@@ -1,11 +1,11 @@
-# PayWatch mobile apps (Android + iOS)
+# Neodreams mobile apps (Android + iOS)
 
-PayWatch ships to the app stores with **Capacitor**: the web UI is statically
+Neodreams ships to the app stores with **Capacitor**: the web UI is statically
 exported and bundled into a native app that talks to the live API
 (`https://api.paywatch.in/v1`). Same codebase, same screens — wrapped natively
 with biometric lock, splash, haptics and push.
 
-- **App ID:** `in.paywatch.app` · **App name:** PayWatch
+- **App ID:** `in.neodreams.app` · **App name:** Neodreams
 - Config: `capacitor.config.ts` · native bridge: `src/lib/native.ts`
 - Mobile build = `BUILD_TARGET=mobile next build` → static export in `web/out/`
 
@@ -71,7 +71,7 @@ After any web change, re-run `npm run cap:sync` (or the `cap:*` script).
 
 Token capture and the server cron hook are done; delivery needs a Firebase project:
 
-1. Create a Firebase project; add an Android app (`in.paywatch.app`) and an iOS app.
+1. Create a Firebase project; add an Android app (`in.neodreams.app`) and an iOS app.
 2. Android: download `google-services.json` → `web/android/app/`.
 3. iOS: download `GoogleService-Info.plist` → add to the Xcode project; upload your **APNs key** in Firebase → Cloud Messaging.
 4. Install the FCM Capacitor plugin or use `@capacitor/push-notifications` (already installed) with Firebase.
@@ -85,7 +85,7 @@ in-app Alerts + email digests already work.
 ## 7. Store submission
 
 Both stores require an **organisation developer account + a D-U-N-S number**
-(PayWatch is a finance app). Start the D-U-N-S request early.
+(Neodreams is a finance app). Start the D-U-N-S request early.
 
 **Google Play** ($25 one-time): create the app, set the **Finance** category,
 complete the Data Safety form, upload a signed `.aab` (Android Studio →

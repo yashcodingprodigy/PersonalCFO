@@ -17,7 +17,7 @@ const ASK_ICON = 'M4 4h16v12H7l-3 3V4Zm4 5h8v2H8V9Z';
 
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: 'M3 13h7V3H3v10Zm0 8h7v-6H3v6Zm11 0h7V11h-7v10Zm0-18v6h7V3h-7Z' },
-  { href: '/ask', label: 'Ask PayWatch', icon: ASK_ICON, accent: true },
+  { href: '/ask', label: 'Ask Neo', icon: ASK_ICON, accent: true },
   { href: '/alerts', label: 'Alerts', icon: 'M12 2a6 6 0 0 0-6 6v3.6L4 14v2h16v-2l-2-2.4V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z' },
   { href: '/actions', label: 'Actions', icon: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z' },
   { href: '/goals', label: 'Dreams', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z' },
@@ -34,7 +34,7 @@ const NAV = [
   { href: '/settings', label: 'Settings', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 4a7.8 7.8 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a8 8 0 0 0-2-1.2L16 3h-4l-.4 2.6a8 8 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5a8 8 0 0 0 0 2.4l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 2 1.2L8 21h4l.4-2.6a8 8 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5c.1-.4.2-.8.2-1.2Z' },
 ];
 
-// Mobile bottom bar — Ask your CFO sits in the centre as the hero action.
+// Mobile bottom bar — Ask Neo sits in the centre as the hero action.
 const BOTTOM = ['/dashboard', '/actions', '/ask', '/invest'];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -112,7 +112,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar — desktop */}
       <aside className="hidden md:flex w-60 flex-col bg-pine-950 text-white fixed inset-y-0 no-print">
-        <div className="px-5 py-6"><Link href="/?home=1" aria-label="PayWatch home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" plus={!!isPaid} /></Link></div>
+        <div className="px-5 py-6"><Link href="/?home=1" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" plus={!!isPaid} /></Link></div>
         <nav className="flex-1 min-h-0 overflow-y-auto px-3 space-y-0.5 py-1">
           {NAV.map((n) => (n as any).accent ? (
             <button key={n.href} onClick={() => openAssistant('chooser')}
@@ -160,7 +160,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <button onClick={() => setMenuOpen(true)} aria-label="Menu" className="p-1.5 -ml-1">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" /></svg>
         </button>
-        <Link href="/?home=1" aria-label="PayWatch home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" plus={!!isPaid} /></Link>
+        <Link href="/?home=1" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" plus={!!isPaid} /></Link>
         <Link href="/alerts" aria-label="Alerts" className="relative p-1.5 -mr-1">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 0 0-6 6v3.6L4 14v2h16v-2l-2-2.4V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z" /></svg>
           {unread > 0 && <span className="absolute top-0 right-0 min-w-[16px] h-[16px] px-0.5 rounded-full bg-mint-500 text-pine-950 text-[9px] font-bold flex items-center justify-center">{unread}</span>}
@@ -173,7 +173,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="absolute inset-0 bg-pine-950/60" onClick={() => setMenuOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 max-w-[82%] bg-pine-950 text-white flex flex-col shadow-lift">
             <div className="px-5 py-5 flex items-center justify-between border-b border-white/10">
-              <Link href="/?home=1" aria-label="PayWatch home" className="inline-flex transition-opacity hover:opacity-80" onClick={() => setMenuOpen(false)}><Wordmark dark size="sm" plus={!!isPaid} /></Link>
+              <Link href="/?home=1" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80" onClick={() => setMenuOpen(false)}><Wordmark dark size="sm" plus={!!isPaid} /></Link>
               <button onClick={() => setMenuOpen(false)} aria-label="Close" className="text-white/60 p-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z" /></svg></button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
@@ -213,7 +213,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Mobile bottom nav — Ask your CFO is the raised centre action */}
+      {/* Mobile bottom nav — Ask Neo is the raised centre action */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-paper-200 grid grid-cols-5 no-print">
         {bottomItems.map((n) =>
           (n as any).accent ? (
@@ -239,7 +239,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 md:ml-60 px-4 sm:px-8 pt-16 md:pt-8 pb-24 md:pb-12 max-w-6xl">{children}</main>
 
-      {/* Floating "Ask PayWatch" — opens Talk / Type right here, on this page */}
+      {/* Floating "Ask Neo" — opens Talk / Type right here, on this page */}
       {!locked && (
         <button onClick={() => openAssistant('chooser')} aria-label={t('nav./ask')}
           className="fixed z-30 right-4 bottom-20 md:right-6 md:bottom-6 no-print flex items-center gap-2.5 rounded-full bg-pine-950 text-white shadow-lift pl-2 pr-4 py-2 text-sm font-bold hover:bg-pine-900 transition-colors pw-fab">

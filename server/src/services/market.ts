@@ -1,7 +1,7 @@
 import { buildDeck, Pamphlet } from './marketDeck';
 // Markets & Learn service.
 //
-// COMPLIANCE: PayWatch is an education/organisation tool, NOT a SEBI-registered
+// COMPLIANCE: Neodreams is an education/organisation tool, NOT a SEBI-registered
 // adviser. This module therefore NEVER lists "top stocks to buy", names a
 // security alongside recent price/performance, or implies future prices. It
 // surfaces (a) general investment *themes/categories* as education, and
@@ -97,7 +97,7 @@ export async function getMarketPage(userId: string, lang: 'en' | 'hi'): Promise<
     themes: trendingThemes(),
     basics: marketBasics(),
     disclaimer:
-      'Education and information only — not investment advice. PayWatch is not a SEBI-registered Investment Adviser and never recommends specific stocks, funds or companies. Rupee effects are estimates from the details you gave us and simple assumptions shown on each card. Rates and inflation figures are from the official sources listed; news headlines link to their original publisher.',
+      'Education and information only — not investment advice. Neodreams is not a SEBI-registered Investment Adviser and never recommends specific stocks, funds or companies. Rupee effects are estimates from the details you gave us and simple assumptions shown on each card. Rates and inflation figures are from the official sources listed; news headlines link to their original publisher.',
     generatedAt: new Date().toISOString(),
   };
 }

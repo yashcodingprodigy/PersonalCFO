@@ -1,4 +1,4 @@
-// Ask PayWatch — chat with your money brain. Shares one conversation with voice mode,
+// Ask Neo — chat with your money brain. Shares one conversation with voice mode,
 // and acts on what you ask (opens screens, pins a guide, updates dreams, switches language).
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';

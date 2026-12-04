@@ -1,4 +1,5 @@
 'use client';
+import './brand'; // moves pre-rebrand saved keys (paywatch_*) before any token read
 
 // CA-side API client. CA tokens are stored separately from user tokens so a
 // CA and a user can even be logged in on the same device without clashing.
@@ -6,15 +7,15 @@ const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
 
 export function getCaTokens() {
   if (typeof window === 'undefined') return { access: null as string | null, refresh: null as string | null };
-  return { access: localStorage.getItem('paywatch_ca_access'), refresh: localStorage.getItem('paywatch_ca_refresh') };
+  return { access: localStorage.getItem('neodreams_ca_access'), refresh: localStorage.getItem('neodreams_ca_refresh') };
 }
 export function setCaTokens(access: string, refresh: string) {
-  localStorage.setItem('paywatch_ca_access', access);
-  localStorage.setItem('paywatch_ca_refresh', refresh);
+  localStorage.setItem('neodreams_ca_access', access);
+  localStorage.setItem('neodreams_ca_refresh', refresh);
 }
 export function clearCaTokens() {
-  localStorage.removeItem('paywatch_ca_access');
-  localStorage.removeItem('paywatch_ca_refresh');
+  localStorage.removeItem('neodreams_ca_access');
+  localStorage.removeItem('neodreams_ca_refresh');
 }
 
 async function caRefresh(): Promise<boolean> {

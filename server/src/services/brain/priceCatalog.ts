@@ -1,4 +1,4 @@
-// PayWatch's own price knowledge — brands and models people actually dream about, with
+// Neodreams' own price knowledge — brands and models people actually dream about, with
 // approximate Indian prices (2025–26, rupees). This is first-party data the money brain owns:
 // it answers instantly, offline, and is never overridden by an AI guess. Extend freely;
 // every entry is a planning range, not a quote.

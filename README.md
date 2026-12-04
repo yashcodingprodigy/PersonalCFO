@@ -1,12 +1,12 @@
-# PayWatch
+# Neodreams
 
 India's personal finance operating system — one app that knows your full financial picture and tells
-you exactly what to do next. Built from `PersonalCFO_SRS_v2.docx`.
+you exactly what to do next. Built from `Neodreams-SRS-v2.docx`.
 
 ## Architecture
 
 ```
-PayWatch/
+Neodreams/
 ├── server/   Express + TypeScript API · PostgreSQL · port 4000
 └── web/      Next.js 14 PWA · Tailwind · port 3000
 ```
@@ -37,7 +37,7 @@ entirely offline. Swapping FTS for pgvector + local embeddings is a drop-in upgr
 
 ```bash
 # 1. PostgreSQL (any 14+) — create a database
-createdb paywatch
+createdb neodreams
 
 # 2. API
 cd server

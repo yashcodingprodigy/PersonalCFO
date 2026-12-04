@@ -96,10 +96,10 @@ export default function Onboarding() {
           <Soft>Three quick questions. No documents, no bank uploads.</Soft>
           <Input label="Your first name" value={name} onChangeText={setName} placeholder="Riya" />
           <Input label="Age" value={age} onChangeText={(v: string) => setAge(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" placeholder="26" />
-          {age !== '' && Number(age) < 18 && <Small style={{ color: C.amber }}>PayWatch is for people aged 18 and over.</Small>}
+          {age !== '' && Number(age) < 18 && <Small style={{ color: C.amber }}>Neodreams is for people aged 18 and over.</Small>}
           <Small style={{ fontWeight: '700' }}>What do you do?</Small>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{WORK.map((w) => <Pill key={w.k} on={work === w.k} label={w.label} onPress={() => setWork(w.k)} />)}</View>
-          <Check checked={consent} onChange={setConsent}>I agree to PayWatch securely processing the details I give to build my plan. I can export or delete my data anytime.</Check>
+          <Check checked={consent} onChange={setConsent}>I agree to Neodreams securely processing the details I give to build my plan. I can export or delete my data anytime.</Check>
           {!!err && <Small noTr style={{ color: C.red }}>{err}</Small>}
           <Button title="Next" onPress={s1} loading={busy} disabled={!consent || !age || Number(age) < 18} />
         </View>
@@ -166,7 +166,7 @@ export default function Onboarding() {
           </Card>
           {item.loanMix && <LoanMixView m={item.loanMix} />}
           <Card>
-            <Txt style={{ fontWeight: '700' }}>What PayWatch does from here</Txt>
+            <Txt style={{ fontWeight: '700' }}>What Neodreams does from here</Txt>
             <Gap />
             <Bullets items={['A 2-minute weekly check-in that moves your dream forward', 'Alerts before tax deadlines, renewals and when a dream slips', 'Tax, insurance and investing handled in the background, in plain words', 'Ask anything, in English or Hindi']} mark="✓" />
           </Card>

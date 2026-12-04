@@ -1,6 +1,6 @@
-// Visual cards that ride along with an Ask PayWatch reply (D-55).
+// Visual cards that ride along with an Ask Neo reply (D-55).
 // When the user talks about a dream ("Bali trip", "can I afford a car?"), the reply comes with
-// small visuals built from PayWatch's own engines — the dream plan, a cost split, a savings path,
+// small visuals built from Neodreams' own engines — the dream plan, a cost split, a savings path,
 // price tiers and the afford verdict. Zero AI calls: every number comes from the brain/price tables,
 // so visuals are free to produce and never contradict the plan. Amounts in paise.
 
@@ -21,7 +21,7 @@ const L = {
     now: 'Start this month', wait: 'Start in 6 months', tiers: (n: string) => `What ${n} usually costs`,
     splitNote: 'Typical split for this kind of dream — a planning guide, not a quote.',
     pathNote: (amt: string) => `Putting aside about ${amt} a month. Waiting 6 months pushes the finish line back.`,
-    tiersNote: 'Approximate ranges from PayWatch’s price guide. Your plan uses the highlighted one.',
+    tiersNote: 'Approximate ranges from Neodreams’ price guide. Your plan uses the highlighted one.',
     flights: 'Flights / travel', stay: 'Stay', food: 'Food', fun: 'Activities & local travel', visa: 'Visa, insurance & forex', shopping: 'Shopping & extras',
     down: 'Down payment (~20%)', stamp: 'Stamp duty & registration', interiors: 'Interiors & moving', loan: 'Bank loan (not saved by you)',
     exShow: 'Ex-showroom price', rto: 'Registration (RTO) & taxes', insure: 'First-year insurance', acc: 'Accessories',
@@ -31,7 +31,7 @@ const L = {
     now: 'इस महीने से शुरू', wait: '6 महीने बाद शुरू', tiers: (n: string) => `${n} का आम ख़र्च`,
     splitNote: 'इस तरह के सपने का आम बँटवारा — प्लानिंग के लिए, कोटेशन नहीं।',
     pathNote: (amt: string) => `हर महीने लगभग ${amt} अलग रखकर। 6 महीने रुकने से मंज़िल आगे खिसक जाती है।`,
-    tiersNote: 'PayWatch की प्राइस गाइड से अनुमानित रेंज। आपका प्लान हाइलाइट वाली रकम पर है।',
+    tiersNote: 'Neodreams की प्राइस गाइड से अनुमानित रेंज। आपका प्लान हाइलाइट वाली रकम पर है।',
     flights: 'फ़्लाइट / सफ़र', stay: 'रहना', food: 'खाना', fun: 'घूमना-फिरना', visa: 'वीज़ा, बीमा और फ़ॉरेक्स', shopping: 'शॉपिंग और बाकी',
     down: 'डाउन पेमेंट (~20%)', stamp: 'स्टांप ड्यूटी और रजिस्ट्रेशन', interiors: 'इंटीरियर और शिफ़्टिंग', loan: 'बैंक लोन (आपकी बचत नहीं)',
     exShow: 'एक्स-शोरूम कीमत', rto: 'रजिस्ट्रेशन (RTO) और टैक्स', insure: 'पहले साल का बीमा', acc: 'एक्सेसरीज़',

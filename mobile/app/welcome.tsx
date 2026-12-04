@@ -1,4 +1,4 @@
-// First screen for signed-out users: what PayWatch does, in one breath, then sign in.
+// First screen for signed-out users: what Neodreams does, in one breath, then sign in.
 import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
@@ -11,13 +11,13 @@ import { Button, Orb, Txt, Tiny } from '@/components/ui';
 const COPY = {
   en: {
     kicker: 'YOUR MONEY BRAIN', title: 'Every dream,\nturned into a plan.',
-    sub: 'Tell PayWatch what you want — a trip, a bike, your parents’ health cover. It quietly handles tax, insurance and investing in the background so it happens.',
+    sub: 'Tell Neo what you want — a trip, a bike, your parents’ health cover. It quietly handles tax, insurance and investing in the background so it happens.',
     points: ['Plans every dream with real dates', 'Talk to it in English or Hindi', 'Tax prepared, insurance checked, savings put to work'],
     start: 'Get started', note: 'Financial education & organisation. Not investment advice.',
   },
   hi: {
     kicker: 'आपका मनी ब्रेन', title: 'हर सपना,\nएक पक्का प्लान।',
-    sub: 'PayWatch को बताइए आप क्या चाहते हैं — एक ट्रिप, एक बाइक, माता-पिता का हेल्थ कवर। यह चुपचाप टैक्स, बीमा और निवेश संभालता है ताकि वह पूरा हो।',
+    sub: 'Neo को बताइए आप क्या चाहते हैं — एक ट्रिप, एक बाइक, माता-पिता का हेल्थ कवर। यह चुपचाप टैक्स, बीमा और निवेश संभालता है ताकि वह पूरा हो।',
     points: ['हर सपने का असली तारीख़ों के साथ प्लान', 'हिंदी या अंग्रेज़ी में बात करें', 'टैक्स तैयार, बीमा जाँचा, बचत काम पर'],
     start: 'शुरू करें', note: 'वित्तीय शिक्षा और व्यवस्था। निवेश सलाह नहीं।',
   },
@@ -31,7 +31,7 @@ export default function Welcome() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ padding: SP.xl, paddingBottom: 40, flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 22 }}>Pay<Txt noTr style={{ color: C.mint400, fontStyle: 'italic', fontFamily: FONT.display, fontSize: 22 }}>Watch</Txt></Txt>
+          <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 22 }}>Neo<Txt noTr style={{ color: C.mint400, fontStyle: 'italic', fontFamily: FONT.display, fontSize: 22 }}>dreams</Txt></Txt>
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, padding: 3 }}>
             {(['en', 'hi'] as const).map((l) => (
               <Pressable key={l} onPress={() => setLang(l)} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: lang === l ? C.white : 'transparent' }}>

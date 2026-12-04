@@ -1,4 +1,4 @@
-// /v1/voice — human-sounding voice for PayWatch: English via ElevenLabs, Hindi via Sarvam AI
+// /v1/voice — human-sounding voice for Neodreams: English via ElevenLabs, Hindi via Sarvam AI
 // (native Indian voices) or an auto-picked native-Hindi ElevenLabs voice.
 //   GET  /voice/status → which engines are live (client falls back to the browser's own voice/recogniser)
 //   POST /voice/tts    → { text, lang } → audio/mpeg (ElevenLabs multilingual TTS; cached)
@@ -45,7 +45,8 @@ export function speakableText(raw: string): string {
 // ── Hindi voice on ElevenLabs: use the configured one, or auto-pick a native Hindi
 // speaker from the public Voice Library once and add it to the account. ─────────
 let hiVoicePromise: Promise<string | null> | null = null;
-const HI_NAME = 'PayWatch Hindi';
+const HI_NAME = 'Neo Hindi';
+const HI_LEGACY_NAMES = [HI_NAME, 'PayWatch Hindi']; // reuse the voice already added before the rebrand
 async function resolveHindiVoice(): Promise<string | null> {
   if (config.elevenVoiceHi) return config.elevenVoiceHi;
   if (!live()) return null;
@@ -53,7 +54,7 @@ async function resolveHindiVoice(): Promise<string | null> {
     const H = { 'xi-api-key': config.elevenLabsKey };
     try {
       const mine: any = await (await fetch('https://api.elevenlabs.io/v1/voices', { headers: H })).json();
-      const existing = (mine?.voices || []).find((v: any) => v?.name === HI_NAME);
+      const existing = (mine?.voices || []).find((v: any) => HI_LEGACY_NAMES.includes(v?.name));
       if (existing?.voice_id) return existing.voice_id as string;
       const lib: any = await (await fetch('https://api.elevenlabs.io/v1/shared-voices?language=hi&page_size=30', { headers: H })).json();
       const voices: any[] = (lib?.voices || []).filter((v: any) => v?.voice_id && v?.public_owner_id);

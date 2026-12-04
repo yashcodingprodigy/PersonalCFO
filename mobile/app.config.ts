@@ -1,22 +1,22 @@
-// PayWatch native app config (iOS + Android). One source of truth for store-facing
+// Neodreams native app config (iOS + Android). One source of truth for store-facing
 // metadata, permissions (with the exact wording reviewers read), and the iOS privacy manifest.
 import type { ExpoConfig } from 'expo/config';
 
-const MIC = 'PayWatch uses the microphone only while you talk to the voice assistant, so you can ask about your money hands-free. Audio is not stored.';
-const SPEECH = 'PayWatch turns what you say into text so the voice assistant can answer your money questions.';
-const FACE = 'Use Face ID to unlock PayWatch and keep your financial data private.';
+const MIC = 'Neodreams uses the microphone only while you talk to the voice assistant, so you can ask about your money hands-free. Audio is not stored.';
+const SPEECH = 'Neodreams turns what you say into text so the voice assistant can answer your money questions.';
+const FACE = 'Use Face ID to unlock Neodreams and keep your financial data private.';
 
 const config: ExpoConfig = {
-  name: 'PayWatch',
-  slug: 'paywatch',
-  scheme: 'paywatch',
+  name: 'Neodreams',
+  slug: 'neodreams',
+  scheme: 'neodreams',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   backgroundColor: '#07211D',
   ios: {
-    bundleIdentifier: 'in.paywatch.app',
+    bundleIdentifier: 'in.neodreams.app',
     supportsTablet: false,
     buildNumber: '1',
     config: { usesNonExemptEncryption: false },
@@ -48,7 +48,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: 'in.paywatch.app',
+    package: 'in.neodreams.app',
     versionCode: 1,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',

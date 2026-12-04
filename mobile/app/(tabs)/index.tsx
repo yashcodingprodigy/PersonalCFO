@@ -122,7 +122,7 @@ export default function Home() {
               </Card>
             )}
           </View>
-          <Disclaimer>PayWatch provides financial education and organisation based on your data and published planning standards. It is not SEBI-registered investment advice. Plans, dates and projections are estimates, not guarantees.</Disclaimer>
+          <Disclaimer>Neodreams provides financial education and organisation based on your data and published planning standards. It is not SEBI-registered investment advice. Plans, dates and projections are estimates, not guarantees.</Disclaimer>
         </View>
       </ScrollView>
     </View>

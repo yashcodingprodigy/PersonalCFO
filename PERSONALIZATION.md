@@ -1,6 +1,6 @@
-# PayWatch — Hyper-Personalization Architecture
+# Neodreams — Hyper-Personalization Architecture
 
-> How PayWatch becomes a true *personal financial officer* — tailoring guidance to each user's life
+> How Neodreams becomes a true *personal financial officer* — tailoring guidance to each user's life
 > stage, goals, occupation, employer benefits and government schemes — while keeping the experience
 > simple. Companion to `WORKFLOW.md` / `DECISIONS.md`. Last updated: Aug 2026 (initial spec).
 
@@ -22,12 +22,12 @@ Hyper-personalization *feels like simplicity* because it strips away everything 
 |---|---|---|---|
 | 1 · Quantitative base | age, income, dependents, debt, credit, spend | onboarding + uploads | ✅ built |
 | 2 · Life stage | accumulation → consolidation → pre-retirement → retirement | age + goals + intent | ⛔ to build |
-| 3 · Goals & intent | what the user actually wants (grow / settle / protect) | onboarding + Ask PayWatch | ◑ partial |
+| 3 · Goals & intent | what the user actually wants (grow / settle / protect) | onboarding + Ask Neo | ◑ partial |
 | 4 · Occupational & scheme context | employer benefits, govt schemes, profession perks | AI capture + schemes KB | ⛔ to build (the moat) |
 | 5 · Behavioural / spend | real lifestyle, commitments, recurring | statement analysis | ✅ built |
 
 **Layers 1 & 5 are table-stakes** (any dataset has them). **Layer 4 is the differentiator and the moat** —
-no dataset contains it; PayWatch must capture it per-user. (We confirmed this on the Kaggle set: it has
+no dataset contains it; Neodreams must capture it per-user. (We confirmed this on the Kaggle set: it has
 age/income/debt/credit/spend but *nothing* occupational, benefit- or scheme-related.)
 
 ---
@@ -106,20 +106,20 @@ Every benefit fact carries **what it affects** (`affects[]`) so engines know to 
 
 ### 3.3 The AI capture flow (how the long tail gets in — simply)
 
-This is the elegant part: **the user just tells PayWatch once, in plain language, and it's remembered and applied everywhere.**
+This is the elegant part: **the user just tells Neodreams once, in plain language, and it's remembered and applied everywhere.**
 
-1. **Detect** — `cfo-ai.ts` (Ask PayWatch) and onboarding notice a life-stage/context gap and **ask the right question**:
+1. **Detect** — `cfo-ai.ts` (Ask Neo) and onboarding notice a life-stage/context gap and **ask the right question**:
    *"You're 55 and thinking about settling down — do you have employer pension/NPS/gratuity? Any special insurance from work?"*
 2. **Extract** — when the user answers (chat) or uploads a document (`docAI.ts`), the AI extracts a **structured benefit fact** in the schema above (label, type, values, rule).
 3. **Confirm** — user confirms the parsed fact (never trusted blindly — same pattern as records/insurance uploads).
 4. **Store** — saved to `profiles.context.benefits[]` with a `confidence` tag.
-5. **Apply** — the fact now flows into every engine via `affects[]`, and into Ask PayWatch's grounding context, so
+5. **Apply** — the fact now flows into every engine via `affects[]`, and into Ask Neo's grounding context, so
    "am I insured enough?" is answered from the real ₹40L booster.
 6. **Maintain** — facts carry status/expiry so alerts can nudge ("booster renewal due").
 
 ### 3.4 The Schemes & Benefits Knowledge Base (proactive personalization + data moat)
 
-A curated, growing RAG library so PayWatch can *proactively* surface relevant opportunities the user
+A curated, growing RAG library so Neodreams can *proactively* surface relevant opportunities the user
 didn't mention. Entries map an opportunity to **eligibility signals** (age / gender / income / occupation /
 sector / employment_nature / state):
 
@@ -150,7 +150,7 @@ derived five data personas and an income-tier × life-stage benchmark grid:
 (₹8L income, high spend, low debt), Young-starter (~29, ₹4.7L), Debt-free-saver (~46, ₹0 debt, 786 credit),
 Constrained-pre-retiree (~58, low income, 659 credit).
 
-**Peer-benchmark grid** (median debt by income tier × life stage) — the shape PayWatch uses for "people your
+**Peer-benchmark grid** (median debt by income tier × life stage) — the shape Neodreams uses for "people your
 age and income typically…" comparisons. *(Full numbers in the analysis output / the segmentation artifact.)*
 
 **Honest caveat:** this particular dataset is fairly **synthetic and uniform across life stages** (income/credit/spend
@@ -166,7 +166,7 @@ Don't ask 50 questions upfront. Enrich the profile over time:
 - **Onboarding (light):** age, income, dependents, employment nature, **occupation/employer**, and one intent question
   ("what's your money focus right now — grow, settle, protect?") → sets life phase + seeds context.
 - **Uploads:** statements, policies, payslips already feed the profile; `docAI` also extracts benefit facts.
-- **AI enrichment:** Ask PayWatch asks one smart question at a time when it detects a gap, and stores the answer.
+- **AI enrichment:** Ask Neo asks one smart question at a time when it detects a gap, and stores the answer.
 - The profile gets richer with use — the **data flywheel** and switching-cost moat (see DECISIONS D-23/D-26).
 
 ---

@@ -28,7 +28,7 @@ const FACT_BACK: Record<string, string> = {
   repo: 'Banks usually pass this on: floating-rate loans can get dearer, and new FDs may pay a little more.',
   cpi: 'Money sitting idle loses this much value in a year. Savings need to grow faster than this to stay ahead.',
   food_cpi: 'Your kitchen and eating-out budget feels this first.',
-  cpi_projection: 'Plan your dreams assuming prices rise about this much each year — PayWatch already does.',
+  cpi_projection: 'Plan your dreams assuming prices rise about this much each year — Neodreams already does.',
 };
 
 export function buildDeck(m: any): Pamphlet[] {
@@ -64,7 +64,7 @@ export function buildDeck(m: any): Pamphlet[] {
   // Impacts not attached to any fact still deserve a card.
   const loose: Pamphlet[] = impacts.filter((i) => !used.has(i.id) && !(m.news || []).some((n: any) => n.theme === i.theme)).map((i) => ({
     id: `imp-${i.id}`, kind: 'fact', theme: i.theme, themeLabel: m.themeLabels?.[i.theme] || i.theme, forYou: true,
-    kicker: 'Your money', headline: i.title, source: 'PayWatch, from your numbers',
+    kicker: 'Your money', headline: i.title, source: 'Neodreams, from your numbers',
     backTitle: 'Here’s the maths', backBody: '', impacts: [toImp(i)],
   }));
   // For-you first: facts that touch you, then for-you news, then the rest.

@@ -9,7 +9,7 @@ import { Bullets, Card, Chip, Disclaimer, Screen, Soft, Txt, H3, Small } from '@
 import { WorkEmailVerify } from '@/components/growth';
 
 const PLANS = [
-  { key: 'starter', name: 'Starter', tag: 'Plan your dreams and stick to them', feats: ['Dream plans with dates, monthly amounts and save + loan options', 'Weekly check-in, streaks and Money Quest', 'Up to 3 dreams · share plans on WhatsApp', 'Your tax in plain words + self-filing guide', 'Alerts for deadlines and renewals', '30 Ask PayWatch questions a month'] },
+  { key: 'starter', name: 'Starter', tag: 'Plan your dreams and stick to them', feats: ['Dream plans with dates, monthly amounts and save + loan options', 'Weekly check-in, streaks and Money Quest', 'Up to 3 dreams · share plans on WhatsApp', 'Your tax in plain words + self-filing guide', 'Alerts for deadlines and renewals', '30 Ask Neo questions a month'] },
   { key: 'cfo', name: 'CFO', tag: 'Everything, for family and the long run', feats: ['Everything in Starter, unlimited', 'Children’s education & retirement planning', 'CA tools: requests handled for you + one-click ITR pack', 'Full insurance check · policy vault', 'Monthly records, statement scan, portfolio X-ray', 'Year-round Tax Copilot'] },
 ];
 
@@ -37,7 +37,7 @@ export default function Plans() {
       </View>
       {!a?.employer && <View style={{ marginTop: SP.lg }}><WorkEmailVerify /></View>}
       <Card tone="paper" style={{ marginTop: SP.lg }}><H3 style={{ fontSize: 15 }}>Changing plans</H3><Small style={{ marginTop: 4 }}>Plan changes aren’t available in the app. Everything included in your current plan works here.</Small></Card>
-      <Disclaimer>PayWatch is a financial education, organisation and tax-preparation tool — not investment, insurance or CA advice.</Disclaimer>
+      <Disclaimer>Neodreams is a financial education, organisation and tax-preparation tool — not investment, insurance or CA advice.</Disclaimer>
     </Screen>
   );
 }

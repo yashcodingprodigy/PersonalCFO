@@ -164,7 +164,7 @@ recordsRouter.post('/', rateLimit({ windowMs: 60_000, max: 60, keyPrefix: 'rec' 
   const contribution = { taxData: contributionTax, txnFingerprints: d.importedFingerprints || [] };
   const row = await createRecord(req.userId!, { period: d.period, doc_type: d.doc_type, label: d.label, extracted: d.extracted, summary: d.summary, contribution });
 
-  // Always recalc the score + remember the upload so guidance + Ask PayWatch
+  // Always recalc the score + remember the upload so guidance + Ask Neo
   // reflect the user's latest documents.
   await recalculateAndStoreScore(req.userId!, 'record_upload');
   await remember(req.userId!, 'record_upload', `Uploaded ${d.label}`,

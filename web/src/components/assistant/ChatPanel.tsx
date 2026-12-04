@@ -1,6 +1,6 @@
 'use client';
 
-// Ask PayWatch chat — one component used both as the full /ask page and as the
+// Ask Neo chat — one component used both as the full /ask page and as the
 // on-page overlay drawer. Answers come from the money brain in the user's
 // language; dreams mentioned in chat are planned automatically by the server.
 

@@ -347,7 +347,7 @@ export default function MonthlyRecords() {
 
       <div>
         <h1 className="font-display text-3xl font-medium">Monthly records</h1>
-        <p className="text-sm text-ink-soft mt-1 max-w-2xl">Upload a few documents each month and PayWatch reads them with AI — understanding any format, pulling out the figures, and flagging if you’ve uploaded the wrong file. It builds the complete picture of your money and shares it neatly with your CA. Everything is encrypted.</p>
+        <p className="text-sm text-ink-soft mt-1 max-w-2xl">Upload a few documents each month and Neodreams reads them with AI — understanding any format, pulling out the figures, and flagging if you’ve uploaded the wrong file. It builds the complete picture of your money and shares it neatly with your CA. Everything is encrypted.</p>
       </div>
 
       {/* Month picker */}
@@ -531,7 +531,7 @@ export default function MonthlyRecords() {
       </div>
 
       <p className="text-[11px] text-ink-faint">
-        Connected a CA? They can see these records read-only under <Link href="/advisor" className="text-pine-700 underline">Your CA</Link>. PayWatch organises and prepares — your CA reviews and files.
+        Connected a CA? They can see these records read-only under <Link href="/advisor" className="text-pine-700 underline">Your CA</Link>. Neodreams organises and prepares — your CA reviews and files.
       </p>
     </div>
   );

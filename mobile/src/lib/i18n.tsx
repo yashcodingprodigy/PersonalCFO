@@ -36,15 +36,15 @@ const D = {
   'flow.income': ['Take-home', 'हाथ में आय'], 'flow.life': ['Living costs', 'रोज़ का ख़र्च'], 'flow.sip': ['Investing', 'निवेश'], 'flow.safety': ['Safety net', 'सेफ़्टी नेट'], 'flow.dreams': ['Dreams', 'सपने'], 'flow.joy': ['Guilt-free', 'बेफ़िक्र ख़र्च'],
   'as.howTalk': ['How do you want to talk?', 'कैसे बात करना चाहेंगे?'], 'as.voice': ['Talk', 'बोलकर'], 'as.voiceSub': ['Hands-free, like a call', 'कॉल की तरह, बिना हाथ लगाए'],
   'as.chat': ['Type', 'लिखकर'], 'as.chatSub': ['Chat in text', 'टेक्स्ट में चैट'], 'as.newChat': ['Start a new conversation', 'नई बातचीत शुरू करें'],
-  'as.placeholder': ['Ask about your money…', 'अपने पैसों के बारे में पूछिए…'], 'as.title': ['Ask PayWatch', 'PayWatch से पूछें'],
+  'as.placeholder': ['Ask about your money…', 'अपने पैसों के बारे में पूछिए…'], 'as.title': ['Ask Neo', 'Neo से पूछें'],
   'vo.tapToTalk': ['Tap to talk', 'बोलने के लिए टैप करें'], 'vo.starting': ['Getting ready…', 'तैयार हो रहा है…'], 'vo.listening': ['Listening…', 'सुन रहा हूँ…'],
   'vo.thinking': ['Thinking…', 'सोच रहा हूँ…'], 'vo.speaking': ['Speaking — tap to interrupt', 'बोल रहा हूँ — रोकने के लिए टैप करें'],
   'vo.didntCatch': ['I didn’t catch that — tap and try again.', 'सुन नहीं पाया — टैप करके फिर बोलिए।'],
-  'vo.denied': ['Microphone access is off. Turn it on in Settings → PayWatch → Microphone.', 'माइक्रोफ़ोन बंद है। Settings → PayWatch → Microphone में चालू करें।'],
+  'vo.denied': ['Microphone access is off. Turn it on in Settings → Neodreams → Microphone.', 'माइक्रोफ़ोन बंद है। Settings → Neodreams → Microphone में चालू करें।'],
   'vo.switchChat': ['Switch to chat', 'चैट पर जाएँ'], 'vo.human': ['Natural voice', 'प्राकृतिक आवाज़'], 'vo.device': ['Device voice', 'डिवाइस की आवाज़'],
   'gd.do': ['Do this', 'यह करें'], 'gd.avoid': ['Avoid', 'इनसे बचें'], 'gd.ask': ['Ask a follow-up', 'और पूछें'], 'gd.gotIt': ['Got it, hide', 'ठीक है, हटाएँ'], 'as.addDream': ['Yes, add it', 'हाँ, जोड़ दो'], 'as.changeDream': ['Change something', 'कुछ बदलना है'],
   'set.lang': ['App language', 'ऐप की भाषा'],
-  'login.title': ['Sign in to PayWatch', 'PayWatch में साइन इन करें'], 'login.email': ['Email', 'ईमेल'], 'login.sendCode': ['Send code', 'कोड भेजें'],
+  'login.title': ['Sign in to Neodreams', 'Neodreams में साइन इन करें'], 'login.email': ['Email', 'ईमेल'], 'login.sendCode': ['Send code', 'कोड भेजें'],
   'login.code': ['6-digit code', '6 अंकों का कोड'], 'login.verify': ['Verify & continue', 'जाँचें और आगे बढ़ें'], 'login.demo': ['Explore with a demo account', 'डेमो अकाउंट से देखें'],
 } as const;
 export type TKey = keyof typeof D;
@@ -53,7 +53,7 @@ interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: TKey, v?: Record<
 const LangCtx = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: (k) => D[k][0] });
 export const useLang = () => useContext(LangCtx);
 
-const K_LANG = 'paywatch_lang';
+const K_LANG = 'neodreams_lang';
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => (getLocales()[0]?.languageCode === 'hi' ? 'hi' : 'en'));
   useEffect(() => { SecureStore.getItemAsync(K_LANG).then((v) => {
@@ -85,7 +85,7 @@ const subs = new Set<() => void>();
 const bump = () => { version++; subs.forEach((s) => s()); };
 let timer: ReturnType<typeof setTimeout> | null = null;
 let diskTimer: ReturnType<typeof setTimeout> | null = null;
-const diskFile = () => new File(Paths.document, 'paywatch_tr_hi.json');
+const diskFile = () => new File(Paths.document, 'neodreams_tr_hi.json');
 
 async function loadDisk() {
   try {

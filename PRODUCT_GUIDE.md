@@ -1,12 +1,12 @@
-# PayWatch — Complete Product Guide
+# Neodreams — Complete Product Guide
 
-> A page-by-page, feature-by-feature reference for presenting PayWatch. Every screen, every number, what it means, and exactly how it's calculated. Written so you can explain the app confidently to anyone.
+> A page-by-page, feature-by-feature reference for presenting Neodreams. Every screen, every number, what it means, and exactly how it's calculated. Written so you can explain the app confidently to anyone.
 
 ---
 
-## 0. What PayWatch is (the one-paragraph pitch)
+## 0. What Neodreams is (the one-paragraph pitch)
 
-PayWatch is **India's personal-finance operating system** — one app that knows a person's full financial picture (income, spending, savings, investments, loans, insurance, taxes) and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask PayWatch**, an AI advisor grounded in the user's own numbers. PayWatch is a **financial education, organisation and tax-preparation** tool that **works alongside** the user's Chartered Accountant and advisor — it never claims to replace accountable professional advice. It is **not** a SEBI-registered Investment Adviser, so it only ever gives **category-level** guidance (e.g. "a large-cap index fund"), never a specific stock or scheme.
+Neodreams is **India's personal-finance operating system** — one app that knows a person's full financial picture (income, spending, savings, investments, loans, insurance, taxes) and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask Neo**, an AI advisor grounded in the user's own numbers. Neodreams is a **financial education, organisation and tax-preparation** tool that **works alongside** the user's Chartered Accountant and advisor — it never claims to replace accountable professional advice. It is **not** a SEBI-registered Investment Adviser, so it only ever gives **category-level** guidance (e.g. "a large-cap index fund"), never a specific stock or scheme.
 
 **Audiences:** working professionals AND students (~19–23). The app adapts (no insurance/tax pressure for students, "start small" investing framing).
 
@@ -55,7 +55,7 @@ Each page below follows the same structure: **Purpose → What's on it → The i
 
 **What's on it (top to bottom):**
 - **Header** with date and an **"Upload bank statement →"** button (with a note "Auto bank sync coming soon"). This routes to the Statement scan page — the honest way to load real spending today.
-- **Ask PayWatch spotlight** — a dark card inviting a question, with three tappable starter questions ("Which tax regime saves me more?", "Is my term cover enough?", "Should I prepay my loan or invest?"). Tapping one deep-links into the chat and auto-asks it.
+- **Ask Neo spotlight** — a dark card inviting a question, with three tappable starter questions ("Which tax regime saves me more?", "Is my term cover enough?", "Should I prepay my loan or invest?"). Tapping one deep-links into the chat and auto-asks it.
 - **Monthly briefing** card — "your money this month": how much to invest, your top action, your next deadline, and open-alert count.
 - **Your N-year opportunity** — the net-worth growth comparison (see figures below).
 - **Money Health Score gauge** + the six dimension bars.
@@ -67,17 +67,17 @@ Each page below follows the same structure: **Purpose → What's on it → The i
 - **Money Health Score** — the weighted six-dimension average from §1 (full formulas in §3.4 and §3.8). Shown as a 0–100 gauge with a colour band (red ≤40, amber ≤65, teal ≤85, green >85) and the change since last month.
 - **"Your N-year opportunity"** — two numbers side by side:
   - **"If nothing changes"** = your net worth projected forward assuming you keep investing **exactly what you invest today** (your current monthly SIP; if unknown, a modest ~10% of take-home), compounding at your risk-based rate (7/9/11%).
-  - **"With PayWatch"** = the same, but assuming you invest the standard target of **~25% of take-home**, stepped up 10% a year, at the same return rate.
+  - **"With Neodreams"** = the same, but assuming you invest the standard target of **~25% of take-home**, stepped up 10% a year, at the same return rate.
   - The **+₹ uplift** is the difference. A **risk toggle (Cautious / Balanced / Aggressive)** sits on the card — changing it re-projects instantly and updates your risk setting everywhere. A disclaimer states these are illustrations, nominal (before ~6% inflation), not guarantees.
   - *Basis:* future-value compounding of a starting corpus plus a monthly contribution; horizons 5/10/20 years. This was deliberately made realistic — the baseline reflects actual behaviour, not an assumption that every spare rupee is already invested.
 
 ---
 
-### 3.2 Ask PayWatch — `/ask`
+### 3.2 Ask Neo — `/ask`
 
 **Purpose:** the flagship. A finance expert in your pocket that actually knows *your* numbers.
 
-**What's on it:** a chat interface. An empty state with suggested questions; a message thread; a text box; past conversations are saved and selectable. A floating "Ask PayWatch" button also appears on every other page so you can ask in context from anywhere.
+**What's on it:** a chat interface. An empty state with suggested questions; a message thread; a text box; past conversations are saved and selectable. A floating "Ask Neo" button also appears on every other page so you can ask in context from anywhere.
 
 **The information & its use:** ask anything about your taxes, insurance, debt, savings, goals — and get a plain-English answer **with your actual figures in it**, plus a "Sources" set of chips showing what the answer is grounded in (e.g. "IT Act FY2025-26", "AMFI investor education").
 
@@ -310,9 +310,9 @@ Each rupee figure is derived from your actual inputs (income, balances, limits) 
 
 **Purpose:** subscription tiers and upgrade.
 
-**What's on it:** three plans — **Starter (₹299)**, **CFO (₹699, most popular)**, **Family (₹1,199)** — with feature lists, a soft paywall ("upgrade" banners on premium features), and a **"Welcome to PayWatch Plus"** modal after subscribing. Paid users get a **"Plus" badge** on the logo and the upgrade prompts disappear.
+**What's on it:** three plans — **Starter (₹299)**, **CFO (₹699, most popular)**, **Family (₹1,199)** — with feature lists, a soft paywall ("upgrade" banners on premium features), and a **"Welcome to Neodreams Plus"** modal after subscribing. Paid users get a **"Plus" badge** on the logo and the upgrade prompts disappear.
 
-**The information & its use:** the value ladder. Starter = get organised (score + a few actions/questions). CFO/Family = the recurring value (unlimited Ask PayWatch, full tax engine, complete insurance analysis, proactive alerts, document vault, advisor call). Positioning: "a private CFO in your pocket — plus everything your CA needs, ready to hand over."
+**The information & its use:** the value ladder. Starter = get organised (score + a few actions/questions). CFO/Family = the recurring value (unlimited Ask Neo, full tax engine, complete insurance analysis, proactive alerts, document vault, advisor call). Positioning: "a private CFO in your pocket — plus everything your CA needs, ready to hand over."
 
 ---
 
@@ -352,7 +352,7 @@ Each rupee figure is derived from your actual inputs (income, balances, limits) 
 | Monthly investable | ~70% of (take-home − expenses) | Invest |
 | Projection returns (nominal) | 7% / 9% / 11% by risk | Net-worth growth, Goals |
 | Growth step-up | +10%/year on the improved path | Net-worth growth |
-| AI model | Claude Sonnet 4 (rule-based fallback) | Ask PayWatch |
+| AI model | Claude Sonnet 4 (rule-based fallback) | Ask Neo |
 
 ---
 

@@ -52,7 +52,7 @@ cronRouter.post('/run', async (req, res) => {
       if (tokens.length > 0) {
         const sent = await sendPush(
           tokens.map((t) => t.token),
-          pending.length > 1 ? `PayWatch · ${pending.length} things need attention` : 'PayWatch',
+          pending.length > 1 ? `Neodreams · ${pending.length} things need attention` : 'Neodreams',
           pending[0].title
         );
         if (sent > 0) { pushesSent += sent; notified = true; }
@@ -74,7 +74,7 @@ cronRouter.post('/run', async (req, res) => {
           topAction: topAction?.title || null,
           alerts: pending.map((a) => ({ title: a.title, body: a.body, severity: a.severity })),
         });
-        const ok = await sendEmail(u.email, `PayWatch · ${pending.length} thing${pending.length > 1 ? 's' : ''} need your attention`, html);
+        const ok = await sendEmail(u.email, `Neodreams · ${pending.length} thing${pending.length > 1 ? 's' : ''} need your attention`, html);
         if (ok) { emailsSent++; notified = true; }
       }
 

@@ -1,4 +1,4 @@
-// Which language should PayWatch answer in? (D-57, refined D-58)
+// Which language should Neodreams answer in? (D-57, refined D-58)
 //  1. An explicit request wins: "reply in Hindi", "hindi mein batao", "in English please".
 //  2. Hindi wins when the user actually speaks/writes Hindi — in Devanagari, or Hindi in Latin letters
 //     (device speech recognition often writes spoken Hindi that way: "mujhe goa jana hai").

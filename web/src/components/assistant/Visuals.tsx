@@ -1,6 +1,6 @@
 'use client';
 
-// Visual cards under an Ask PayWatch reply (D-55): dream plan, cost split, savings path,
+// Visual cards under an Ask Neo reply (D-55): dream plan, cost split, savings path,
 // price tiers and the afford verdict. All numbers come from the server's brain (paise).
 
 import { inr } from '@/lib/format';

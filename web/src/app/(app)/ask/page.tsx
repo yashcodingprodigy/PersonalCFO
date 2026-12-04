@@ -1,7 +1,7 @@
 'use client';
 
-// Full-page Ask PayWatch (history + long conversations). Everywhere else in the
-// app, Ask PayWatch opens as an overlay on the current page (see Assistant.tsx).
+// Full-page Ask Neo (history + long conversations). Everywhere else in the
+// app, Ask Neo opens as an overlay on the current page (see Assistant.tsx).
 import { useEffect, useState } from 'react';
 import { ChatPanel } from '@/components/assistant/ChatPanel';
 import { clearCache } from '@/lib/api';

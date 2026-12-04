@@ -133,7 +133,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const label = phase === 'starting' ? t('vo.starting') : phase === 'listening' ? t('vo.listening') : phase === 'thinking' ? (opening ? `${t('vo.opening')} ${opening}…` : t('vo.thinking')) : phase === 'speaking' ? t('vo.speaking') : t('vo.tapToTalk');
   const scale = 1 + (phase === 'listening' ? level * 0.35 : phase === 'speaking' ? 0.06 : 0);
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col items-center text-white pw-voice-bg" role="dialog" aria-label="PayWatch voice">
+    <div className="fixed inset-0 z-[80] flex flex-col items-center text-white pw-voice-bg" role="dialog" aria-label="Neo voice">
       <div className="w-full shrink-0 flex items-center justify-between px-5 pt-5">
         <div className="inline-flex rounded-full bg-white/10 p-1 text-xs font-bold">
           {(['en', 'hi'] as const).map((l) => (

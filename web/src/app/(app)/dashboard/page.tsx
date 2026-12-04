@@ -53,7 +53,7 @@ export default function Dashboard() {
   // A dream typed on the home page before signing in → captured into a real plan now.
   useEffect(() => {
     let text = '';
-    try { text = localStorage.getItem('paywatch_pending_dream') || ''; localStorage.removeItem('paywatch_pending_dream'); } catch {}
+    try { text = localStorage.getItem('neodreams_pending_dream') || ''; localStorage.removeItem('neodreams_pending_dream'); } catch {}
     if (!text) return;
     const q = /want|wanna|chahiye|chahta|chahti|lena|jana|चाहिए|लेना|जाना|चाहता|चाहती/i.test(text) ? text : `I want ${text}`;
     post('/brain/capture', { text: q, source: 'landing' })
@@ -223,7 +223,7 @@ export default function Dashboard() {
       </section>
 
       <p className="text-[11px] text-ink-faint leading-relaxed max-w-3xl">
-        PayWatch provides financial education and organisation based on your data and published planning
+        Neodreams provides financial education and organisation based on your data and published planning
         standards. It is not SEBI-registered investment advice. Plans, dates and projections are estimates, not guarantees.
       </p>
     </div>

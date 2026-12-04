@@ -9,7 +9,7 @@ import { runBrain } from './brain';
 import { inrIN } from '../lib/money';
 import { track } from './analytics';
 
-export const BRAND = 'PayWatch'; // one place to change when the product is renamed
+export const BRAND = 'Neodreams'; // one place to change when the product is renamed
 
 export interface ShareSnapshot {
   firstName: string; dream: string; target: number; date: string | null; monthly: number;

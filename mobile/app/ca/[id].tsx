@@ -117,7 +117,7 @@ function Checklist({ id }: { id: string }) {
   );
 }
 
-// CA document requests + one-tap ITR pack (D-71): PayWatch sends what it already holds; reports what's missing.
+// CA document requests + one-tap ITR pack (D-71): Neodreams sends what it already holds; reports what's missing.
 function Requests({ id, onDone }: { id: string; onDone: () => void }) {
   const reqs = useApi<any[]>(`/user/ca/links/${id}/requests`);
   const [busy, setBusy] = useState(''); const [msg, setMsg] = useState('');
@@ -128,7 +128,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
   }
   async function pack() {
     setBusy('pack'); setMsg('');
-    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in PayWatch yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
+    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in Neodreams yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
   }
   return (
     <View style={{ paddingHorizontal: SP.lg, gap: 8 }}>
@@ -136,8 +136,8 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
         <Card key={r.request_id} style={{ borderLeftWidth: 4, borderLeftColor: C.amber }}>
           <Label>Your CA asked for</Label>
           <Small noTr style={{ marginTop: 4, color: C.ink }}>{r.items.map((i: any) => i.label).join(' · ')}</Small>
-          <Button small title={busy === r.request_id ? 'Finding your documents…' : '✨ Let PayWatch send them'} loading={busy === r.request_id} onPress={() => fulfil(r.request_id)} style={{ marginTop: 10 }} />
-          <Tiny style={{ marginTop: 6 }}>Or tell Ask PayWatch: “send my CA what he asked for”.</Tiny>
+          <Button small title={busy === r.request_id ? 'Finding your documents…' : '✨ Let Neo send them'} loading={busy === r.request_id} onPress={() => fulfil(r.request_id)} style={{ marginTop: 10 }} />
+          <Tiny style={{ marginTop: 6 }}>Or tell Ask Neo: “send my CA what he asked for”.</Tiny>
         </Card>
       ))}
       <Button small kind="secondary" icon="archive-outline" title={busy === 'pack' ? 'Packing…' : 'Send my complete ITR pack'} loading={busy === 'pack'} onPress={pack} />

@@ -1,9 +1,9 @@
-# PayWatch — Project Context & Long-Term Memory
+# Neodreams — Project Context & Long-Term Memory
 
-> Single source of truth for the PayWatch project. Read this first before working on the codebase.
+> Single source of truth for the Neodreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **2 Dec 2026** (Dec: **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by PayWatch + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **4 Dec 2026** (Dec: **D-78 rebrand to Neodreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by Neodreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
@@ -12,29 +12,31 @@ promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecy
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
 we chose, D-01…D-77). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
-**Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** PayWatch is **one money brain that turns
+**Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** Neodreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
 the life they want (a trip, a café, parents' health, a gol gappa). Primary persona **"Daisy": 22–30 first earners,
 small-town & metro, phone-first, no advisor.** Closest competitors: **FOLO** (net-worth tracker, family sharing) and
 **Jumpp** (Finvasia×YES Bank AI super-app: bank/trade/pay, Hindi voice); substitute = CA/advisor. Line: *"FOLO shows what
-you have, Jumpp helps you transact — PayWatch tells you what to do next to get the life you want."* Canvases live in the
-root: `PayWatch-Value-Proposition-Canvas.png`, `PayWatch-Blue-Ocean-Canvas.png`, `PayWatch-Business-Model-Canvas.png`,
-`PayWatch-Homework-Value-Proposition-Competition.docx`, `PayWatch-Vision-OnePager.docx`, promo `PayWatch-Promo-v3.mp4`
-(source in `video-assets/source`).
+you have, Jumpp helps you transact — Neodreams tells you what to do next to get the life you want."* Canvases live in
+`Neodreams-Business-Canvases.html` (all three; the old PNG exports with the PayWatch-era name are in `archive/old-brand/` —
+re-export from the HTML when needed), plus `Neodreams-Homework-Value-Proposition-Competition.docx`,
+`Neodreams-Vision-OnePager.docx`; promo videos are archived (old name on screen) — remake from `video-assets/source`.
 
-**Business status (Aug 2026):** PayWatch is **incubated at the MAHE Innovation Centre** (mentor: Dr. Mathew
+**Business status (Aug 2026):** Neodreams is **incubated at the MAHE Innovation Centre** (mentor: Dr. Mathew
 Peter / Dr. Mohammed Zuber) and has been **accepted into the XElevate Super Accelerator Program — Cohort 3**
 (60% scholarship, net fee ₹50,000; program focus = validation → adoption → scale → investor-readiness).
 Founder: Yash Saini (solo build). **First hire: a Market & User Research intern (Vighnesh, task-based,
 ₹8–10k/mo merit stipend, started 22 Aug 2026)** — inducted via the IC (IC registers the intern + issues the
-internship letter on the founder's recommendation, since PayWatch isn't incorporated yet). **Company (Nov 2026 decision, details §12):** incorporating **Neodream Technologies Private Limited** (backup name
+internship letter on the founder's recommendation, since the company isn't incorporated yet). **Company (Nov 2026 decision, details §12):** incorporating **Neodream Technologies Private Limited** (backup name
 Neobud Technologies Pvt Ltd) in **Haryana** through the **family CA** (not an online incorporator). Directors: Yash +
 father **Mr. Dayanand Saini**; shareholding **99 : 1**; authorised ₹10,00,000 / paid-up ₹1,00,000 (₹10 shares). Product
-may later rebrand **PayWatch → "Neodreams"** (not public). **Brand rule until trademark is filed:** the public never sees
-"PayWatch" in surveys/posts (rebrand pending) — surveys and posts stay unbranded; the trademark will be filed for the
-final brand (Neodream/Neodreams, classes 9/36/42), not "PayWatch". Public LinkedIn launch held until trademark +
+**rebranded to "Neodreams" on 4 Dec 2026 (D-78; formerly PayWatch)** — app, docs and code all say Neodreams, and the AI
+assistant/mascot is **Neo** ("Ask Neo"). The web address is still paywatch.in until a Neodreams domain is bought (single
+setting: `web/src/lib/brand.ts`, `mobile/src/lib/brand.ts`, server `APP_URL`/`EMAIL_FROM`). **Trademark:** file "Neodreams"
+(classes 9/36/42) in the company's name right after incorporation; Neodream Technologies Pvt Ltd name approved by CRC/MCA.
+Surveys stayed unbranded. Public LinkedIn launch held until trademark +
 traction. Not yet incorporated, no live users/revenue — prototype stage (TRL 7), moving to validation +
-commercialisation. Tagline (current app): **"Watch your money grow."** **College:** the startup is Yash's **final-year
+commercialisation. Tagline (current app): **"Every dream, a plan."** **College:** the startup is Yash's **final-year
 project** (startup-as-FYP route mentioned by Dr. Zuber), with **Dr. Suhas Prabhu** as project mentor (agreed); request
 mailed to Dr. Mathew Peter at the IC.
 **Oct 2026 update:** mentors — **Upendra Namburi** (XElevate expert; "be bold, think 50 years ahead, build deep
@@ -44,23 +46,24 @@ BMC / Blue Ocean sessions). Research assets: Vighnesh's Task 1 (empathy maps, 20
 form + TAM/SAM/SOM + tester cohort), **Task 5 "Finding Daisy"** (re-mine Tasks 1/3/4 + 8 deep follow-ups → persona pages
 + combined Daisy, due 31 Oct). Market anchor: 7+ crore ITRs filed AY 2025-26. **Operating rule from now: build the
 product to launch-ready behind integration seams; research is time-boxed and feeds the product weekly (see STRATEGY.md).**
-Non-code deliverables live in the project root: `PayWatch-Detailed-Deck.pptx/pdf` (self-explanatory investor/
-mentor deck), `PayWatch-Pitch-Deck.pptx`, `PayWatch-Poster.*`, `PayWatch-Hiring-Poster.*` (intern recruiting),
-`PayWatch-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
-*tracking, not acting* — PayWatch's guidance/action layer + moving score is the antidote; monetisation was once framed as
+Non-code deliverables live in the project root: `Neodreams-Detailed-Deck.pptx/pdf` (self-explanatory investor/
+mentor deck), `Neodreams-Pitch-Deck.pptx`, `Neodreams-Poster-Canva.pptx`, `Neodreams-Hiring-Poster.pptx` (intern recruiting; the old
+image/PDF exports are in `archive/old-brand/`),
+`Neodreams-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
+*tracking, not acting* — Neodreams' guidance/action layer + moving score is the antidote; monetisation was once framed as
 distribution (insurance + MF commission) — **superseded Dec 2026 by D-76: subscription-only revenue, no commissions ever** (we will be a SEBI RIA giving personalised advice).
 
 ---
 
-## 1. What PayWatch is
+## 1. What Neodreams is
 
-PayWatch (formerly "Personal CFO") is **India's personal-finance operating system** — one app that
+Neodreams (formerly PayWatch, and before that "Personal CFO") is **India's personal-finance operating system** — one app that
 knows a user's full financial picture (income, spending, savings, investments, loans, insurance, taxes)
 and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask your
 CFO** — an AI advisor grounded in the user's own numbers (surfaced front-and-centre in nav + dashboard +
 landing).
 
-**Positioning on CAs (important — do NOT drift back to "replace your CA"):** PayWatch is an always-on
+**Positioning on CAs (important — do NOT drift back to "replace your CA"):** Neodreams is an always-on
 financial **CFO** that **works alongside** the user's Chartered Accountant and advisor — it never claims
 to replace them. We give individuals a private CFO for everyday money decisions AND make a CA's job faster
 (CA-ready packs, computed returns, organised documents). Audits/certifications still legally need a CA
@@ -81,12 +84,12 @@ with `UPDATE users SET plan='cfo' WHERE plan='family';` since `PLANS['family']` 
 next step is a real-money test of a 30-day free trial then ~₹99/month vs ~₹799/year. `config.PLANS` not changed yet.
 **Research findings:** STRATEGY.md §10 (first customer = working 22–30s; hooks = dream progress, weekly check-in, alerts).
 
-**Regulatory lane (critical — never drift):** PayWatch is a **financial education, organisation and
+**Regulatory lane (critical — never drift):** Neodreams is a **financial education, organisation and
 tax-preparation** tool. It is **NOT** a SEBI-registered Investment Adviser and never recommends a
 specific stock, mutual-fund scheme or product — only asset-class / fund-**category** guidance. For tax
 it *prepares and computes* returns and guides self-filing; it is not a CA. See §8 for the legal limits
 (ERI for one-click e-filing; audits/certifications legally need a CA).
-**Dec 2026 (D-76): REVENUE = SUBSCRIPTION ONLY.** PayWatch will give personalised advice as a SEBI RIA, so it takes **no
+**Dec 2026 (D-76): REVENUE = SUBSCRIPTION ONLY.** Neodreams will give personalised advice as a SEBI RIA, so it takes **no
 commissions, referral fees or partner payouts of any kind** (insurance, MF trail, broker referral, lending) — not even through
 a group company. Investments → **direct plans only**; insurance → education + compare, then the user buys on the insurer's
 own site (no commission). The AMFI-ARN distributor path and the IRDAI corporate-agent / commission-earning partner model in
@@ -104,7 +107,7 @@ no partner commissions) or a distribution client (no personalised advice). Reven
 ## 2. Architecture
 
 ```
-PayWatch/
+Neodreams/
 ├── server/   Express + TypeScript API · PostgreSQL · port 4000
 ├── web/      Next.js 14 (App Router) PWA · Tailwind · port 3000
 └── mobile/   Native iOS + Android app — Expo SDK 58 / React Native / expo-router (see §6)
@@ -122,7 +125,7 @@ PayWatch/
   past check-in streak (this week left open). CFO plan; disable with `DEMO_LOGIN=off`; `DEMO_MOBILE` overrides the default. Mobile OTP (+91) still exists for existing/legacy accounts. JWT 15-min access + 90-day rotating refresh.
   **Security:** schema.sql ends with an idempotent block enabling RLS on every owned public table and revoking
   Supabase `anon`/`authenticated` access (the app connects as table owner, so it bypasses RLS) — keep it LAST. Tokens in `localStorage`
-  (`paywatch_access` / `paywatch_refresh`). OTP is **never** returned to the client — read from Railway
+  (`neodreams_access` / `neodreams_refresh`). OTP is **never** returned to the client — read from Railway
   logs in dev (`424242` when `NODE_ENV!=production`; random in prod), or SMS via msg91.
 - **Audiences:** working professionals AND **students (~19–23)**. `employment_type` includes `'student'`
   and **`'both'`** (salaried + owns a business — gets both salaried tax steps AND business/advance-tax guidance).
@@ -136,9 +139,9 @@ PayWatch/
 Web app tabs live in `web/src/app/(app)/<tab>/page.tsx`, behind the auth layout (sidebar + mobile nav,
 unread-alerts badge, native biometric lock overlay).
 
-- **Overview** (`dashboard`) — **Ask PayWatch spotlight** card (suggested Qs deep-link to `/ask?q=`),
+- **Overview** (`dashboard`) — **Ask Neo spotlight** card (suggested Qs deep-link to `/ask?q=`),
   Money Health Score gauge + 6 dimensions, monthly **briefing** card, **net-worth growth** comparison
-  (do-nothing vs with-PayWatch, 5/10/20yr toggle, **risk selector** that re-projects, step-up SIP,
+  (do-nothing vs with-Neodreams, 5/10/20yr toggle, **risk selector** that re-projects, step-up SIP,
   honest disclaimer), net worth summary, top actions, "Upload bank statement" CTA (AA bank-sync is
   "coming soon"). Data fetched via the **SWR cache** (`lib/api swr()`).
 - **Alerts** (`alerts`) — proactive inbox (urgent/warning/info/good), mark read/dismiss.
@@ -211,7 +214,7 @@ unread-alerts badge, native biometric lock overlay).
   grade. Files AES-256 encrypted; visible read-only to the connected CA. **Every upload updates the user:**
   whitelisted figures merge into `tax_data` (home-loan interest/principal, 80D, NPS, 80G, rent → feed the
   deduction tracker + tax score + Actions), the score is recalculated, and a RAG memory note is saved so
-  Ask PayWatch stays current. A per-month **progress count** ("X of Y uploaded · Z to go") nudges more uploads.
+  Ask Neo stays current. A per-month **progress count** ("X of Y uploaded · Z to go") nudges more uploads.
   **Reverse-on-delete:** each record stores a `contribution` JSONB (prev tax_data values it overwrote + the
   bank-statement txn fingerprints it imported). Deleting warns the user with the exact **affected areas**
   (`affects[]` from listRecords), then restores prev tax_data (only if still the value it set — later records
@@ -232,7 +235,7 @@ unread-alerts badge, native biometric lock overlay).
   important / nice), per-dream need vs plan allocation, "done by" date (cascade), status chips, **"Make it a yes"**
   levers, virtual safety-net card, plan strip (free to plan, guilt-free money, spare cash, safety net), and the
   **"Can I afford it?"** checker (`POST /brain/afford`). Dashboard opens with **`NextMoves`** (ranked moves from `/brain`).
-- **Ask PayWatch overlay (D-46)** — `components/assistant/{Assistant,ChatPanel,VoiceMode,Markdown}.tsx`; opens from any
+- **Ask Neo overlay (D-46)** — `components/assistant/{Assistant,ChatPanel,VoiceMode,Markdown}.tsx`; opens from any
   page (Talk/Type chooser → voice orb or chat side panel); `/ask` page = same ChatPanel full-page. Web language layer:
   `lib/i18n.tsx` (`LanguageProvider`, `t()`, `LanguageChooser`, `AutoTranslate`), `lib/voice.ts`, `components/Providers.tsx`;
   Settings → App language. **Overview (D-47)** = dream-first story with a three.js money brain
@@ -243,8 +246,8 @@ unread-alerts badge, native biometric lock overlay).
   plan card, cost split, savings path (start now vs in 6 months), price tiers, afford verdict. Built by
   `brain/visuals.ts` `buildVisuals()` from the brain's own numbers (no AI call). Web `components/assistant/Visuals.tsx`
   (chat + voice), mobile `src/components/ReplyVisuals.tsx` (Ask tab + voice).
-- **Ask PayWatch** (`ask`, RAG
-  Q&A — renamed from "Ask your CFO"; can **create dreams from chat — only after talking it through (D-61)**: a mentioned dream becomes a draft on the conversation (`conversations.pending_dream`, `brain/dreamDraft.ts`); the assistant asks when + how much, checks affordability (`brainAfford`), offers a one-tap "Yes, add it" card (`proposedAction.kind='add_dream'`), and saves via `autopilot.saveDream` only on a clear yes (bare yes/no count only if we just asked to add); `/qa` returns `data_changed`; topical scope guard rejects
+- **Ask Neo** (`ask`, RAG
+  Q&A — renamed from "Ask Neo"; can **create dreams from chat — only after talking it through (D-61)**: a mentioned dream becomes a draft on the conversation (`conversations.pending_dream`, `brain/dreamDraft.ts`); the assistant asks when + how much, checks affordability (`brainAfford`), offers a one-tap "Yes, add it" card (`proposedAction.kind='add_dream'`), and saves via `autopilot.saveDream` only on a clear yes (bare yes/no count only if we just asked to add); `/qa` returns `data_changed`; topical scope guard rejects
   off-topic/abuse), **Reports**, **Plans** (pricing/subscribe), **Settings** (+ Vehicle asset field).
 - **D-73 growth pack:** quick onboarding (`/onboarding`: name/age/work + consent → take-home & spend → one dream with price guide + "when" chips → plan reveal incl. save+loan → Plans; the old 3-session form lives at `/onboarding/details`; mobile `app/onboarding.tsx` same flow, marks onboarding complete only on the last tap); **weekly check-in** (`services/checkin.ts`, `weekly_checkins`, `GET/POST /v1/checkin`, streak/best/history, adds the amount to the chosen dream, Friday reminder via cron; web `components/CheckinCard.tsx` on Overview, mobile `growth.tsx` CheckinCard on Home); **save + loan plans** (`brain/loanPlan.ts`: home 20% own/8.5%/20y, education 30%/10%/7y, vehicle 20%/9%/5y, business 40%/12%/5y; EMI share of take-home incl. existing EMIs → comfortable ≤30% / tight ≤45% / too high; `PlanItem.loanMix`; planning estimate, never a loan offer); **WhatsApp share** (`services/share.ts`, `plan_shares`, `POST /v1/share/plan` → pre-drafted EN/HI text + wa.me link, public `GET /v1/public/share/:token`, web page `/share?t=`; snapshot = first name + dream name/amount/date/monthly/progress only; `BRAND` constant for the rename); **segment push** (`services/segment.ts`: student / early ≤30 / established 31+ → dream quick-pick order, filing path (CA for 31+), recommended plan; `/user/me` returns `segment` + `access`; shared picks `web|mobile src/lib/dreamPicks.ts`).
 - Public: `onboarding` (quick, D-73; detailed form at `/onboarding/details`), `login` (+ **User/CA toggle**),
@@ -341,7 +344,7 @@ unread-alerts badge, native biometric lock overlay).
   **and** `portfolio.ts` — two look-through engines (asset-class/cap/sector diversification grading).
 - **Hyper-personalization stack** (see `PERSONALIZATION.md`): `lifestage.ts` — derives a user's life phase
   (accumulation → consolidation → pre_retirement → retirement) from age/employment; every engine reframes
-  guidance for it (invest equity target de-risks near retirement, insurance emphasises health, Ask PayWatch
+  guidance for it (invest equity target de-risks near retirement, insurance emphasises health, Ask Neo
   frames answers by stage). `context.ts` — the **Context & Benefits store**: `profiles.context` JSONB holds
   occupation/employer/sector + structured **benefit facts** (employer group cover, a MAHE-style insurance
   booster, EPF/NPS, govt schemes); `effectiveCoverFromBenefits()` lets the insurance engine credit cover the
@@ -359,7 +362,7 @@ unread-alerts badge, native biometric lock overlay).
   `detectLifeEvents()` (salary hike/drop, bonus, new EMI, big purchase); `nextMoves.ts` `buildNextMoves()` (alerts +
   events + dream decisions + rule actions, dedup, ranked); `readiness.ts` integration seams; `index.ts` `runBrain()` /
   `brainAfford()`. Route `routes/brain.ts`: `GET /v1/brain`, `POST /v1/brain/afford`, `GET /v1/brain/readiness`.
-  `cfo-ai.ts` `parseAffordIntent()` → deterministic verdict injected into Ask PayWatch; `monitor.gatherSignals` takes goal
+  `cfo-ai.ts` `parseAffordIntent()` → deterministic verdict injected into Ask Neo; `monitor.gatherSignals` takes goal
   health from the plan so alerts never contradict the Dreams page.
   **Autopilot (D-43):** `autopilot.ts` `brainTick`/`scheduleBrainTick`/`captureDream`/`recentActivity` (tables
   `brain_snapshots`, `brain_activity`); `dreamCapture.ts` (EN/HI/Hinglish intent + cost catalogue + `parseRupees/parseMonths`);
@@ -383,22 +386,22 @@ unread-alerts badge, native biometric lock overlay).
 - **Reply language + instant intent (D-53):** `services/langDetect.ts` `detectReplyLang()` — **D-58 order:** explicit request ("reply in Hindi" — sticky for the conversation via `stickyLang`, and `planActions` switches the app language) → Hindi actually used (Devanagari or Hinglish) → app language (Hindi app → Hindi unless clearly plain English); `cfo-ai` tags the user turn with the language, and `replyMatches()` + `translateTexts` fix a wrong-language reply; web/mobile sync the device language to `users.language` on load; voice clients ignore the STT engine's language guess; `/qa` returns `reply_lang` and the voice clients speak in it; `captureDream` takes the same lang. `POST /qa/intent` = `assistantActions.planNavigation()` (pure, no AI, no writes) → clients show "Opening X…" + a skeleton instantly (web voice also navigates early).
 - **Price guide (D-50):** `brain/priceGuide.ts` — `POST /v1/brain/price-guide {text}` → typical prices for a dream as it is
   typed (property ₹/sq ft by city & locality incl. South Mumbai, trips per person × people, cars, bikes, phones, laptops,
-  weddings, courses, businesses, health cover); built-in table + Claude refinement (Haiku, 24 h cache); **D-53: `brain/priceCatalog.ts` = PayWatch's own brand/model price catalogue (Porsche, BMW, Mercedes, JLR, Royal Enfield, iPhone, MacBook, Rolex…); a brand/model match is trusted and never overridden by AI; AI estimates >4× off our table are discarded; `detectDream` names dreams by model ("Porsche 911") with catalogue prices**; planning ranges,
+  weddings, courses, businesses, health cover); built-in table + Claude refinement (Haiku, 24 h cache); **D-53: `brain/priceCatalog.ts` = Neodreams' own brand/model price catalogue (Porsche, BMW, Mercedes, JLR, Royal Enfield, iPhone, MacBook, Rolex…); a brand/model match is trusted and never overridden by AI; AI estimates >4× off our table are discarded; `detectDream` names dreams by model ("Porsche 911") with catalogue prices**; planning ranges,
   never a quote. **Every dream fits:** the table also covers health/personal procedures (hair transplant incl. Turkey packages, LASIK, dental, braces, IVF, cosmetic, surgery) and pets; "can I afford X?" with no price is priced from the guide (`parseAffordIntent` returns amount 0 → `priceGuide` → brain verdict) and the prompt never treats a dream as off-topic. Web `components/PriceGuide.tsx` on the Dreams form + "Can I afford it?" (tap an option to fill cost).
 - **Assistant actions (D-51):** `services/assistantActions.ts` `planActions()` runs before every Ask answer (chat + voice):
   navigate to any page (EN/HI/Hinglish), insurance marketplace deep-link `?category=` (picks the user's biggest gap),
   personal corner **guide** (do / avoid, compliance footnote) for marketplace/tax/invest, update a dream's amount/date,
   set risk or language. `/qa` returns `actions[]`; web `Assistant.runActions()` + `GuidePanel.tsx` (Nov 2026: clearly visible ✕ close, a
 "Got it, hide" button and Esc; mobile `GuideCard.tsx` has the same close + "Got it, hide"). Voice and chat share
-  ONE conversation (`sessionStorage paywatch_conv`; switch keeps history); `cfo-ai.recallMemory()` adds snippets from the
+  ONE conversation (`sessionStorage neodreams_conv`; switch keeps history); `cfo-ai.recallMemory()` adds snippets from the
   user's other conversations (60 days) to the prompt. **Self-healing conversations:** posting to a conversation id that no longer exists (cleared chat / re-seeded demo) starts a fresh one instead of a 404; `askClaude` falls back voice model → main model → Sonnet 4 with a timeout per call; `/qa` async errors go to the JSON error handler. **Clear chat:** `DELETE /qa/conversations/:id` (one) and `DELETE /qa/conversations` (all) — messages cascade, so cleared chats also leave the memory recall; web ChatPanel has a "Clear chat" bar (confirm, + "Clear all chats" on /ask), mobile Ask tab has a trash button. Voice: mic kept open across turns, "Getting ready…" → chime →
   listening (no lost first words), VAD threshold 0.025. **Hindi voice:** Sarvam AI Bulbul (`SARVAM_API_KEY`, speaker
-  `ritu`, model `bulbul:v3`) → else auto-picked native-Hindi ElevenLabs library voice ("PayWatch Hindi") → device voice.
+  `ritu`, model `bulbul:v3`) → else auto-picked native-Hindi ElevenLabs library voice ("Neo Hindi") → device voice.
 - **Language (D-45):** `users.language` ('en'|'hi'); `services/translate.ts` + `routes/i18n.ts` (`POST /i18n/translate`,
   `GET /i18n/status` = key set? + last error; `translations` cache table; env `TRANSLATE_MODEL` default Haiku 4.5, falls
   back to `ANTHROPIC_MODEL`; **needs `ANTHROPIC_API_KEY`**). Translates in parallel chunks of 20 with keyed JSON so a
   truncated reply still saves what it can. Web `AutoTranslate` walks the whole `document.body` (overlays included),
-  caches only real Hindi on the device (`paywatch_tr_hi_v2`), retries with backoff, shows a "हिंदी में बदल रहे हैं…" pill.
+  caches only real Hindi on the device (`neodreams_tr_hi_v2`), retries with backoff, shows a "हिंदी में बदल रहे हैं…" pill.
 
 ### Adapters
 `sms.ts` (dev logs / msg91), `aa.ts` (Account Aggregator mock / Finvu), `billing.ts` (sandbox /
@@ -435,7 +438,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
 
 ## 5. Web (`web/src`)
 - `lib/api.ts` (fetch + token refresh + **`swr()` stale-while-revalidate cache**, busted on any write &
-  on login/logout), `lib/caApi.ts` (**CA-side client**, separate `paywatch_ca_*` tokens), `lib/format.ts`
+  on login/logout), `lib/caApi.ts` (**CA-side client**, separate `neodreams_ca_*` tokens), `lib/format.ts`
   (`inr`, `inrRange`, `inrApprox`), `lib/india.ts`, `lib/statementParse.ts` (client CSV/XLSX/PDF parse +
   `parseHoldingsFile`), `lib/native.ts`.
 - `components/kit.tsx` (shared UI), `Logo.tsx` (Wordmark "Pay*Watch*", `plus` badge), `ScoreGauge`,
@@ -446,22 +449,22 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
 - **Landing page (Oct 2026, D-48)** (`app/page.tsx`) — dream-first story, fully bilingual via its own `COPY.en/hi`
   (no AI needed): 3D money-brain hero (`BrainScene` with demo dreams) → animated chat demo (EN/Hinglish/Hindi) → demo
   `DreamCard`s → how it works (+ `MoneyFlow`, `AwayFeed`) → background engines → voice → future-you slider → pricing →
-  "What's your dream?" box (saved to localStorage `paywatch_pending_dream`; the Overview captures it via
+  "What's your dream?" box (saved to localStorage `neodreams_pending_dream`; the Overview captures it via
   `POST /brain/capture` right after sign-in). EN/हिं toggle in nav; signed-in users see "Open my app". Logo clicks from
   inside the app go to `/?home=1` (AuthRedirect skips the auto-redirect so the home page shows). Older notes: aurora gradient hero + floating blobs, 3D
   tilt score card, animated count-up **Gauge**, scroll-reveals (`.pw-reveal` + IntersectionObserver),
   glass feature showcase, an **interactive "cost of waiting"** projection (monthly slider → 10yr idle vs
-  PayWatch FV, illustrative/compliant), animated stat counters, gradient pricing + CTA. Brand gradient/motion
+  Neodreams FV, illustrative/compliant), animated stat counters, gradient pricing + CTA. Brand gradient/motion
   tokens live in `globals.css`: `.pw-aurora .pw-glass .pw-gradient-text .pw-shimmer-cta .pw-blob .pw-float2
   .pw-reveal` (all respect `prefers-reduced-motion`; `.pw-reveal` force-shows). Logo = `Logo.tsx`
-  (`LogoMark` ascending ledger bars + `Wordmark` "Pay·Watch"). Copy stays in the education/organisation lane.
+  (`LogoMark` ascending ledger bars + `Wordmark` "Neo·dreams"). Copy stays in the education/organisation lane.
 - **Loading / motion system** (engagement): `components/Skeleton.tsx` = `Skeleton/SkeletonCard/SkeletonList/
   PageSkeleton` + `WittyLoader` + **`LoadingScreen`** (big centred animated gauge + rotating sarcastic caption
   that crossfades away when `loading` flips false — used inside a `relative min-h-[60vh]` wrapper with content
   gated on `!loading`; wired into actions/insurance/tax/invest/networth/markets/reports pages). **DEFERRED**:
   `LoadingScreen` only reveals if `loading` is still true after `delayMs` (default 200ms), so fast/cached
   loads never flash a curtain — it appears ONLY when data genuinely takes a moment. `components/
-  WelcomeSplash.tsx` = "Hello, {name}" splash once per app-open (sessionStorage `paywatch_greeted`).
+  WelcomeSplash.tsx` = "Hello, {name}" splash once per app-open (sessionStorage `neodreams_greeted`).
   **`components/NavTransition.tsx`** = lightweight GLOBAL nav feedback in the app layout: just a thin top
   progress bar (`pw-navbar`) that flashes briefly on each `usePathname` change (skips first mount). NOT a
   full-screen curtain — the big contextual curtains are per-page via the deferred `LoadingScreen`, so nothing
@@ -499,7 +502,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   notifications; storage/location/camera/phone/foreground-service blocked); no background audio; `allowBackup=false`;
   `ITSAppUsesNonExemptEncryption=false`. Push gated by `EXPO_PUBLIC_PUSH_ENABLED=1` (needs Firebase/APNs).
 - **Build/run (Mac):** `cd mobile && npm install && npx expo install --fix && npx expo start`; dev/prod builds via EAS
-  (`eas build -p android|ios --profile development|production`, `eas submit`). Bundle id / package `in.paywatch.app`.
+  (`eas build -p android|ios --profile development|production`, `eas submit`). Bundle id / package `in.neodreams.app`.
 - **Keeping mobile in sync:** it's a second UI, so new web features need a native screen too. Shared logic lives on
   the server (brain, tax, insurance, assistant actions), so most changes are server-side and both apps get them.
 - Verify: `cd mobile && npx tsc --noEmit` (and `npx expo export -p ios --no-bytecode` bundles all 1,500 modules).
@@ -548,20 +551,20 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 
 ## 8. Compliance posture (India) & legal limits
 - **SEBI:** education/organisation only; never name a security; no real-time tips (finfluencer rule:
-  no <3-month price data beside a named security — PayWatch names none). Paid specific advice → SEBI RIA.
+  no <3-month price data beside a named security — Neodreams names none). Paid specific advice → SEBI RIA.
 - **Tax / ITR — the CA-replacement boundary:**
-  - PayWatch can legally **prepare, compute and guide self-filing** of ITRs for individuals — no licence
+  - Neodreams can legally **prepare, compute and guide self-filing** of ITRs for individuals — no licence
     needed. This already removes the CA for most salaried/individual taxpayers.
   - **One-click e-filing from inside the app needs ERI (e-Return Intermediary) registration** with the
     Income Tax Dept (like ClearTax/Quicko). Until then users self-file on the portal using our computation.
   - **Tax audits (44AB) + certain certifications (e.g. 15CB)** legally require a CA's signature/UDIN —
     software cannot remove these (affects larger businesses, not regular individuals). Engine flags this.
-- **DPDP Act 2023 + Rules 2025** (notified 13 Nov 2025, ~18-month phased): PayWatch is a Data Fiduciary.
+- **DPDP Act 2023 + Rules 2025** (notified 13 Nov 2025, ~18-month phased): Neodreams is a Data Fiduciary.
   Built: consent ledger, JSON export, hard delete, AA revocation, audit log. To formalise: standalone
   consent notice, breach process, grievance officer, under-18 parental consent, security docs.
 - **RBI Account Aggregator:** live bank data needs **FIU** registration (Sahamati + Finvu). Keep
   `AA_PROVIDER=mock` + statement-upload until then.
-- **Payments:** Razorpay is the PA; PayWatch is a merchant (needs Razorpay KYC, not a PA licence).
+- **Payments:** Razorpay is the PA; Neodreams is a merchant (needs Razorpay KYC, not a PA licence).
 - **[SUPERSEDED by D-76 — no ARN, no commissions; RIA + direct plans only. Kept for history.]** **Investing (SEBI + AMFI) — old near-term path: AMFI Mutual Fund Distributor (ARN).** To move Invest
   from category-only guidance to letting users actually invest in named funds/SIPs, become an **AMFI-registered
   MFD** (NISM Series V-A exam + ARN, ~₹3–5k — low barrier) and route transactions through **BSE StAR MF** (via
@@ -582,7 +585,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   Connect portal.
 - **[D-76: insurance earns us nothing — education, needs check, compare, then buy on the insurer's own site; the
   licensed-partner commission model and corporate-agent plan below are dropped.]** **Insurance — old near-term model (Jul 2026): tech + discovery layer ON TOP OF a licensed
-  partner.** PayWatch builds the whole experience (education, needs discovery, comparison-style UX, policy
+  partner.** Neodreams builds the whole experience (education, needs discovery, comparison-style UX, policy
   management) but the **regulated sale is owned by a licensed insurance partner** (embedded-insurance infra such
   as Zopper / Riskcovry, or a broker) via their quote/issue APIs — go live WITHOUT our own licence first, validate
   demand, then decide the licence path (broker for full comparison/advice, corporate agent for limited insurer
@@ -595,7 +598,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   outside a permitted structure until licensed/partnered. Longer-term the owner may still pursue the
   **Corporate Agent** licence below (own the margin) or design toward **Bima Sugam**.
 - **Insurance — LONGER-TERM OPTION: Corporate Agent, end-to-end in-app (CRED model).**
-  PayWatch will become an **IRDAI Corporate Agent** (₹50L capital/net worth; can tie up with **up to 9 insurers
+  Neodreams will become an **IRDAI Corporate Agent** (₹50L capital/net worth; can tie up with **up to 9 insurers
   per line** — life/general/health) and deliver the whole journey *inside the app* (compare → buy → manage →
   renew → claims assist), with policies underwritten by partner insurers — like CRED. (Alternatives weighed:
   Direct Broker = ₹75L capital + ₹50L net worth, any insurer, higher burden; Insurance Web Aggregator. Bima
@@ -623,7 +626,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 - Full app feature set (§3), recurring-value engine (alerts/briefing/copilot/watchdog/autopilot/vault),
   plans/soft-paywall, email+cron delivery, **mobile (Capacitor) scaffolded**, **guided ITR filing wizard**,
   **rent-receipt generator**, `api.paywatch.in` custom domain.
-- **Ask PayWatch** as hero (nav/dashboard/landing) + topical scope guard + chat goal-creation;
+- **Ask Neo** as hero (nav/dashboard/landing) + topical scope guard + chat goal-creation;
   **Portfolio X-ray** (holdings look-through, inside Invest); **risk-based realistic growth projections**;
   **client-side SWR cache**; **statement de-dup**; **invest record-as-started + approx figures**; **vehicle
   asset + motor insurance**; **ACID transactions**; **CA helper repositioning** (no "replace your CA");
@@ -650,7 +653,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 1. **Company — IN PROGRESS (Nov 2026):** Neodream Technologies Pvt Ltd via the family CA (requirements sent — §12).
    Then: INC-20A, auditor, Udyam, DPIIT (MAHE IC letter), 80-IAC, founder IP assignment, founders' agreement.
    Update legal copy CIN/address once incorporated. (Unlocks DLT SMS, Razorpay live, partner contracts.)
-2. **Trademark** for the final brand ("Neodream" / "Neodreams", not "PayWatch") with IP India (classes 9 / 36 / 42) —
+2. **Trademark** for the final brand ("Neodream" / "Neodreams"; the old name was PayWatch) with IP India (classes 9 / 36 / 42) —
    file in the company's name (₹4,500/class for startups/MSMEs) before heavy promotion.
 2b. ~~**AMFI Mutual Fund Distributor (ARN)**~~ (dropped, D-76 — conflicts with RIA advice; use direct plans via BSE StAR MF as an RIA) — NISM V-A exam + ARN; unlocks in-app fund/SIP investing via BSE StAR
    MF + trail commission. Cheapest "actually invest" step. See §8. (Stocks need a separate broker partner.)
@@ -719,7 +722,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 - **Identity:** `cas` table; CA tokens are JWT `role:'ca'` (15m access + stateless 90d refresh — no
   rotation/revoke yet, hardening TODO). `requireCa` guards `/v1/ca/*`; `requireAuth` rejects CA tokens.
   Login/signup via the same OTP pipeline (`verifyOtp`). Self-declared signup (name, ICAI no., firm, city,
-  email) — **no verification gate yet** (TODO). CA web client = `lib/caApi.ts` (`paywatch_ca_*` tokens).
+  email) — **no verification gate yet** (TODO). CA web client = `lib/caApi.ts` (`neodreams_ca_*` tokens).
 - **Pages:** `/login` has a User/CA toggle → `/ca/login` (signup+login), `/ca` (home: connect code +
   client list + add-client), `/ca/client/[id]` (tax-pack view + messaging + docs). User side = **Your CA**
   (`/advisor`) + `/advisor/[id]` (thread).
@@ -752,6 +755,12 @@ A second account type (Chartered Accountants) alongside users. Built across phas
   https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5 (pricing, unit economics, 5-yr projection,
   EBITDA/cap table/valuation/SAFE basics, negotiation, moat/beachhead, GTM & funnels, cohort checklist, CA agenda).
 
+- **Rebrand done (D-78, 4 Dec 2026):** product = **Neodreams**, AI/mascot = **Neo**. After pushing: run
+  `cd mobile && npx expo prebuild --clean` before the next native build (new bundle id `in.neodreams.app`, fresh install);
+  point the EAS project slug at `neodreams`; optionally rename the Vercel/Railway projects (cosmetic). Domain switch later =
+  `web/src/lib/brand.ts` + `mobile/src/lib/brand.ts` + env (`NEXT_PUBLIC_API_URL`, `APP_URL`, `EMAIL_FROM`, `CORS_ORIGIN`,
+  `EXPO_PUBLIC_API_URL`) + DNS.
+
 ### 12.1 Incorporation — Neodream Technologies Private Limited (D-62…D-65)
 - **Name:** **Neodream Technologies Private Limited** (option 1), **Neobud Technologies Private Limited** (option 2).
   "Neo" = Yash's dog. Research (public registries, not the MCA tool): "Neo" is very crowded in finance (Neo-Progress
@@ -759,7 +768,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
   NeoFinity) → avoid "Neo + Fin/Fintech/Finance"; "Fintech/Finance" in a name also invites ROC/RBI questions → use
   "Technologies". Taken/risky: Neofinity, Neokosh (≈ Neuokosh Capital), Neo Yug (Haryana edtech). Other shortlisted:
   Neopaw, Neoarth, Neomitra, Neoplan. Still run the MCA "check name" + IP India trademark search before filing.
-- **Company name ≠ product brand.** The app may become **"Neodreams"** later; trademark the final brand in the company's name.
+- **Company name ≠ product brand.** The app is now **"Neodreams"** (D-78) and its AI is **Neo**; trademark the brand in the company's name.
 - **State / office:** Haryana (founder's family home); ROC Delhi covers Haryana; Haryana appears to levy **no Professional
   Tax**; Haryana Shops & Commercial Establishments + Labour Welfare Fund if applicable. Address: from Yash's father.
 - **Directors:** Yash Saini + father **Mr. Dayanand Saini** (both Indian residents).
@@ -797,10 +806,10 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 
 ### 12.2 College — final-year project
 - Startup taken as the **final-year project** (route mentioned by Dr. Mohammed Zuber); **Dr. Suhas Prabhu** agreed to be
-  the mentor; email sent to **Dr. Mathew Peter** (IC) — written without the PayWatch name (rebrand pending).
+  the mentor; email sent to **Dr. Mathew Peter** (IC) — written without a product name (rebrand was pending then).
 
 ### 12.3 Survey campaign (validation, Nov 2026) — unbranded
-- **Goal:** ~1,000 responses across segments; surveys never show the PayWatch name (D-66).
+- **Goal:** ~1,000 responses across segments; surveys never showed a product name (D-66).
 - **Forms:** Students → `https://forms.gle/163azSFxV7YPgjf2A` (gift-card "chance to win" draw for 2–3 winners);
   25–40 + 50+/retirement → `https://forms.gle/sxXcYrrqTbewDoqCA` (no gift card; word of mouth + groundwork).
 - **Share assets (project root):** `Survey-Share-Image.png` (student form QR), `Survey-Share-Image-25-plus.png` +
@@ -824,7 +833,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 - Name brainstorm for the rebrand also happened (outcome: Neodream/Neodreams, §12.1).
 
 ### 12.4 Vighnesh docs (Nov 2026)
-- **v2 (24 Nov, current) as Word/Google-Docs files in the project root:** `PayWatch-How-the-App-Works-v2.docx` (every
+- **v2 (24 Nov, current) as Word/Google-Docs files in the project root:** `Neodreams-How-the-App-Works-v2.docx` (every
   page, data-in today vs with tie-ups, journey, new Tax page, CA request flow, ITR pack, partner seams, rules, glossary)
   and `Task-8-Value-Map-Partners-v2.docx` (value inventory 28 Nov → competitor map 2 Dec → edge 4 Dec → partner long list
   incl. **data partners** 6 Dec → pitches 9 Dec → connected BMC 10 Dec → investor day 12 Dec). Upload to Drive → opens as

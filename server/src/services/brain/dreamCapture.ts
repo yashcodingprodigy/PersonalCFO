@@ -118,7 +118,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function detectDream(text: string, lang: Lang = 'en', now = new Date()): DetectedDream | null {
   if (!text || text.length > 400) return null;
   if (!INTENT.test(text)) return null;
-  // Brand / model the user named ("a Porsche 911", "iPhone 17 Pro") → PayWatch's own price catalogue.
+  // Brand / model the user named ("a Porsche 911", "iPhone 17 Pro") → Neodreams' own price catalogue.
   const hit = catalogLookup(text);
   // Only real brands/models here; generic words ("laptop", "phone") keep the simpler dream names below.
   const named = hit && !hit.brand.generic ? hit : null;

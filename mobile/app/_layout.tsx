@@ -90,7 +90,7 @@ function BiometricLock({ enabled }: { enabled: boolean }) {
   }, []);
   const unlock = async () => {
     try {
-      const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock PayWatch', fallbackLabel: 'Use passcode' });
+      const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Neodreams', fallbackLabel: 'Use passcode' });
       if (r.success) setLocked(false);
     } catch {}
   };
@@ -99,7 +99,7 @@ function BiometricLock({ enabled }: { enabled: boolean }) {
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.pine950, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
       <Orb size={110} />
-      <H2 style={{ color: C.white }}>PayWatch is locked</H2>
+      <H2 style={{ color: C.white }}>Neodreams is locked</H2>
       <Soft style={{ color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>Unlock to see your money.</Soft>
       <Button kind="mint" title={Platform.OS === 'ios' ? 'Unlock with Face ID' : 'Unlock'} icon="finger-print" onPress={unlock} />
     </View>

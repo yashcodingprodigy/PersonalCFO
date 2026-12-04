@@ -54,7 +54,7 @@ function demoTransactions(p: Persona) {
 }
 
 export async function upsertPersona(p: Persona): Promise<{ userId: string; score: number }> {
-  const email = `${p.name.toLowerCase().replace(/[^a-z]/g, '.')}@demo.paywatch.in`;
+  const email = `${p.name.toLowerCase().replace(/[^a-z]/g, '.')}@demo.neodreams.in`;
   const user = await one<{ user_id: string }>(
     `INSERT INTO users (mobile, name, email, city, state, age, employment_type, risk_appetite,
         annual_gross_income, monthly_take_home, dependents_count, plan, plan_status, onboarding_status, language)

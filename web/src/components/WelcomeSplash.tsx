@@ -6,7 +6,7 @@ import { Wordmark } from '@/components/Logo';
 // Shows a centred "Hello, {name}" once per app-open, then lifts away to reveal
 // the page underneath. Guarded by sessionStorage so it only plays on a fresh
 // launch (new tab / native app open), not on every in-app navigation.
-const KEY = 'paywatch_greeted';
+const KEY = 'neodreams_greeted';
 
 function greetWord(): string {
   const h = new Date().getHours();

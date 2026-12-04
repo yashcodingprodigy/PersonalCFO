@@ -1,6 +1,6 @@
 // The Money Brain — one call that thinks across the user's whole financial life:
 // money map → dreams plan → life events → ranked next moves. This is the single
-// source the dashboard, Dreams page, alerts and Ask PayWatch read from, so every
+// source the dashboard, Dreams page, alerts and Ask Neo read from, so every
 // surface tells the same story with the same numbers.
 
 import { loanMix } from './loanPlan';

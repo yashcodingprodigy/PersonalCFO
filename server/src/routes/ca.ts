@@ -156,7 +156,7 @@ caRouter.get('/clients', requireCa, async (req: AuthedRequest, res) => {
 caRouter.post('/clients/connect', caConnectLimit, requireCa, async (req: AuthedRequest, res) => {
   const parsed = z.object({ code: z.string().min(3).max(16) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: 'Enter a valid client code.' });
-  const u = await one<{ user_id: string }>(`SELECT user_id FROM users WHERE upper(connect_code) = upper($1) AND deleted_at IS NULL`, [parsed.data.code.trim()]);
+  const u = await one<{ user_id: string }>(`SELECT user_id FROM users WHERE upper(connect_code) = upper($1) AND deleted_at IS NULL`, [parsed.data.code.trim().toUpperCase().replace(/^PW-/, 'ND-')]); // old PayWatch-era codes (PW-…) still work
   if (!u) return res.status(404).json({ error: 'not_found', message: 'No client found with that code. Ask them for the code shown in their app.' });
   const result = await requestLink(req.caId!, u.user_id, 'ca');
   publish(u.user_id);

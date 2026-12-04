@@ -126,7 +126,7 @@ function simpleGuide(t: string): PriceGuide | null {
   };
 }
 
-/** Brand / model catalogue (PayWatch's own price knowledge) — the most specific answer we have. */
+/** Brand / model catalogue (Neodreams' own price knowledge) — the most specific answer we have. */
 function catalogGuide(t: string): PriceGuide | null {
   const hit = catalogLookup(t);
   if (!hit) return null;

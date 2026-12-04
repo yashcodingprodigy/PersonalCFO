@@ -216,7 +216,7 @@ userRouter.get('/ca/links/:id/requests', async (req: AuthedRequest, res) => {
   if (!link) return res.status(404).json({ error: 'not_found' });
   res.json(await listRequests(link.link_id));
 });
-// One tap: PayWatch sends every requested document it already holds; replies in the chat with what's missing.
+// One tap: Neodreams sends every requested document it already holds; replies in the chat with what's missing.
 userRouter.post('/ca/links/:id/requests/:rid/fulfil', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'cafulfil' }), async (req: AuthedRequest, res) => {
   const link = await getActiveLink(req.params.id, { userId: req.userId });
   if (!link) return res.status(404).json({ error: 'not_found' });

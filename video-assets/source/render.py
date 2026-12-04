@@ -1,4 +1,4 @@
-# PayWatch SaaS promo — code-driven motion graphics renderer (pycairo -> ffmpeg)
+# Neodreams SaaS promo — code-driven motion graphics renderer (pycairo -> ffmpeg)
 import cairo, math, subprocess, sys, os
 import numpy as np
 
@@ -405,7 +405,7 @@ def bubble(ctx, x, y, w, lines, fname, size, fg, bg, a, align='left', lh=1.45, p
     return h
 
 def s_chat(ctx, lt, dur):
-    feature_frame(ctx, lt, dur, '02 · Ask PayWatch',
+    feature_frame(ctx, lt, dur, '02 · Ask Neo',
         [('An', SERIF, INK), ('AI', SERIF, INK), ('CFO', SERIF, INK), ('that', SERIF, INK)], [('knows', SERIF, INK), ('your', SERIFI, PINE700), ('numbers.', SERIFI, PINE700)],
         ['Ask anything in plain language.', 'Answers come from your real data —', 'not generic internet advice.'])
     p = ui_enter(lt); out = eio_cubic(prog(lt, dur-0.4, 0.4))
@@ -414,7 +414,7 @@ def s_chat(ctx, lt, dur):
     card(ctx, x, y, w, h, 36, WHITE, a)
     # header
     logo_mark(ctx, x+70, y+70, 52)
-    text(ctx, 'Ask PayWatch', x+112, y+66, SANS8, 26, INK, a); text(ctx, '● grounded in your data', x+112, y+96, SANS6, 18, MINT, a)
+    text(ctx, 'Ask Neo', x+112, y+66, SANS8, 26, INK, a); text(ctx, '● grounded in your data', x+112, y+96, SANS6, 18, MINT, a)
     setc(ctx, PAPER200, a); ctx.rectangle(x+40, y+128, w-80, 2); ctx.fill()
     q = 'Can I afford a ₹15L car next year?'
     n = int(len(q) * prog(lt, 0.9, 1.3))
@@ -543,7 +543,7 @@ def s_grid(ctx, lt, dur):
     out = eio_cubic(prog(lt, dur-0.4, 0.4)); a0 = 1-out
     kinetic(ctx, [('One', SERIF, PAPER), ('app.', SERIF, PAPER), ('Your', SERIFI, MINT300), ('whole', SERIFI, MINT300), ('financial', SERIFI, MINT300), ('life.', SERIFI, MINT300)],
             W/2, 250, 78, lt, 0.1, stagger=0.06, align='center', out_t=dur-0.4)
-    tiles = [('Money Health Score', 'Score'), ('Ask PayWatch AI', 'Chat'), ('Tax & ITR prep', 'Tax'), ('Insurance cover check', 'Shield'),
+    tiles = [('Money Health Score', 'Score'), ('Ask Neo AI', 'Chat'), ('Tax & ITR prep', 'Tax'), ('Insurance cover check', 'Shield'),
              ('Investment guidance', 'Invest'), ('Net worth tracker', 'Net'), ('Document vault', 'Vault'), ('Works with your CA', 'CA')]
     tw, th, gap = 380, 190, 28
     gx0 = W/2 - (4*tw + 3*gap)/2
@@ -699,7 +699,7 @@ def main():
         return
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', os.path.join(DIR, 'music.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
-                            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', os.path.join(DIR, 'PayWatch-Promo.mp4')], stdin=subprocess.PIPE)
+                            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', os.path.join(DIR, 'Neodreams-Promo.mp4')], stdin=subprocess.PIPE)
     nf = int(round(total*FPS))
     for f in range(nf):
         T = f/FPS

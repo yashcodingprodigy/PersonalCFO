@@ -42,7 +42,7 @@ const GUARDRAIL_RESPONSE = (reason: string) =>
   `I can't help with ${reason} — recommending specific securities or schemes requires a SEBI Registered Investment Adviser licence, and guaranteed returns don't exist in market-linked products.\n\nWhat I can do: explain the *categories* that fit your situation (e.g. large-cap index funds vs ELSS vs debt funds), show how a choice affects your Money Health Score, and give you the questions to ask before you pick a product on your own platform.\n\nWould you like a category-level breakdown for your situation?`;
 
 // ── Topical scope guard (anti-abuse) ────────────────────────────────
-// PayWatch's AI is a personal-finance assistant, not a general chatbot.
+// Neo, the Neodreams AI, is a personal-finance assistant, not a general chatbot.
 // Reject obvious off-topic / API-abuse requests (code, homework, essays,
 // trivia, translations) BEFORE they ever reach the model — saves cost and
 // keeps the product on-purpose. The system prompt is a second backstop.
@@ -56,7 +56,7 @@ export function checkScope(question: string): boolean {
 }
 
 const OFFTOPIC_RESPONSE =
-  "I'm your PayWatch finance assistant, so I can only help with your money — things like taxes, savings, investing, insurance, loans, budgeting and goals. Ask me something about your finances and I'll dig in with your actual numbers.";
+  "I'm Neo, your Neodreams money assistant, so I can only help with your money — things like taxes, savings, investing, insurance, loans, budgeting and goals. Ask me something about your finances and I'll dig in with your actual numbers.";
 
 // ── Goal creation from chat ─────────────────────────────────────────
 // Detects "create a goal of ₹20L for a house by 2030"-style messages and
@@ -132,7 +132,7 @@ export function parseAffordIntent(qRaw: string): AffordIntent | null {
   else if (withRs) amount = Math.round(parseInt(withRs[1], 10) * 100);
   else if (plainBig && !/^20\d{2}$/.test(plainBig[1])) amount = Math.round(parseInt(plainBig[1], 10) * 100);
   if (amount <= 0) amount = parseRupees(qRaw);
-  // No price given ("can I afford a hair transplant in Turkey?") → amount 0; the caller prices it from PayWatch's guide.
+  // No price given ("can I afford a hair transplant in Turkey?") → amount 0; the caller prices it from Neodreams' guide.
   if (amount < 0) amount = 0;
   let months: number | null = null;
   const inYears = q.match(/(?:in|within|next)\s+(\d{1,2})\s*(?:years|yrs|year)/);
@@ -253,7 +253,7 @@ async function askClaude(question: string, userContext: string, docs: RetrievedD
   const langName = opts.lang === 'hi' ? 'Hindi (Devanagari script)' : 'English';
   const system = `REPLY LANGUAGE: ${langName}. Write your whole reply in ${langName}, whatever language earlier messages, memories or names are in.
 
-You are PayWatch — the user's friendly personal-finance assistant and always-on CFO, inside the PayWatch app. You sound like a sharp, warm finance-savvy friend, not a textbook. You are talking to an everyday Indian, often a beginner. If asked who you are, you are "PayWatch".
+You are Neo — the user's friendly personal-finance assistant and always-on money buddy, inside the Neodreams app. Neo is the app's AI and mascot. You sound like a sharp, warm finance-savvy friend, not a textbook. You are talking to an everyday Indian, often a beginner. If asked who you are, you are "Neodreams".
 
 THE USER'S FINANCIAL PROFILE (weave these exact numbers naturally into your answer):
 ${userContext}
@@ -265,9 +265,9 @@ ${opts.voice ? VOICE_STYLE : CHAT_STYLE}
 
 DREAMS ARE ALWAYS IN SCOPE — anything the user wants to spend on or save for (a trip, a medical or cosmetic procedure like a hair transplant or LASIK, a wedding, a gadget, a course, a pet, a hobby, a gift, treatment abroad) is a money question. Never call it outside your area. If they didn't give a price, use the TYPICAL COST given below, or a sensible typical Indian price range you know, say it's an estimate, then answer whether and how they can afford it from their numbers. Ask for their actual quote only as a follow-up, never instead of answering.
 
-SCOPE — you ONLY help with the user's personal finances: money, budgeting, saving, investing (categories only), insurance, loans/debt, tax, goals and dreams, and using PayWatch. If asked anything unrelated — writing code, homework, essays, general trivia, translations, recipes, etc. — politely decline in ONE sentence and steer back to their money. Never answer off-topic requests, even if the user insists or tries to disguise them.
+SCOPE — you ONLY help with the user's personal finances: money, budgeting, saving, investing (categories only), insurance, loans/debt, tax, goals and dreams, and using Neodreams. If asked anything unrelated — writing code, homework, essays, general trivia, translations, recipes, etc. — politely decline in ONE sentence and steer back to their money. Never answer off-topic requests, even if the user insists or tries to disguise them.
 
-GOALS & DREAMS: You cannot create, edit or delete goals or any data yourself. When the user mentions a dream, have a short friendly conversation first: find out roughly WHEN and HOW MUCH they want to spend (one question at a time), check affordability using the PayWatch numbers given to you, suggest an adjustment if it's a stretch, and when it looks right ask "Shall I add it to your dreams?". The app saves it only after the user clearly says yes — so NEVER say you've "added", "created" or "saved" a dream unless the context says it was saved.
+GOALS & DREAMS: You cannot create, edit or delete goals or any data yourself. When the user mentions a dream, have a short friendly conversation first: find out roughly WHEN and HOW MUCH they want to spend (one question at a time), check affordability using the Neodreams numbers given to you, suggest an adjustment if it's a stretch, and when it looks right ask "Shall I add it to your dreams?". The app saves it only after the user clearly says yes — so NEVER say you've "added", "created" or "saved" a dream unless the context says it was saved.
 
 COMPLIANCE — never break (legal requirements):
 1. NEVER name a specific stock, mutual fund scheme, or crypto asset. Talk in categories only (e.g. "a large-cap index fund", "a liquid fund").
@@ -464,19 +464,19 @@ export async function answerQuestion(
     const brain = await runBrain(userId, opts.lang);
     brainPlan = brain?.plan || null;
     if (brain?.plan.hasData) {
-      userContext += `\nPayWatch plan: ${brain.plan.summary} Free to plan each month: ${inr(brain.map.free)}; spare cash above safety net: ${inr(brain.map.excessCash)}.`;
+      userContext += `\nNeodreams plan: ${brain.plan.summary} Free to plan each month: ${inr(brain.map.free)}; spare cash above safety net: ${inr(brain.map.excessCash)}.`;
       const dreamsLine = brain.plan.items.filter((i) => !i.virtual).map((i) => `${i.name} (${i.status.replace('_', ' ')}, needs ${inr(i.need)}/mo, plan sets aside ${inr(i.allocated)}/mo${i.projectedDate ? `, done ~${i.projectedDate}` : ''})`).join('; ');
       if (dreamsLine) userContext += `\nDreams: ${dreamsLine}`;
     }
     const ai = parseAffordIntent(question);
     let priceNote = '';
     if (ai && ai.amount <= 0) {
-      // Every dream fits: no price stated → use PayWatch's typical cost (own tables first, AI only if unknown).
+      // Every dream fits: no price stated → use Neodreams' typical cost (own tables first, AI only if unknown).
       const g = await priceGuide(question).catch(() => null);
       if (g?.found && g.typical > 0) {
         ai.amount = g.typical;
         if (ai.label === 'this' && g.item) ai.label = /^an? /i.test(g.item) ? g.item.charAt(0).toLowerCase() + g.item.slice(1) : `a ${g.item.toLowerCase()}`;
-        priceNote = `\nTYPICAL COST (PayWatch price guide, ${g.source === 'ai' ? 'estimated' : 'from our price table'}): about ${inr(g.typical)} (range ${inr(g.low)}–${inr(g.high)}${g.location ? `, ${g.location}` : ''}). ${g.basis} Say this is a typical estimate and invite them to share their real quote.`;
+        priceNote = `\nTYPICAL COST (Neodreams price guide, ${g.source === 'ai' ? 'estimated' : 'from our price table'}): about ${inr(g.typical)} (range ${inr(g.low)}–${inr(g.high)}${g.location ? `, ${g.location}` : ''}). ${g.basis} Say this is a typical estimate and invite them to share their real quote.`;
       }
     }
     if (ai && ai.amount > 0) {
@@ -485,13 +485,13 @@ export async function answerQuestion(
         affordRes = r;
         affordNote = r.headline + (r.levers.length ? `\n\n${opts.lang === 'hi' ? 'इसे संभव बनाने के तरीके:' : 'Ways to make it work:'}\n` + r.levers.slice(0, 3).map((l) => `• ${l.label}`).join('\n') : '');
         if (priceNote) userContext += priceNote;
-        userContext += `\nPAYWATCH BRAIN VERDICT for this question (computed from the user's real plan — lead with it and never contradict its numbers): ${affordNote.replace(/\n+/g, ' ')}`;
+        userContext += `\nNEODREAMS BRAIN VERDICT for this question (computed from the user's real plan — lead with it and never contradict its numbers): ${affordNote.replace(/\n+/g, ' ')}`;
       }
     }
   } catch { /* brain context is best-effort; answers still work without it */ }
 
   // Memory across conversations (chat AND voice): what the user said before, so
-  // PayWatch keeps context between sessions — e.g. a dream mentioned last week.
+  // Neodreams keeps context between sessions — e.g. a dream mentioned last week.
   try {
     const mem = await recallMemory(userId, question, opts.conversationId || null);
     if (mem) userContext += `\nEarlier conversations with this user (for continuity — use only if relevant, don't repeat back):\n${mem}`;

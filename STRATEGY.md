@@ -1,4 +1,4 @@
-# PayWatch — STRATEGY (vision → canvases → journeys → economics → action plan)
+# Neodreams — STRATEGY (vision → canvases → journeys → economics → action plan)
 
 > The one place that connects *why* (vision, research, canvases) to *what we do next* (product + weekly plan).
 > Read with `CLAUDE.md` (project context), `WORKFLOW.md` (how the code runs) and `DECISIONS.md` (why we chose).
@@ -7,7 +7,7 @@
 ---
 
 ## 1. Vision in one line
-**One money brain that turns every dream into a plan.** PayWatch quietly handles tax, insurance and investing in the
+**One money brain that turns every dream into a plan.** Neodreams quietly handles tax, insurance and investing in the
 background so a young earner can focus on the life they want. Money is the enabler, not the goal.
 
 - **Who first:** “Daisy” — 22–30 first earners, small-town & metro India, phone-first, no advisor. Dreams big, worries
@@ -32,13 +32,13 @@ background so a young earner can focus on the life they want. Money is the enabl
 which money questions she’s embarrassed to ask, and exactly what she would/wouldn’t share with an app.
 
 ## 3. The canvases, connected
-- **Value Proposition Canvas** (`PayWatch-Value-Proposition-Canvas.png`) — strongest fit: *“Am I on track?”* (score),
+- **Value Proposition Canvas** (in `Neodreams-Business-Canvases.html`) — strongest fit: *“Am I on track?”* (score),
   *guilt when spending* (dreams + joy budget), *jargon & fear of mistakes* (plain answers from her own numbers),
   *sharing data feels risky* (trust ladder). Honest gap: execution needs licences/partners.
-- **Blue Ocean** (`PayWatch-Blue-Ocean-Canvas.png`) — **Eliminate** trading/F&O, stock tips, jargon dashboards ·
+- **Blue Ocean** (in `Neodreams-Business-Canvases.html`) — **Eliminate** trading/F&O, stock tips, jargon dashboards ·
   **Reduce** manual tracking, price of advice · **Raise** next-step guidance, plain language, trust · **Create**
   dreams-first planning, delight moments, a brain that lives everywhere, works with your own CA.
-- **Business Model Canvas** (`PayWatch-Business-Model-Canvas.png`) — revenue: freemium subscription (test ₹999/yr +
+- **Business Model Canvas** (in `Neodreams-Business-Canvases.html`) — revenue: freemium subscription (test ₹999/yr +
   trial), insurance distribution via licensed partner, later MF trail & employer plans; never CA commissions or data sales.
 
 **The product now embodies the canvases:** the **Money Brain** (`server/src/services/brain/`) *is* the value
@@ -70,7 +70,7 @@ dreams & nominees (next) · user ↔ friend (referral, shareable “yes” cards
 > Starter yearly ₹799 → ~₹414 · CFO yearly ₹1,599 → ~₹1,078 · 60/40 yearly mix → ~₹680 (≈ ₹400 if bank data is pulled
 > monthly via AA). Rule: acquisition cost per paying user must stay below ~₹400–1,100; pull bank data on demand, not monthly.
 
-Detailed model: `PayWatch-Unit-Economics-Model.xlsx` / `PayWatch-Investor-Model.xlsx`. The logic:
+Detailed model: `Neodreams-Unit-Economics-Model.xlsx` / `Neodreams-Investor-Model.xlsx`. The logic:
 
 - **Acquire (CAC):** cheapest → most expensive: referral & campus (≈₹0–50) · content/community · employer/college B2B2C
   (one deal = many users) · paid ads (only after retention is proven).
@@ -96,7 +96,7 @@ Detailed model: `PayWatch-Unit-Economics-Model.xlsx` / `PayWatch-Investor-Model.
 ## 7. Execution plan — 6 weeks, product first (research time-boxed to ~20%)
 | Week | Product (Yash + Claude) | Research (Vighnesh / Yash) | Done when |
 |---|---|---|---|
-| **1 · 19–25 Oct** | Ship Phase 0 + Money Brain: push; Resend domain + env; RLS live; `cap:sync` | Task 5 Part A (re-mine); Yash 2 interviews (guide: `PayWatch-Founder-Interview-Guide.docx`) | Brain live on paywatch.in; demo shows Next Moves + Dreams |
+| **1 · 19–25 Oct** | Ship Phase 0 + Money Brain: push; Resend domain + env; RLS live; `cap:sync` | Task 5 Part A (re-mine); Yash 2 interviews (guide: `Neodreams-Founder-Interview-Guide.docx`) | Brain live on paywatch.in; demo shows Next Moves + Dreams |
 | **2 · 26 Oct–1 Nov** | Dreams-first onboarding (“What do you want this year?” before any numbers); monthly briefing email from the brain; per-user daily brain cache | Task 5 Part B (8 deep chats); Yash 2 more | New user reaches first “yes” in < 3 min |
 | **3 · 2–8 Nov** | Product analytics (activation, moves done, retention); feedback form; onboard first 20–30 testers from Task 4 cohort | Task 5 Part C → combined Daisy; Daisy v2 to Upendra | 20+ real users with data |
 | **4 · 9–15 Nov** | Chat door prototype (Telegram/WhatsApp test number) on the same brain; shareable “yes” card | Stakeholder trust maps (insurer partner, CA, investor) | Mentor demo of “money brain everywhere” |
@@ -133,12 +133,12 @@ as weak signals; the tester cohort + trial pricing test is the real WTP test.
 
 **Company:** incorporation of **Neodream Technologies Pvt Ltd** started with the family CA (D-62…D-65). Unlocks after
 incorporation: DLT SMS OTP, Razorpay live KYC, insurance/MF partner contracts, Udyam → DPIIT → 80-IAC, trademark for the
-final brand (possible rebrand PayWatch → Neodreams). College: the startup is the final-year project (mentor Dr. Suhas
+final brand (rebranded to Neodreams on 4 Dec 2026 — D-78; formerly PayWatch). College: the startup is the final-year project (mentor Dr. Suhas
 Prabhu).
 
 **Next 2 weeks (priority order):** (1) push pending code + onboard the first 20–30 testers with analytics on "% who act
 on a next move in week 1"; (2) close the survey, summarise by segment, feed Daisy v2; (3) follow up the CA on name
-approval + DSC/DIN; (4) decide the brand (PayWatch vs Neodreams) before the trademark filing; (5) consider
+approval + DSC/DIN; (4) brand decided: Neodreams (D-78) — file the trademark after incorporation; (5) consider
 `eleven_flash_v2_5` for English voice if voice usage grows (D-67).
 
 ## 10. Survey findings — Nov 2026 (primary + verified secondary)

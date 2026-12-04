@@ -4,15 +4,16 @@
 // so screens render instantly on revisit, and any write clears the cache.
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
+import { BRAND } from './brand';
 
 export const API_URL: string =
   (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
   ((Constants.expoConfig?.extra as any)?.apiUrl as string) ||
   'https://api.paywatch.in/v1';
-export const WEB_URL = 'https://paywatch.in';
+export const WEB_URL = BRAND.site;
 
-const K_ACCESS = 'paywatch_access';
-const K_REFRESH = 'paywatch_refresh';
+const K_ACCESS = 'neodreams_access';
+const K_REFRESH = 'neodreams_refresh';
 let access: string | null = null;
 let refresh: string | null = null;
 let loaded = false;
@@ -74,7 +75,7 @@ async function tryRefresh(): Promise<boolean> {
   return refreshing;
 }
 
-const NET_MSG = 'Can’t reach PayWatch. Check your internet connection and try again.';
+const NET_MSG = 'Can’t reach Neodreams. Check your internet connection and try again.';
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: any; timeoutMs?: number } = {}, retried = false): Promise<T> {
   await loadTokens();

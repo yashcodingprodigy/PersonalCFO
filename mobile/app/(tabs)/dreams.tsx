@@ -137,7 +137,7 @@ export default function Dreams() {
                   <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
                     <View style={{ flex: 1 }}>
                       <H3 noTr numberOfLines={2}>{it.name}</H3>
-                      <Tiny>{it.virtual ? 'Suggested by PayWatch' : `${it.kind} · ${PRIORITY.find((p) => p.v === it.priority)?.label || ''}`}</Tiny>
+                      <Tiny>{it.virtual ? 'Suggested by Neo' : `${it.kind} · ${PRIORITY.find((p) => p.v === it.priority)?.label || ''}`}</Tiny>
                     </View>
                     <Chip noTr label={t(`st.${it.status}` as TKey)} bg={st.bg} color={st.fg} />
                   </View>

@@ -1,4 +1,4 @@
-# Compliance & Legal Checklist — PayWatch
+# Compliance & Legal Checklist — Neodreams
 
 Current compliance posture, split into **what's built**, **what we can do now (no authority licence
 needed)**, and **what's deferred to a later phase (needs a complex licence/registration from an
@@ -54,7 +54,7 @@ Park these until the app has been live a few months and the entity exists. None 
 | **ERI registration** (e-Return Intermediary) | Income Tax Dept | True **one-click e-filing** from inside the app. Until then users self-file with our computation. |
 | **AA / FIU registration** | Sahamati + Finvu (~₹50k, 2–3 mo) | Switching `AA_PROVIDER=finvu` for live bank data. |
 | **Razorpay live KYC** | Razorpay (PA holds the licence) | Live paid subscriptions. |
-| **Trademark "PayWatch"** | IP India (classes 9/36/42) | Brand protection (optional but advised). |
+| **Trademark "Neodreams"** | IP India (classes 9/36/42) | Brand protection (optional but advised). |
 | **Developer org accounts + D-U-N-S** | Apple / Google / D&B | App Store + Play Store (finance category). Start D-U-N-S early. |
 | **CERT-IN empanelled pen-test** | CERT-In empanelled vendor | Annual, from Year 1. |
 | **SEBI RIA** | SEBI | *Only if* we ever give specific paid investment advice — current design avoids this. |

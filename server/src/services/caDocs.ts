@@ -1,6 +1,6 @@
 // CA documents (D-71, Nov 2026): find the user's documents for anything a CA asks for, and build the one-click
-// ITR pack. Sources are everything the user has already given PayWatch — Monthly records, the Document vault,
-// uploaded insurance policies — plus documents PayWatch generates itself (the tax computation). When data
+// ITR pack. Sources are everything the user has already given Neodreams — Monthly records, the Document vault,
+// uploaded insurance policies — plus documents Neodreams generates itself (the tax computation). When data
 // tie-ups go live (AA, broker/CAS, AIS via ERI, DigiLocker, payroll), those fetched files land in the same
 // stores, so this code does not change. Nothing here calls an AI or sends anything without the user's tap.
 import crypto from 'crypto';
@@ -16,7 +16,7 @@ export interface DocSource { key: string; label: string; records?: string[]; vau
 
 // Everything a CA can request. Keys 1–11 match ITR_DOCUMENTS (itr.ts) so the shared checklist stays in sync.
 export const DOC_SOURCES: DocSource[] = [
-  { key: 'tax_computation', label: 'Tax computation (prepared by PayWatch)', generated: 'computation' },
+  { key: 'tax_computation', label: 'Tax computation (prepared by Neodreams)', generated: 'computation' },
   { key: 'form16', label: 'Form 16', records: ['form16'], vault: ['form16'] },
   { key: 'form26as_ais', label: 'Form 26AS & AIS', records: ['form26as_ais'], vault: ['form26as_ais'] },
   { key: 'payslips', label: 'Payslips', records: ['payslip'], vault: ['salary_slips'], monthly: true },
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px sol
 .s td{font-weight:700;border-top:1px solid #999}.box{background:#f2f7f4;border-radius:10px;padding:12px 16px;margin:14px 0}.muted{color:#6b7a75;font-size:12px}
 </style></head><body>
 <h1>Income-tax computation — FY ${esc(f.fy)} (AY ${esc(story.ay)})</h1>
-<p class="muted">${userName ? esc(userName) + ' · ' : ''}Prepared by PayWatch on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(f.form.code)} (${esc(f.form.name)}) · ${esc(f.recommendedRegime)} regime recommended</p>
+<p class="muted">${userName ? esc(userName) + ' · ' : ''}Prepared by Neodreams on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(f.form.code)} (${esc(f.form.name)}) · ${esc(f.recommendedRegime)} regime recommended</p>
 <div class="box">${esc(story.headline.sentence)}<br>${esc(story.regimeCompare.sentence)}</div>
 <h2>Income</h2><table>${incomes.map(([l, v]) => row(l, v)).join('')}${row('Gross total income', rec.grossTotalIncome, true)}</table>
 <h2>Deductions & exemptions (${esc(f.recommendedRegime)} regime)</h2><table>${(f.recommendedRegime === 'old' ? deds : deds.filter(([l]) => l.startsWith('80CCD(2)'))).map(([l, v]) => row(l, v)).join('') || '<tr><td>None claimed</td><td></td></tr>'}${row('Total deductions', rec.deductions, true)}</table>
@@ -168,9 +168,9 @@ export async function buildItrPack(userId: string, userName = ''): Promise<ItrPa
   const fy = story?.fy || '';
   const readme = [
     `ITR document pack — FY ${fy}${userName ? ` — ${userName}` : ''}`,
-    `Prepared by PayWatch on ${new Date().toLocaleString('en-IN')}`, '',
+    `Prepared by Neodreams on ${new Date().toLocaleString('en-IN')}`, '',
     'Included:', ...included.map((x) => `  ✓ ${x.label} (${x.files} file${x.files > 1 ? 's' : ''})`), '',
-    missing.length ? 'Not available in PayWatch yet (ask the client):' : 'Nothing missing.', ...missing.map((m) => `  • ${m}`), '',
+    missing.length ? 'Not available in Neodreams yet (ask the client):' : 'Nothing missing.', ...missing.map((m) => `  • ${m}`), '',
     story ? `Summary: ${story.headline.sentence}` : '',
     'Open "01 Tax computation" in any browser; use Print → Save as PDF if you need a PDF.',
   ].join('\n');
@@ -179,7 +179,7 @@ export async function buildItrPack(userId: string, userName = ''): Promise<ItrPa
   return { fileName: `ITR-pack-FY${fy || 'current'}-${id}.zip`, zip: makeZip(entries), included, missing, fy };
 }
 
-/** Pure: does this chat/voice message ask PayWatch to send documents to the user's CA? (EN / Hinglish / Hindi) */
+/** Pure: does this chat/voice message ask Neodreams to send documents to the user's CA? (EN / Hinglish / Hindi) */
 export function detectCaIntent(text: string): 'send_pack' | 'send_requested' | null {
   const t = (text || '').toLowerCase();
   const toCa = /\b(ca|c\.a\.|chartered accountant|accountant|tax consultant)\b|सीए|सी\.ए\./i.test(t);

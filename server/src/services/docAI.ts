@@ -107,7 +107,7 @@ export async function analyzeDocumentGeneric(
 ): Promise<AIDocResult> {
   const clipped = text.slice(0, 24000); // keep token use bounded
   const system =
-    `You are a meticulous Indian financial-document analyst inside the PayWatch app. ` +
+    `You are a meticulous Indian financial-document analyst inside the Neodreams app. ` +
     `You are given the raw text extracted from a document a user uploaded. ` +
     `The user says it is a "${label}". Your job: identify what the document really is, ` +
     `decide whether it matches that expected type, and extract the key fields.\n\n` +

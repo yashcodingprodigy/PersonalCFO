@@ -1,4 +1,4 @@
-# PayWatch — native iOS & Android app
+# Neodreams — native iOS & Android app
 
 A real native app (React Native + Expo SDK 58, expo-router), not a web wrapper. It talks to the same API as the
 web app (`https://api.paywatch.in/v1`), so every account, dream, document and conversation is shared.

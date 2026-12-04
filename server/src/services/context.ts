@@ -124,7 +124,7 @@ export function effectiveCoverFromBenefits(p: ProfileData, kind: 'health' | 'ter
   };
 }
 
-// A compact, human-readable summary of the user's context for the AI (Ask PayWatch).
+// A compact, human-readable summary of the user's context for the AI (Ask Neo).
 export function contextSummaryForAI(p: ProfileData): string {
   const c = (p.context as UserContext) || {};
   const parts: string[] = [];

@@ -1,6 +1,6 @@
 'use client';
 
-// paywatch.in — the public home page, told as a story about dreams:
+// The public home page (BRAND.site), told as a story about dreams:
 //   hero (live 3D money brain) → say it like you'd tell a friend → every dream gets a plan
 //   → how it works (tell · it plans · it runs itself) → quietly in the background
 //   → talk to it → future you → pricing → "what's your dream?"
@@ -14,6 +14,7 @@ import { AuthRedirect } from '@/components/AuthRedirect';
 import { useLang } from '@/lib/i18n';
 import { getTokens } from '@/lib/api';
 import { DreamCard, MoneyFlow, AwayFeed, Reveal, Tilt } from '@/components/overview/parts';
+import { BRAND } from '@/lib/brand';
 
 const BrainScene = dynamic(() => import('@/components/overview/BrainScene').then((m) => m.BrainScene), {
   ssr: false,
@@ -26,7 +27,7 @@ const COPY = {
     nav: { how: 'How it works', bg: 'What it handles', pricing: 'Pricing', signin: 'Sign in', open: 'Open my app' },
     kicker: 'Your money brain',
     h1a: 'Tell us your dreams.', h1b: 'We’ll handle the money.',
-    sub: 'PayWatch turns every dream — a trip, a laptop, your parents’ health cover, your own café — into a plan with a date. Tax, insurance and investing are handled quietly in the background.',
+    sub: 'Neodreams turns every dream — a trip, a laptop, your parents’ health cover, your own café — into a plan with a date. Tax, insurance and investing are handled quietly in the background.',
     cta: 'Start free →', cta2: 'See how it works', small: 'No card · English & हिंदी · talk or type',
     trust: ['Bank-grade encryption', 'DPDP-ready', 'SEBI-compliant education', 'Works alongside your CA'],
     sayK: 'Just say it', sayH: 'Say it like you’d tell a friend.',
@@ -60,7 +61,7 @@ const COPY = {
     disc: 'Illustrative, nominal, not a guarantee of returns. Assumes ~3.5% idle vs ~11% diversified with an 8% yearly step-up. Markets carry risk.',
     priceH: 'Less than your streaming.', launch: 'Launch offer', priceSub: 'Lock in the launch price · prices include 18% GST',
     plans: [
-      { name: 'Free', price: '₹0', was: null as string | null, tag: 'Start here — no card', per: 'free forever', cta: 'Start free', feats: ['Your money brain + dreams', 'Money Health Score', 'Top moves to make first', 'A taste of Ask PayWatch'] },
+      { name: 'Free', price: '₹0', was: null as string | null, tag: 'Start here — no card', per: 'free forever', cta: 'Start free', feats: ['Your money brain + dreams', 'Money Health Score', 'Top moves to make first', 'A taste of Ask Neo'] },
       { name: 'Starter', price: '₹199', was: '₹349', tag: 'Get organised', per: '/month', cta: 'Start Starter', feats: ['Unlimited dreams & plans', 'Bank statement scan', 'Insurance & invest guidance', 'Prepare your ITR docs'] },
       { name: 'CFO', price: '₹499', was: '₹799', tag: 'Most popular', per: '/month', cta: 'Start CFO', hl: true, feats: ['Everything, unlimited', 'Voice assistant (EN + हिंदी)', 'Full tax engine + Tax Copilot', 'Alerts, briefing & document vault', 'Connect your CA'] },
     ],
@@ -74,7 +75,7 @@ const COPY = {
     nav: { how: 'कैसे काम करता है', bg: 'क्या-क्या संभालता है', pricing: 'कीमत', signin: 'साइन इन', open: 'मेरा ऐप खोलें' },
     kicker: 'आपका मनी ब्रेन',
     h1a: 'अपने सपने बताइए।', h1b: 'पैसों का इंतज़ाम हम करेंगे।',
-    sub: 'PayWatch हर सपने को — एक ट्रिप, लैपटॉप, माता-पिता का हेल्थ कवर, आपका अपना कैफ़े — तारीख़ वाले प्लान में बदल देता है। टैक्स, इंश्योरेंस और निवेश पीछे से चुपचाप संभलते रहते हैं।',
+    sub: 'Neodreams हर सपने को — एक ट्रिप, लैपटॉप, माता-पिता का हेल्थ कवर, आपका अपना कैफ़े — तारीख़ वाले प्लान में बदल देता है। टैक्स, इंश्योरेंस और निवेश पीछे से चुपचाप संभलते रहते हैं।',
     cta: 'मुफ़्त शुरू करें →', cta2: 'देखें कैसे काम करता है', small: 'कार्ड की ज़रूरत नहीं · English और हिंदी · बोलिए या लिखिए',
     trust: ['बैंक-स्तर एन्क्रिप्शन', 'DPDP के अनुरूप', 'SEBI-अनुरूप शिक्षा', 'आपके CA के साथ काम करता है'],
     sayK: 'बस बोल दीजिए', sayH: 'जैसे दोस्त को बताते हैं, वैसे ही बताइए।',
@@ -108,7 +109,7 @@ const COPY = {
     disc: 'सिर्फ़ उदाहरण, रिटर्न की गारंटी नहीं। ~3.5% पड़ी बचत बनाम ~11% विविध निवेश, हर साल 8% बढ़ोतरी के साथ। बाज़ार में जोखिम होता है।',
     priceH: 'आपके OTT से भी सस्ता।', launch: 'लॉन्च ऑफ़र', priceSub: 'लॉन्च क़ीमत अभी लॉक करें · क़ीमतों में 18% GST शामिल',
     plans: [
-      { name: 'Free', price: '₹0', was: null as string | null, tag: 'यहाँ से शुरू करें — कार्ड नहीं', per: 'हमेशा मुफ़्त', cta: 'मुफ़्त शुरू करें', feats: ['आपका मनी ब्रेन + सपने', 'मनी हेल्थ स्कोर', 'सबसे पहले करने वाले कदम', 'Ask PayWatch की झलक'] },
+      { name: 'Free', price: '₹0', was: null as string | null, tag: 'यहाँ से शुरू करें — कार्ड नहीं', per: 'हमेशा मुफ़्त', cta: 'मुफ़्त शुरू करें', feats: ['आपका मनी ब्रेन + सपने', 'मनी हेल्थ स्कोर', 'सबसे पहले करने वाले कदम', 'Ask Neo की झलक'] },
       { name: 'Starter', price: '₹199', was: '₹349', tag: 'व्यवस्थित हो जाइए', per: '/महीना', cta: 'Starter लें', feats: ['असीमित सपने और प्लान', 'बैंक स्टेटमेंट स्कैन', 'इंश्योरेंस और निवेश गाइडेंस', 'ITR के डॉक्यूमेंट तैयार'] },
       { name: 'CFO', price: '₹499', was: '₹799', tag: 'सबसे लोकप्रिय', per: '/महीना', cta: 'CFO लें', hl: true, feats: ['सब कुछ, असीमित', 'वॉइस असिस्टेंट (EN + हिंदी)', 'पूरा टैक्स इंजन + टैक्स कोपायलट', 'अलर्ट, ब्रीफ़िंग और डॉक्यूमेंट वॉल्ट', 'अपने CA को जोड़ें'] },
     ],
@@ -186,7 +187,7 @@ function ChatDemo({ items }: { items: { u: string; b: string }[] }) {
     <div ref={ref} className="rounded-[2rem] pw-voice-bg p-5 sm:p-7 shadow-2xl border border-white/10 min-h-[330px] flex flex-col">
       <div className="flex items-center gap-2.5 pb-4 border-b border-white/10">
         <span className="w-8 h-8 rounded-full pw-orb-mini" />
-        <span className="font-bold text-sm">Ask PayWatch</span>
+        <span className="font-bold text-sm">Ask Neo</span>
         <span className="ml-auto flex gap-1.5">{items.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-mint-400' : 'w-1.5 bg-white/25'}`} />)}</span>
       </div>
       <div key={i} className="flex-1 pt-5 space-y-3">
@@ -228,7 +229,7 @@ export default function Landing() {
   function planDream(e: React.FormEvent) {
     e.preventDefault();
     // Remember the dream; the app captures it into a real plan right after sign-in.
-    try { if (dream.trim()) localStorage.setItem('paywatch_pending_dream', dream.trim().slice(0, 300)); } catch {}
+    try { if (dream.trim()) localStorage.setItem('neodreams_pending_dream', dream.trim().slice(0, 300)); } catch {}
     window.location.href = appHref;
   }
 
@@ -239,7 +240,7 @@ export default function Landing() {
       {/* Nav */}
       <header className={`fixed top-0 inset-x-0 z-50 transition-all ${scrolled ? 'bg-pine-950/80 backdrop-blur-md border-b border-white/10' : ''}`}>
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="PayWatch home" className="transition-opacity hover:opacity-80"><Wordmark dark /></Link>
+          <Link href="/" aria-label="Neodreams home" className="transition-opacity hover:opacity-80"><Wordmark dark /></Link>
           <nav className="flex items-center gap-5 text-sm text-white/70">
             <a href="#how" className="hover:text-white transition-colors hidden md:block">{c.nav.how}</a>
             <a href="#background" className="hover:text-white transition-colors hidden md:block">{c.nav.bg}</a>
@@ -456,8 +457,8 @@ export default function Landing() {
       <footer className="bg-pine-950 text-white/50 text-xs border-t border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8">
           <div>
-            <Link href="/" aria-label="PayWatch home"><LogoMark size={28} /></Link>
-            <p className="mt-4 max-w-md leading-relaxed">PayWatch · {c.footer}</p>
+            <Link href="/" aria-label="Neodreams home"><LogoMark size={28} /></Link>
+            <p className="mt-4 max-w-md leading-relaxed">Neodreams · {c.footer}</p>
           </div>
           <div className="flex gap-12 md:justify-end">
             <div className="space-y-2 flex flex-col">
@@ -468,12 +469,12 @@ export default function Landing() {
             </div>
             <div className="space-y-2 flex flex-col">
               <span className="text-white/80 font-semibold mb-1">{c.contact}</span>
-              <a href="mailto:support@paywatch.in" className="hover:text-white">support@paywatch.in</a>
-              <a href="mailto:grievance@paywatch.in" className="hover:text-white">{c.grievance}</a>
+              <a href={`mailto:${BRAND.supportEmail}`} className="hover:text-white">{BRAND.supportEmail}</a>
+              <a href={`mailto:${BRAND.grievanceEmail}`} className="hover:text-white">{c.grievance}</a>
             </div>
           </div>
         </div>
-        <div className="border-t border-white/10 py-4 text-center">© {new Date().getFullYear()} PayWatch</div>
+        <div className="border-t border-white/10 py-4 text-center">© {new Date().getFullYear()} Neodreams</div>
       </footer>
     </main>
   );
