@@ -154,7 +154,7 @@ export default function Onboarding() {
   return (
     <main className="min-h-screen bg-paper">
       <header className="max-w-2xl mx-auto px-6 pt-8 flex items-center justify-between">
-        <Link href="/" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark size="sm" /></Link>
+        <Link href="/" aria-label="NeoDreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark size="sm" /></Link>
         <span className="text-xs text-ink-faint font-semibold">{pctDone}% complete</span>
       </header>
       <div className="max-w-2xl mx-auto px-6 mt-3">
@@ -205,7 +205,7 @@ export default function Onboarding() {
             </div>
             {isStudent ? (
               <div className="rounded-lg bg-mint-100 px-4 py-3 text-[12px] text-pine-800 leading-relaxed">
-                <strong>Welcome 👋</strong> No big salary, loans or insurance yet? Totally fine — Neodreams is built to grow with you. Just tell us what you get each month and we&apos;ll start with the basics: saving a little and investing early (which matters more than the amount).
+                <strong>Welcome 👋</strong> No big salary, loans or insurance yet? Totally fine — NeoDreams is built to grow with you. Just tell us what you get each month and we&apos;ll start with the basics: saving a little and investing early (which matters more than the amount).
               </div>
             ) : (
               <div>
@@ -241,7 +241,7 @@ export default function Onboarding() {
                 <input className="input" value={guardian} onChange={(e) => setGuardian(e.target.value)} placeholder="Parent / guardian full name" />
                 <label className="flex items-start gap-2 text-[12px] text-ink-soft">
                   <input type="checkbox" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} className="mt-0.5" />
-                  I am the parent/guardian and I consent to Neodreams processing this minor&apos;s data.
+                  I am the parent/guardian and I consent to NeoDreams processing this minor&apos;s data.
                 </label>
               </div>
             )}
@@ -249,7 +249,7 @@ export default function Onboarding() {
             {/* DPDP consent notice */}
             <label className="flex items-start gap-2 text-[12px] text-ink-soft">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-              <span>I consent to Neodreams securely processing the financial details I provide to calculate my Money Health Score, generate guidance, and prepare my tax documents. I can export or delete my data anytime. See the <a href="/legal/privacy" className="underline" target="_blank">Privacy Policy</a>.</span>
+              <span>I consent to NeoDreams securely processing the financial details I provide to calculate my Money Health Score, generate guidance, and prepare my tax documents. I can export or delete my data anytime. See the <a href="/legal/privacy" className="underline" target="_blank">Privacy Policy</a>.</span>
             </label>
 
             {err && <p className="text-sm text-signal-red">{err}</p>}

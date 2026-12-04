@@ -1,6 +1,6 @@
-# Neodreams, explained simply (just for you)
+# NeoDreams, explained simply (just for you)
 
-Think of Neodreams as a smart friend who's good with money. You tell it what you earn, own, and owe — and it tells you how you're doing and what to do next, without the jargon. Here's the whole app in plain words.
+Think of NeoDreams as a smart friend who's good with money. You tell it what you earn, own, and owe — and it tells you how you're doing and what to do next, without the jargon. Here's the whole app in plain words.
 
 ---
 
@@ -92,7 +92,7 @@ India has **two tax systems**, and you pick whichever charges you less:
 - **Old system:** higher tax rates, BUT you can subtract lots of things first (investments, rent, insurance). Good if you have many deductions.
 - **New system:** lower tax rates, but you can't subtract much. Good if you don't have many deductions.
 
-Neodreams calculates your tax **both ways** and tells you which one wins and by how much. That's the headline of the Tax page.
+NeoDreams calculates your tax **both ways** and tells you which one wins and by how much. That's the headline of the Tax page.
 
 **How tax is actually worked out** (same idea in both systems):
 1. Start with your total income.

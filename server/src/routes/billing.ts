@@ -92,7 +92,7 @@ async function issueInvoice(userId: string, plan: PlanKey, cycle: string, base: 
   const invoiceNumber = `PAYW/${fy}-${String(fy + 1).slice(2)}/${String(seq!.c + 1).padStart(5, '0')}`;
   await query(
     `INSERT INTO invoices (user_id, invoice_number, description, base_amount, gst_amount, total_amount) VALUES ($1,$2,$3,$4,$5,$6)`,
-    [userId, invoiceNumber, `Neodreams ${PLANS[plan].name} plan — ${cycle}${employer ? ` (${employer} employee price)` : ''}`, base, gst, total]);
+    [userId, invoiceNumber, `NeoDreams ${PLANS[plan].name} plan — ${cycle}${employer ? ` (${employer} employee price)` : ''}`, base, gst, total]);
   return invoiceNumber;
 }
 
@@ -116,13 +116,13 @@ billingRouter.post('/work-email/send', rateLimit({ windowMs: 60_000, max: 5, key
   const domain = workDomain(email);
   if (!domain) return res.status(400).json({ error: 'not_work_email', message: 'Use your company email (not Gmail, Yahoo, Outlook etc.).' });
   const emp = await one<{ name: string }>(`SELECT name FROM employers WHERE active AND $1 = ANY(domains)`, [domain]);
-  if (!emp) return res.status(404).json({ error: 'not_recognised', message: 'Your company isn’t a Neodreams partner yet. Ask your HR team to write to us — we’ll set up the employee benefit for your company.' });
+  if (!emp) return res.status(404).json({ error: 'not_recognised', message: 'Your company isn’t a NeoDreams partner yet. Ask your HR team to write to us — we’ll set up the employee benefit for your company.' });
   const sent = await one<{ c: number }>(`SELECT COUNT(*)::int AS c FROM otp_codes WHERE email = $1 AND purpose = 'work' AND created_at > now() - INTERVAL '1 hour'`, [email]);
   if ((sent?.c ?? 0) >= 5) return res.status(429).json({ error: 'too_many', message: 'Too many codes requested. Try again in an hour.' });
   const otp = config.isDev ? '424242' : crypto.randomInt(100000, 999999).toString();
   await query(`INSERT INTO otp_codes (email, code_hash, expires_at, purpose) VALUES ($1, $2, now() + INTERVAL '10 minutes', 'work')`, [email, await bcrypt.hash(otp, 8)]);
-  const ok = await sendEmail(email, `${otp} is your Neodreams work-email code`,
-    `<p>Your code to confirm your ${emp.name} email on Neodreams is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${otp}</p><p>It expires in 10 minutes. If you didn’t ask for this, ignore this email.</p>`);
+  const ok = await sendEmail(email, `${otp} is your NeoDreams work-email code`,
+    `<p>Your code to confirm your ${emp.name} email on NeoDreams is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${otp}</p><p>It expires in 10 minutes. If you didn’t ask for this, ignore this email.</p>`);
   if (config.emailProvider !== 'resend') console.log(`[email:dev] work-email OTP for ${email}: ${otp}`);
   if (!ok) return res.status(502).json({ error: 'email_failed', message: 'We couldn’t send the email. Try again in a minute.' });
   res.json({ sent: true, employer: emp.name });
@@ -156,7 +156,7 @@ billingRouter.post('/work-email/verify', rateLimit({ windowMs: 60_000, max: 10, 
   res.json({
     ok: true, employer: emp.name, sponsored: !!emp.sponsored, seat, discount_pct: emp.discount_pct,
     message: emp.sponsored
-      ? (seat ? `${emp.name} covers your Neodreams plan — you’re all set.` : `${emp.name}’s sponsored seats are all taken. Ask HR to add more — or subscribe with your employee price.`)
+      ? (seat ? `${emp.name} covers your NeoDreams plan — you’re all set.` : `${emp.name}’s sponsored seats are all taken. Ask HR to add more — or subscribe with your employee price.`)
       : `${emp.name} employee price unlocked: ${emp.discount_pct}% off.`,
     access: await accessFor(req.userId!),
   });

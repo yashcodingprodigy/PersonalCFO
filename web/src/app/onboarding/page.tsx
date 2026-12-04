@@ -119,7 +119,7 @@ export default function QuickOnboarding() {
   return (
     <main className="min-h-screen bg-paper">
       <header className="max-w-xl mx-auto px-6 pt-8 flex items-center justify-between">
-        <Link href="/" aria-label="Neodreams home" className="inline-flex hover:opacity-80"><Wordmark size="sm" /></Link>
+        <Link href="/" aria-label="NeoDreams home" className="inline-flex hover:opacity-80"><Wordmark size="sm" /></Link>
         <span className="text-xs text-ink-faint font-semibold">{step < 4 ? `Step ${step} of 3 · about 2 minutes` : 'Your plan is ready'}</span>
       </header>
       <div className="max-w-xl mx-auto px-6 mt-3"><div className="h-1.5 bg-paper-200 rounded-full"><div className="h-full bg-mint-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} /></div></div>
@@ -144,10 +144,10 @@ export default function QuickOnboarding() {
                 ))}
               </div>
             </div>
-            {age !== '' && Number(age) < 18 && <p className="text-[12px] text-signal-amber">Neodreams is for people aged 18 and over.</p>}
+            {age !== '' && Number(age) < 18 && <p className="text-[12px] text-signal-amber">NeoDreams is for people aged 18 and over.</p>}
             <label className="flex items-start gap-2 text-[12px] text-ink-soft">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-              <span>I agree to Neodreams securely processing the details I give to build my plan. I can export or delete my data anytime. <a href="/legal/privacy" target="_blank" className="underline">Privacy Policy</a></span>
+              <span>I agree to NeoDreams securely processing the details I give to build my plan. I can export or delete my data anytime. <a href="/legal/privacy" target="_blank" className="underline">Privacy Policy</a></span>
             </label>
             {err && <p className="text-sm text-signal-red">{err}</p>}
             <button className="btn-primary w-full" disabled={busy || !consent || !age || Number(age) < 18}>{busy ? 'Saving…' : 'Next'}</button>
@@ -234,7 +234,7 @@ export default function QuickOnboarding() {
               )}
             </section>
             <section className="card p-6">
-              <p className="font-bold">What Neodreams does from here</p>
+              <p className="font-bold">What NeoDreams does from here</p>
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
                 <li>✅ A 2-minute <strong>weekly check-in</strong> that moves your dream forward and keeps your streak.</li>
                 <li>🔔 <strong>Alerts</strong> before tax deadlines, renewals and when a dream slips.</li>

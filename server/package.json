@@ -2,7 +2,7 @@
   "name": "neodreams-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Neodreams API \u2014 India's Personal Finance Operating System",
+  "description": "NeoDreams API \u2014 India's Personal Finance Operating System",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

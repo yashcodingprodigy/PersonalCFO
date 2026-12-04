@@ -1,4 +1,4 @@
-// Neodreams design tokens for native — same palette as the web app (tailwind.config),
+// NeoDreams design tokens for native — same palette as the web app (tailwind.config),
 // sized for phones: 16pt body, 44pt touch targets, system fonts that scale with the
 // user's text-size setting (Dynamic Type / Android font scale).
 import { Platform, TextStyle, ViewStyle } from 'react-native';

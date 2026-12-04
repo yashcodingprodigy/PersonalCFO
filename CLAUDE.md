@@ -1,9 +1,9 @@
-# Neodreams — Project Context & Long-Term Memory
+# NeoDreams — Project Context & Long-Term Memory
 
-> Single source of truth for the Neodreams project. Read this first before working on the codebase.
+> Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **4 Dec 2026** (Dec: **D-78 rebrand to Neodreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by Neodreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **4 Dec 2026** (Dec: **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
@@ -12,17 +12,17 @@ promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecy
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
 we chose, D-01…D-77). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
-**Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** Neodreams is **one money brain that turns
+**Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
 the life they want (a trip, a café, parents' health, a gol gappa). Primary persona **"Daisy": 22–30 first earners,
 small-town & metro, phone-first, no advisor.** Closest competitors: **FOLO** (net-worth tracker, family sharing) and
 **Jumpp** (Finvasia×YES Bank AI super-app: bank/trade/pay, Hindi voice); substitute = CA/advisor. Line: *"FOLO shows what
-you have, Jumpp helps you transact — Neodreams tells you what to do next to get the life you want."* Canvases live in
-`Neodreams-Business-Canvases.html` (all three; the old PNG exports with the PayWatch-era name are in `archive/old-brand/` —
-re-export from the HTML when needed), plus `Neodreams-Homework-Value-Proposition-Competition.docx`,
-`Neodreams-Vision-OnePager.docx`; promo videos are archived (old name on screen) — remake from `video-assets/source`.
+you have, Jumpp helps you transact — NeoDreams tells you what to do next to get the life you want."* Canvases live in
+`NeoDreams-Business-Canvases.html` (all three; the old PNG exports with the PayWatch-era name are in `archive/old-brand/` —
+re-export from the HTML when needed), plus `NeoDreams-Homework-Value-Proposition-Competition.docx`,
+`NeoDreams-Vision-OnePager.docx`; promo videos are archived (old name on screen) — remake from `video-assets/source`.
 
-**Business status (Aug 2026):** Neodreams is **incubated at the MAHE Innovation Centre** (mentor: Dr. Mathew
+**Business status (Aug 2026):** NeoDreams is **incubated at the MAHE Innovation Centre** (mentor: Dr. Mathew
 Peter / Dr. Mohammed Zuber) and has been **accepted into the XElevate Super Accelerator Program — Cohort 3**
 (60% scholarship, net fee ₹50,000; program focus = validation → adoption → scale → investor-readiness).
 Founder: Yash Saini (solo build). **First hire: a Market & User Research intern (Vighnesh, task-based,
@@ -30,9 +30,9 @@ Founder: Yash Saini (solo build). **First hire: a Market & User Research intern 
 internship letter on the founder's recommendation, since the company isn't incorporated yet). **Company (Nov 2026 decision, details §12):** incorporating **Neodream Technologies Private Limited** (backup name
 Neobud Technologies Pvt Ltd) in **Haryana** through the **family CA** (not an online incorporator). Directors: Yash +
 father **Mr. Dayanand Saini**; shareholding **99 : 1**; authorised ₹10,00,000 / paid-up ₹1,00,000 (₹10 shares). Product
-**rebranded to "Neodreams" on 4 Dec 2026 (D-78; formerly PayWatch)** — app, docs and code all say Neodreams, and the AI
-assistant/mascot is **Neo** ("Ask Neo"). The web address is still paywatch.in until a Neodreams domain is bought (single
-setting: `web/src/lib/brand.ts`, `mobile/src/lib/brand.ts`, server `APP_URL`/`EMAIL_FROM`). **Trademark:** file "Neodreams"
+**rebranded to "NeoDreams" on 4 Dec 2026 (D-78; formerly PayWatch)** — app, docs and code all say NeoDreams, and the AI
+assistant/mascot is **Neo** ("Ask Neo"). The web address is still paywatch.in until a NeoDreams domain is bought (single
+setting: `web/src/lib/brand.ts`, `mobile/src/lib/brand.ts`, server `APP_URL`/`EMAIL_FROM`). **Trademark:** file "NeoDreams"
 (classes 9/36/42) in the company's name right after incorporation; Neodream Technologies Pvt Ltd name approved by CRC/MCA.
 Surveys stayed unbranded. Public LinkedIn launch held until trademark +
 traction. Not yet incorporated, no live users/revenue — prototype stage (TRL 7), moving to validation +
@@ -46,24 +46,24 @@ BMC / Blue Ocean sessions). Research assets: Vighnesh's Task 1 (empathy maps, 20
 form + TAM/SAM/SOM + tester cohort), **Task 5 "Finding Daisy"** (re-mine Tasks 1/3/4 + 8 deep follow-ups → persona pages
 + combined Daisy, due 31 Oct). Market anchor: 7+ crore ITRs filed AY 2025-26. **Operating rule from now: build the
 product to launch-ready behind integration seams; research is time-boxed and feeds the product weekly (see STRATEGY.md).**
-Non-code deliverables live in the project root: `Neodreams-Detailed-Deck.pptx/pdf` (self-explanatory investor/
-mentor deck), `Neodreams-Pitch-Deck.pptx`, `Neodreams-Poster-Canva.pptx`, `Neodreams-Hiring-Poster.pptx` (intern recruiting; the old
+Non-code deliverables live in the project root: `NeoDreams-Detailed-Deck.pptx/pdf` (self-explanatory investor/
+mentor deck), `NeoDreams-Pitch-Deck.pptx`, `NeoDreams-Poster-Canva.pptx`, `NeoDreams-Hiring-Poster.pptx` (intern recruiting; the old
 image/PDF exports are in `archive/old-brand/`),
-`Neodreams-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
-*tracking, not acting* — Neodreams' guidance/action layer + moving score is the antidote; monetisation was once framed as
+`NeoDreams-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
+*tracking, not acting* — NeoDreams' guidance/action layer + moving score is the antidote; monetisation was once framed as
 distribution (insurance + MF commission) — **superseded Dec 2026 by D-76: subscription-only revenue, no commissions ever** (we will be a SEBI RIA giving personalised advice).
 
 ---
 
-## 1. What Neodreams is
+## 1. What NeoDreams is
 
-Neodreams (formerly PayWatch, and before that "Personal CFO") is **India's personal-finance operating system** — one app that
+NeoDreams (formerly PayWatch, and before that "Personal CFO") is **India's personal-finance operating system** — one app that
 knows a user's full financial picture (income, spending, savings, investments, loans, insurance, taxes)
 and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask your
 CFO** — an AI advisor grounded in the user's own numbers (surfaced front-and-centre in nav + dashboard +
 landing).
 
-**Positioning on CAs (important — do NOT drift back to "replace your CA"):** Neodreams is an always-on
+**Positioning on CAs (important — do NOT drift back to "replace your CA"):** NeoDreams is an always-on
 financial **CFO** that **works alongside** the user's Chartered Accountant and advisor — it never claims
 to replace them. We give individuals a private CFO for everyday money decisions AND make a CA's job faster
 (CA-ready packs, computed returns, organised documents). Audits/certifications still legally need a CA
@@ -84,12 +84,12 @@ with `UPDATE users SET plan='cfo' WHERE plan='family';` since `PLANS['family']` 
 next step is a real-money test of a 30-day free trial then ~₹99/month vs ~₹799/year. `config.PLANS` not changed yet.
 **Research findings:** STRATEGY.md §10 (first customer = working 22–30s; hooks = dream progress, weekly check-in, alerts).
 
-**Regulatory lane (critical — never drift):** Neodreams is a **financial education, organisation and
+**Regulatory lane (critical — never drift):** NeoDreams is a **financial education, organisation and
 tax-preparation** tool. It is **NOT** a SEBI-registered Investment Adviser and never recommends a
 specific stock, mutual-fund scheme or product — only asset-class / fund-**category** guidance. For tax
 it *prepares and computes* returns and guides self-filing; it is not a CA. See §8 for the legal limits
 (ERI for one-click e-filing; audits/certifications legally need a CA).
-**Dec 2026 (D-76): REVENUE = SUBSCRIPTION ONLY.** Neodreams will give personalised advice as a SEBI RIA, so it takes **no
+**Dec 2026 (D-76): REVENUE = SUBSCRIPTION ONLY.** NeoDreams will give personalised advice as a SEBI RIA, so it takes **no
 commissions, referral fees or partner payouts of any kind** (insurance, MF trail, broker referral, lending) — not even through
 a group company. Investments → **direct plans only**; insurance → education + compare, then the user buys on the insurer's
 own site (no commission). The AMFI-ARN distributor path and the IRDAI corporate-agent / commission-earning partner model in
@@ -107,7 +107,7 @@ no partner commissions) or a distribution client (no personalised advice). Reven
 ## 2. Architecture
 
 ```
-Neodreams/
+NeoDreams/
 ├── server/   Express + TypeScript API · PostgreSQL · port 4000
 ├── web/      Next.js 14 (App Router) PWA · Tailwind · port 3000
 └── mobile/   Native iOS + Android app — Expo SDK 58 / React Native / expo-router (see §6)
@@ -141,7 +141,7 @@ unread-alerts badge, native biometric lock overlay).
 
 - **Overview** (`dashboard`) — **Ask Neo spotlight** card (suggested Qs deep-link to `/ask?q=`),
   Money Health Score gauge + 6 dimensions, monthly **briefing** card, **net-worth growth** comparison
-  (do-nothing vs with-Neodreams, 5/10/20yr toggle, **risk selector** that re-projects, step-up SIP,
+  (do-nothing vs with-NeoDreams, 5/10/20yr toggle, **risk selector** that re-projects, step-up SIP,
   honest disclaimer), net worth summary, top actions, "Upload bank statement" CTA (AA bank-sync is
   "coming soon"). Data fetched via the **SWR cache** (`lib/api swr()`).
 - **Alerts** (`alerts`) — proactive inbox (urgent/warning/info/good), mark read/dismiss.
@@ -386,7 +386,7 @@ unread-alerts badge, native biometric lock overlay).
 - **Reply language + instant intent (D-53):** `services/langDetect.ts` `detectReplyLang()` — **D-58 order:** explicit request ("reply in Hindi" — sticky for the conversation via `stickyLang`, and `planActions` switches the app language) → Hindi actually used (Devanagari or Hinglish) → app language (Hindi app → Hindi unless clearly plain English); `cfo-ai` tags the user turn with the language, and `replyMatches()` + `translateTexts` fix a wrong-language reply; web/mobile sync the device language to `users.language` on load; voice clients ignore the STT engine's language guess; `/qa` returns `reply_lang` and the voice clients speak in it; `captureDream` takes the same lang. `POST /qa/intent` = `assistantActions.planNavigation()` (pure, no AI, no writes) → clients show "Opening X…" + a skeleton instantly (web voice also navigates early).
 - **Price guide (D-50):** `brain/priceGuide.ts` — `POST /v1/brain/price-guide {text}` → typical prices for a dream as it is
   typed (property ₹/sq ft by city & locality incl. South Mumbai, trips per person × people, cars, bikes, phones, laptops,
-  weddings, courses, businesses, health cover); built-in table + Claude refinement (Haiku, 24 h cache); **D-53: `brain/priceCatalog.ts` = Neodreams' own brand/model price catalogue (Porsche, BMW, Mercedes, JLR, Royal Enfield, iPhone, MacBook, Rolex…); a brand/model match is trusted and never overridden by AI; AI estimates >4× off our table are discarded; `detectDream` names dreams by model ("Porsche 911") with catalogue prices**; planning ranges,
+  weddings, courses, businesses, health cover); built-in table + Claude refinement (Haiku, 24 h cache); **D-53: `brain/priceCatalog.ts` = NeoDreams' own brand/model price catalogue (Porsche, BMW, Mercedes, JLR, Royal Enfield, iPhone, MacBook, Rolex…); a brand/model match is trusted and never overridden by AI; AI estimates >4× off our table are discarded; `detectDream` names dreams by model ("Porsche 911") with catalogue prices**; planning ranges,
   never a quote. **Every dream fits:** the table also covers health/personal procedures (hair transplant incl. Turkey packages, LASIK, dental, braces, IVF, cosmetic, surgery) and pets; "can I afford X?" with no price is priced from the guide (`parseAffordIntent` returns amount 0 → `priceGuide` → brain verdict) and the prompt never treats a dream as off-topic. Web `components/PriceGuide.tsx` on the Dreams form + "Can I afford it?" (tap an option to fill cost).
 - **Assistant actions (D-51):** `services/assistantActions.ts` `planActions()` runs before every Ask answer (chat + voice):
   navigate to any page (EN/HI/Hinglish), insurance marketplace deep-link `?category=` (picks the user's biggest gap),
@@ -454,10 +454,10 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   inside the app go to `/?home=1` (AuthRedirect skips the auto-redirect so the home page shows). Older notes: aurora gradient hero + floating blobs, 3D
   tilt score card, animated count-up **Gauge**, scroll-reveals (`.pw-reveal` + IntersectionObserver),
   glass feature showcase, an **interactive "cost of waiting"** projection (monthly slider → 10yr idle vs
-  Neodreams FV, illustrative/compliant), animated stat counters, gradient pricing + CTA. Brand gradient/motion
+  NeoDreams FV, illustrative/compliant), animated stat counters, gradient pricing + CTA. Brand gradient/motion
   tokens live in `globals.css`: `.pw-aurora .pw-glass .pw-gradient-text .pw-shimmer-cta .pw-blob .pw-float2
   .pw-reveal` (all respect `prefers-reduced-motion`; `.pw-reveal` force-shows). Logo = `Logo.tsx`
-  (`LogoMark` ascending ledger bars + `Wordmark` "Neo·dreams"). Copy stays in the education/organisation lane.
+  (`LogoMark` ascending ledger bars + `Wordmark` "Neo·Dreams"). Copy stays in the education/organisation lane.
 - **Loading / motion system** (engagement): `components/Skeleton.tsx` = `Skeleton/SkeletonCard/SkeletonList/
   PageSkeleton` + `WittyLoader` + **`LoadingScreen`** (big centred animated gauge + rotating sarcastic caption
   that crossfades away when `loading` flips false — used inside a `relative min-h-[60vh]` wrapper with content
@@ -551,20 +551,20 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 
 ## 8. Compliance posture (India) & legal limits
 - **SEBI:** education/organisation only; never name a security; no real-time tips (finfluencer rule:
-  no <3-month price data beside a named security — Neodreams names none). Paid specific advice → SEBI RIA.
+  no <3-month price data beside a named security — NeoDreams names none). Paid specific advice → SEBI RIA.
 - **Tax / ITR — the CA-replacement boundary:**
-  - Neodreams can legally **prepare, compute and guide self-filing** of ITRs for individuals — no licence
+  - NeoDreams can legally **prepare, compute and guide self-filing** of ITRs for individuals — no licence
     needed. This already removes the CA for most salaried/individual taxpayers.
   - **One-click e-filing from inside the app needs ERI (e-Return Intermediary) registration** with the
     Income Tax Dept (like ClearTax/Quicko). Until then users self-file on the portal using our computation.
   - **Tax audits (44AB) + certain certifications (e.g. 15CB)** legally require a CA's signature/UDIN —
     software cannot remove these (affects larger businesses, not regular individuals). Engine flags this.
-- **DPDP Act 2023 + Rules 2025** (notified 13 Nov 2025, ~18-month phased): Neodreams is a Data Fiduciary.
+- **DPDP Act 2023 + Rules 2025** (notified 13 Nov 2025, ~18-month phased): NeoDreams is a Data Fiduciary.
   Built: consent ledger, JSON export, hard delete, AA revocation, audit log. To formalise: standalone
   consent notice, breach process, grievance officer, under-18 parental consent, security docs.
 - **RBI Account Aggregator:** live bank data needs **FIU** registration (Sahamati + Finvu). Keep
   `AA_PROVIDER=mock` + statement-upload until then.
-- **Payments:** Razorpay is the PA; Neodreams is a merchant (needs Razorpay KYC, not a PA licence).
+- **Payments:** Razorpay is the PA; NeoDreams is a merchant (needs Razorpay KYC, not a PA licence).
 - **[SUPERSEDED by D-76 — no ARN, no commissions; RIA + direct plans only. Kept for history.]** **Investing (SEBI + AMFI) — old near-term path: AMFI Mutual Fund Distributor (ARN).** To move Invest
   from category-only guidance to letting users actually invest in named funds/SIPs, become an **AMFI-registered
   MFD** (NISM Series V-A exam + ARN, ~₹3–5k — low barrier) and route transactions through **BSE StAR MF** (via
@@ -585,7 +585,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   Connect portal.
 - **[D-76: insurance earns us nothing — education, needs check, compare, then buy on the insurer's own site; the
   licensed-partner commission model and corporate-agent plan below are dropped.]** **Insurance — old near-term model (Jul 2026): tech + discovery layer ON TOP OF a licensed
-  partner.** Neodreams builds the whole experience (education, needs discovery, comparison-style UX, policy
+  partner.** NeoDreams builds the whole experience (education, needs discovery, comparison-style UX, policy
   management) but the **regulated sale is owned by a licensed insurance partner** (embedded-insurance infra such
   as Zopper / Riskcovry, or a broker) via their quote/issue APIs — go live WITHOUT our own licence first, validate
   demand, then decide the licence path (broker for full comparison/advice, corporate agent for limited insurer
@@ -598,7 +598,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   outside a permitted structure until licensed/partnered. Longer-term the owner may still pursue the
   **Corporate Agent** licence below (own the margin) or design toward **Bima Sugam**.
 - **Insurance — LONGER-TERM OPTION: Corporate Agent, end-to-end in-app (CRED model).**
-  Neodreams will become an **IRDAI Corporate Agent** (₹50L capital/net worth; can tie up with **up to 9 insurers
+  NeoDreams will become an **IRDAI Corporate Agent** (₹50L capital/net worth; can tie up with **up to 9 insurers
   per line** — life/general/health) and deliver the whole journey *inside the app* (compare → buy → manage →
   renew → claims assist), with policies underwritten by partner insurers — like CRED. (Alternatives weighed:
   Direct Broker = ₹75L capital + ₹50L net worth, any insurer, higher burden; Insurance Web Aggregator. Bima
@@ -653,7 +653,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 1. **Company — IN PROGRESS (Nov 2026):** Neodream Technologies Pvt Ltd via the family CA (requirements sent — §12).
    Then: INC-20A, auditor, Udyam, DPIIT (MAHE IC letter), 80-IAC, founder IP assignment, founders' agreement.
    Update legal copy CIN/address once incorporated. (Unlocks DLT SMS, Razorpay live, partner contracts.)
-2. **Trademark** for the final brand ("Neodream" / "Neodreams"; the old name was PayWatch) with IP India (classes 9 / 36 / 42) —
+2. **Trademark** for the final brand ("Neodream" / "NeoDreams"; the old name was PayWatch) with IP India (classes 9 / 36 / 42) —
    file in the company's name (₹4,500/class for startups/MSMEs) before heavy promotion.
 2b. ~~**AMFI Mutual Fund Distributor (ARN)**~~ (dropped, D-76 — conflicts with RIA advice; use direct plans via BSE StAR MF as an RIA) — NISM V-A exam + ARN; unlocks in-app fund/SIP investing via BSE StAR
    MF + trail commission. Cheapest "actually invest" step. See §8. (Stocks need a separate broker partner.)
@@ -743,19 +743,19 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 > Non-code context. None of this is legal advice — the family CA (and a lawyer for SEBI/IP questions) has the final word.
 
 ### 12.0 Status (3 Dec 2026, D-77)
-- **Name approved by CRC/MCA:** Neodream Technologies Pvt Ltd; incorporation starting via the family CA. **"Neodreams"
+- **Name approved by CRC/MCA:** Neodream Technologies Pvt Ltd; incorporation starting via the family CA. **"NeoDreams"
   trademark looks free** in classes 9/36/42 → file in the company's name after incorporation (formal search first).
 - **14 Dec cohort investor day = NOT raising.** Show demo + research + plan; ask for introductions (advisers, employer
   pilots). Pre-seed target ~mid-2027 after incorporation + SEBI RIA + ~100 paying founding members.
 - **Pricing v2 (D-77, Yash's structure; NOT in code yet — `config.PLANS` still D-73):** Plan ₹249/mo · ₹1,999/yr (no voice,
   capped chat/doc reads) · Pro ₹399/mo · ₹3,499/yr (+ voice EN/HI, unlimited AI under fair use) · Student ₹100/mo · ₹799/yr ·
-  Enterprise custom per-seat quote · 30-day money-back guarantee. Model `Neodreams-Financial-Model.xlsx` (project root;
+  Enterprise custom per-seat quote · 30-day money-back guarantee. Model `NeoDreams-Financial-Model.xlsx` (project root;
   Inputs → Compare/Projection/Unit economics/Valuation/Cap table; scenario Inputs!C4; price penalty Inputs!C56:C57; voice
   cost Inputs!C37:C38). Base: Y5 ₹22.7 Cr net revenue, break-even Y4, ~₹1.3 Cr needed. Prep doc:
   https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5 (pricing, unit economics, 5-yr projection,
   EBITDA/cap table/valuation/SAFE basics, negotiation, moat/beachhead, GTM & funnels, cohort checklist, CA agenda).
 
-- **Rebrand done (D-78, 4 Dec 2026):** product = **Neodreams**, AI/mascot = **Neo**. After pushing: run
+- **Rebrand done (D-78, 4 Dec 2026):** product = **NeoDreams**, AI/mascot = **Neo**. Always write **"NeoDreams"** (capital D; wordmark Neo*Dreams*); lowercase only in code ids; legal entity stays "Neodream Technologies Pvt Ltd". After pushing: run
   `cd mobile && npx expo prebuild --clean` before the next native build (new bundle id `in.neodreams.app`, fresh install);
   point the EAS project slug at `neodreams`; optionally rename the Vercel/Railway projects (cosmetic). Domain switch later =
   `web/src/lib/brand.ts` + `mobile/src/lib/brand.ts` + env (`NEXT_PUBLIC_API_URL`, `APP_URL`, `EMAIL_FROM`, `CORS_ORIGIN`,
@@ -768,7 +768,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
   NeoFinity) → avoid "Neo + Fin/Fintech/Finance"; "Fintech/Finance" in a name also invites ROC/RBI questions → use
   "Technologies". Taken/risky: Neofinity, Neokosh (≈ Neuokosh Capital), Neo Yug (Haryana edtech). Other shortlisted:
   Neopaw, Neoarth, Neomitra, Neoplan. Still run the MCA "check name" + IP India trademark search before filing.
-- **Company name ≠ product brand.** The app is now **"Neodreams"** (D-78) and its AI is **Neo**; trademark the brand in the company's name.
+- **Company name ≠ product brand.** The app is now **"NeoDreams"** (D-78) and its AI is **Neo**; trademark the brand in the company's name.
 - **State / office:** Haryana (founder's family home); ROC Delhi covers Haryana; Haryana appears to levy **no Professional
   Tax**; Haryana Shops & Commercial Establishments + Labour Welfare Fund if applicable. Address: from Yash's father.
 - **Directors:** Yash Saini + father **Mr. Dayanand Saini** (both Indian residents).
@@ -793,10 +793,10 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 - **Requirements doc sent to the CA** (keep both in sync if edited): Claude Doc
   https://claude.ai/artifact/LTHijCTkrGBFVKdBLxt6Fb · Google Doc
   https://docs.google.com/document/d/1c0AT-Bss76juhpO-uH588wcTf4_uq1-Mv3Nriv2NCf0/edit . Contents: company details table,
-  MOA objects, brand note (Neodreams), Step 1 incorporation (name approval, DSC+DIN ×2, MOA/AOA, COI + PAN + TAN, EPFO/ESIC,
+  MOA objects, brand note (NeoDreams), Step 1 incorporation (name approval, DSC+DIN ×2, MOA/AOA, COI + PAN + TAN, EPFO/ESIC,
   current account at [BANK], Haryana Shops & Est.), Step 2 first months (board meeting + auditor ≤30 days, share
   certificates ≤60 days, capital deposit + INC-20A ≤180 days, bookkeeping), Step 3 registrations (Udyam, DPIIT with MAHE IC
-  support letter, 80-IAC after DPIIT, GST only if advised), and "guide me on": trademark (Neodream/Neodreams, cl. 9/36/42),
+  support letter, 80-IAC after DPIIT, GST only if advised), and "guide me on": trademark (Neodream/NeoDreams, cl. 9/36/42),
   **founder IP assignment** (code, app, designs, paywatch.in built pre-incorporation → assign to the company; investors
   check this), founders' agreement with father. Documents list was removed by Yash (handled in person).
 - **Rules checked (Nov 2026):** DPIIT recognition — 10 yrs / ₹200 cr turnover (2026 notification; deep-tech 20 yrs /
@@ -830,10 +830,10 @@ A second account type (Chartered Accountants) alongside users. Built across phas
   (built in `money-personality/` — index.html + apps-script.gs + README — kept but **not used**; Yash chose "form only").
   Mentor (Upendra) feedback: the form felt long and "why would I fill a stranger's form" → keep it short, segment it,
   lead with the respondent's benefit.
-- Name brainstorm for the rebrand also happened (outcome: Neodream/Neodreams, §12.1).
+- Name brainstorm for the rebrand also happened (outcome: Neodream/NeoDreams, §12.1).
 
 ### 12.4 Vighnesh docs (Nov 2026)
-- **v2 (24 Nov, current) as Word/Google-Docs files in the project root:** `Neodreams-How-the-App-Works-v2.docx` (every
+- **v2 (24 Nov, current) as Word/Google-Docs files in the project root:** `NeoDreams-How-the-App-Works-v2.docx` (every
   page, data-in today vs with tie-ups, journey, new Tax page, CA request flow, ITR pack, partner seams, rules, glossary)
   and `Task-8-Value-Map-Partners-v2.docx` (value inventory 28 Nov → competitor map 2 Dec → edge 4 Dec → partner long list
   incl. **data partners** 6 Dec → pitches 9 Dec → connected BMC 10 Dec → investor day 12 Dec). Upload to Drive → opens as

@@ -1,13 +1,13 @@
-// Neodreams native app config (iOS + Android). One source of truth for store-facing
+// NeoDreams native app config (iOS + Android). One source of truth for store-facing
 // metadata, permissions (with the exact wording reviewers read), and the iOS privacy manifest.
 import type { ExpoConfig } from 'expo/config';
 
-const MIC = 'Neodreams uses the microphone only while you talk to the voice assistant, so you can ask about your money hands-free. Audio is not stored.';
-const SPEECH = 'Neodreams turns what you say into text so the voice assistant can answer your money questions.';
-const FACE = 'Use Face ID to unlock Neodreams and keep your financial data private.';
+const MIC = 'NeoDreams uses the microphone only while you talk to the voice assistant, so you can ask about your money hands-free. Audio is not stored.';
+const SPEECH = 'NeoDreams turns what you say into text so the voice assistant can answer your money questions.';
+const FACE = 'Use Face ID to unlock NeoDreams and keep your financial data private.';
 
 const config: ExpoConfig = {
-  name: 'Neodreams',
+  name: 'NeoDreams',
   slug: 'neodreams',
   scheme: 'neodreams',
   version: '1.0.0',

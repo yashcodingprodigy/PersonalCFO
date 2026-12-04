@@ -1,6 +1,6 @@
 // Personalization Stage 4 — the shared Benefits & Schemes catalog (see PERSONALIZATION.md).
 // A curated library of government schemes and common employer/occupation benefits,
-// mapped to eligibility signals, so Neodreams can PROACTIVELY suggest "people like
+// mapped to eligibility signals, so NeoDreams can PROACTIVELY suggest "people like
 // you usually have…". Combined at runtime with crowd-learned patterns (context.ts).
 // Educational only — asset-class/scheme level, never a specific product. Paise.
 

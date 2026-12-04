@@ -1,4 +1,4 @@
--- Neodreams — PostgreSQL schema v1
+-- NeoDreams — PostgreSQL schema v1
 -- All monetary values stored in paise (₹1 = 100 paise) to avoid float errors.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -474,7 +474,7 @@ CREATE TABLE IF NOT EXISTS translations (
 );
 
 -- ── CA document requests (Nov 2026, D-71) ─────────────────────────────────
--- A CA asks for documents; the client (or Ask Neo) fulfils them from what Neodreams already holds.
+-- A CA asks for documents; the client (or Ask Neo) fulfils them from what NeoDreams already holds.
 CREATE TABLE IF NOT EXISTS ca_doc_requests (
   request_id   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   link_id      UUID NOT NULL REFERENCES ca_client_links(link_id) ON DELETE CASCADE,
@@ -551,24 +551,35 @@ UPDATE users SET connect_code = 'ND-' || substring(connect_code FROM 4)
 
 -- Stored product text (knowledge base, memory notes, alerts, actions, brain feed) gets the new name too.
 -- Invoices and chat history are records of what was said at the time, so they are left as they were.
-UPDATE rag_documents SET title = left(replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams'), 200),
-       content = replace(replace(content, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams')
+UPDATE rag_documents SET title = left(replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams'), 200),
+       content = replace(replace(content, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams')
  WHERE title LIKE '%PayWatch%' OR content LIKE '%PayWatch%';
-UPDATE notifications SET title = left(replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams'), 180),
-       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams')
+UPDATE notifications SET title = left(replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams'), 180),
+       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams')
  WHERE title LIKE '%PayWatch%' OR body LIKE '%PayWatch%';
-UPDATE actions SET title = left(replace(title, 'PayWatch', 'Neodreams'), 120),
-       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams'),
-       impact_text = replace(impact_text, 'PayWatch', 'Neodreams')
+UPDATE actions SET title = left(replace(title, 'PayWatch', 'NeoDreams'), 120),
+       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams'),
+       impact_text = replace(impact_text, 'PayWatch', 'NeoDreams')
  WHERE title LIKE '%PayWatch%' OR body LIKE '%PayWatch%' OR impact_text LIKE '%PayWatch%';
-UPDATE brain_activity SET title = replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams'),
-       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'Neodreams')
+UPDATE brain_activity SET title = replace(replace(title, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams'),
+       body = replace(replace(body, 'Ask PayWatch', 'Ask Neo'), 'PayWatch', 'NeoDreams')
  WHERE title LIKE '%PayWatch%' OR body LIKE '%PayWatch%';
 DELETE FROM translations WHERE src LIKE '%PayWatch%' OR dst LIKE '%PayWatch%';
+-- Brand is written "NeoDreams" (capital D). Fix rows already rewritten as "Neodreams" by the first pass.
+UPDATE rag_documents SET title = replace(title, 'Neodreams', 'NeoDreams'), content = replace(content, 'Neodreams', 'NeoDreams')
+ WHERE title LIKE '%Neodreams%' OR content LIKE '%Neodreams%';
+UPDATE notifications SET title = replace(title, 'Neodreams', 'NeoDreams'), body = replace(body, 'Neodreams', 'NeoDreams')
+ WHERE title LIKE '%Neodreams%' OR body LIKE '%Neodreams%';
+UPDATE actions SET title = replace(title, 'Neodreams', 'NeoDreams'), body = replace(body, 'Neodreams', 'NeoDreams'),
+       impact_text = replace(impact_text, 'Neodreams', 'NeoDreams')
+ WHERE title LIKE '%Neodreams%' OR body LIKE '%Neodreams%' OR impact_text LIKE '%Neodreams%';
+UPDATE brain_activity SET title = replace(title, 'Neodreams', 'NeoDreams'), body = replace(body, 'Neodreams', 'NeoDreams')
+ WHERE title LIKE '%Neodreams%' OR body LIKE '%Neodreams%';
+DELETE FROM translations WHERE src LIKE '%Neodreams%' OR dst LIKE '%Neodreams%';
 
 -- ── Security: lock tables away from Supabase's public API (Oct 2026) ──────
 -- Supabase exposes the `public` schema over its REST API to the `anon` /
--- `authenticated` roles. Neodreams never uses that API (the Express server talks
+-- `authenticated` roles. NeoDreams never uses that API (the Express server talks
 -- to Postgres directly as the table owner), so: enable Row Level Security on
 -- every table this role owns (owners bypass RLS, so the app keeps working) and
 -- revoke all access from the API roles. Idempotent; MUST stay at the end of

@@ -7,11 +7,11 @@ import './globals.css';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: { default: 'Neodreams — Every dream, a plan', template: '%s · Neodreams' },
+  title: { default: 'NeoDreams — Every dream, a plan', template: '%s · NeoDreams' },
   description:
-    "Neodreams turns every dream into a plan — a trip, a home, your parents' health — and quietly handles tax, insurance and saving in the background. Ask Neo, your money buddy, in Hindi or English. Financial education and organisation, not SEBI investment advice.",
+    "NeoDreams turns every dream into a plan — a trip, a home, your parents' health — and quietly handles tax, insurance and saving in the background. Ask Neo, your money buddy, in Hindi or English. Financial education and organisation, not SEBI investment advice.",
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Neodreams' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'NeoDreams' },
 };
 
 export const viewport: Viewport = {

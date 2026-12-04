@@ -1,6 +1,6 @@
 'use client';
 
-// Dreams — the dreams-first heart of Neodreams. Every dream gets a plan from the
+// Dreams — the dreams-first heart of NeoDreams. Every dream gets a plan from the
 // money brain (/brain): what it needs a month, what the plan sets aside, when it
 // will be done, and — if it doesn't fit — the exact levers that make it a yes.
 // Dreams are stored as goals (meta.kind / meta.priority), so nothing else breaks.

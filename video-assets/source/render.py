@@ -1,4 +1,4 @@
-# Neodreams SaaS promo — code-driven motion graphics renderer (pycairo -> ffmpeg)
+# NeoDreams SaaS promo — code-driven motion graphics renderer (pycairo -> ffmpeg)
 import cairo, math, subprocess, sys, os
 import numpy as np
 
@@ -699,7 +699,7 @@ def main():
         return
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', os.path.join(DIR, 'music.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
-                            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', os.path.join(DIR, 'Neodreams-Promo.mp4')], stdin=subprocess.PIPE)
+                            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', os.path.join(DIR, 'NeoDreams-Promo.mp4')], stdin=subprocess.PIPE)
     nf = int(round(total*FPS))
     for f in range(nf):
         T = f/FPS

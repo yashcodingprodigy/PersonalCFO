@@ -37,7 +37,7 @@ export default function Plans() {
       </View>
       {!a?.employer && <View style={{ marginTop: SP.lg }}><WorkEmailVerify /></View>}
       <Card tone="paper" style={{ marginTop: SP.lg }}><H3 style={{ fontSize: 15 }}>Changing plans</H3><Small style={{ marginTop: 4 }}>Plan changes aren’t available in the app. Everything included in your current plan works here.</Small></Card>
-      <Disclaimer>Neodreams is a financial education, organisation and tax-preparation tool — not investment, insurance or CA advice.</Disclaimer>
+      <Disclaimer>NeoDreams is a financial education, organisation and tax-preparation tool — not investment, insurance or CA advice.</Disclaimer>
     </Screen>
   );
 }

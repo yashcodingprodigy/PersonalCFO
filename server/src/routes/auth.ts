@@ -125,13 +125,13 @@ const emailSchema = z.object({ email: z.string().trim().toLowerCase().email().ma
 function otpEmailHtml(code: string) {
   return `<!doctype html><html><body style="margin:0;background:#F7F5F0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
   <div style="max-width:480px;margin:0 auto;padding:28px;">
-    <div style="font-size:20px;font-weight:800;color:#0B2F2A;">Neo<span style="font-style:italic;color:#2FBC9B">dreams</span></div>
+    <div style="font-size:20px;font-weight:800;color:#0B2F2A;">Neo<span style="font-style:italic;color:#2FBC9B">Dreams</span></div>
     <div style="background:#fff;border-radius:14px;padding:24px;margin-top:16px;">
       <div style="color:#48544F;font-size:14px;">Your login code is</div>
       <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#1A2421;margin:10px 0;">${code}</div>
       <div style="color:#7C8782;font-size:13px;">It expires in 10 minutes. If you didn't request this, you can ignore this email — your account is safe.</div>
     </div>
-    <div style="color:#7C8782;font-size:11px;text-align:center;margin-top:16px;">Neodreams never asks for this code over phone or chat.</div>
+    <div style="color:#7C8782;font-size:11px;text-align:center;margin-top:16px;">NeoDreams never asks for this code over phone or chat.</div>
   </div></body></html>`;
 }
 
@@ -152,7 +152,7 @@ authRouter.post('/email/send', rateLimit({ windowMs: 60_000, max: 5, keyPrefix: 
   const otp = config.isDev ? '424242' : crypto.randomInt(100000, 999999).toString();
   const hash = await bcrypt.hash(otp, 8);
   await query(`INSERT INTO otp_codes (email, code_hash, expires_at) VALUES ($1,$2, now() + INTERVAL '10 minutes')`, [email, hash]);
-  const ok = await sendEmail(email, `${otp} is your Neodreams login code`, otpEmailHtml(otp));
+  const ok = await sendEmail(email, `${otp} is your NeoDreams login code`, otpEmailHtml(otp));
   if (config.emailProvider !== 'resend') console.log(`[email:dev] OTP for ${email}: ${otp}`);
   if (!ok) return res.status(502).json({ error: 'email_failed', message: 'We couldn’t send the email. Please try again in a minute.' });
   res.json({ sent: true, expires_in_minutes: 10 });

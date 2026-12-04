@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Neodreams brand system — modern fintech, premium restraint.
+// NeoDreams brand system — modern fintech, premium restraint.
 // Deep pine green anchors trust; mint provides the single accent;
 // warm paper neutrals keep it calm and editorial.
 const config: Config = {

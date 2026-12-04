@@ -295,7 +295,7 @@ export function prepareFiling(inp: FilingInputs, fy: string): ItrFiling {
   // Cases that legally still need a CA (small subset).
   const turnoverAuditLikely = inp.businessIncome > 0 && !inp.presumptiveBusiness && inp.grossSalary === 0 && inp.businessIncome > 10000000_00;
   const needsCA = turnoverAuditLikely
-    ? { required: true, reason: 'Your business income suggests a possible tax audit (u/s 44AB), which by law must be signed by a Chartered Accountant. Neodreams prepares everything; a CA only counter-signs the audit.' }
+    ? { required: true, reason: 'Your business income suggests a possible tax audit (u/s 44AB), which by law must be signed by a Chartered Accountant. NeoDreams prepares everything; a CA only counter-signs the audit.' }
     : { required: false, reason: null };
 
   return {
@@ -317,11 +317,11 @@ export function prepareFiling(inp: FilingInputs, fy: string): ItrFiling {
       'Go to e-File → Income Tax Returns → File Income Tax Return.',
       `Select assessment year ${Number(fy.slice(0, 4)) + 1}-${String(Number(fy.slice(0, 4)) + 2).slice(2)} and the ${form.code} form.`,
       'Choose the ' + recommendedRegime + ' regime when asked.',
-      'The portal pre-fills most data from AIS — cross-check it against the figures Neodreams computed above.',
+      'The portal pre-fills most data from AIS — cross-check it against the figures NeoDreams computed above.',
       'Enter any remaining income/deductions to match this summary, then verify the tax payable/refund matches.',
       'Submit and e-verify with Aadhaar OTP — done. Your ITR-V acknowledgement arrives by email.',
     ],
     disclaimer:
-      'Neodreams prepares and computes your return from the figures you provide. Numbers are estimates for self-filing — always cross-check against Form 26AS/AIS on the income-tax portal. This is not a substitute for a Chartered Accountant where an audit or certification is legally required.',
+      'NeoDreams prepares and computes your return from the figures you provide. Numbers are estimates for self-filing — always cross-check against Form 26AS/AIS on the income-tax portal. This is not a substitute for a Chartered Accountant where an audit or certification is legally required.',
   };
 }

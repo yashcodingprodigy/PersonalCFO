@@ -1,6 +1,6 @@
-# Neodreams — DECISIONS (why we chose what we chose)
+# NeoDreams — DECISIONS (why we chose what we chose)
 
-> A running ledger of the meaningful decisions behind Neodreams — product, technical, compliance
+> A running ledger of the meaningful decisions behind NeoDreams — product, technical, compliance
 > and business — each with the reasoning and the main alternative we rejected. Read this before
 > re-litigating a settled choice. **Append new decisions as they're made; don't delete history —
 > if a decision is reversed, add a new dated entry noting what changed and why.**
@@ -75,7 +75,7 @@ So: no CA discovery/listing/ratings/quotes, and **never take commission from CAs
 *Rejected: CA marketplace/directory (ICAI violation).*
 
 **D-15  Data residency + DPDP posture.** Supabase Postgres **Mumbai** for India residency; consent ledger,
-JSON export, hard delete, AA revocation, audit log built. Why: Neodreams is a Data Fiduciary under DPDP 2023.
+JSON export, hard delete, AA revocation, audit log built. Why: NeoDreams is a Data Fiduciary under DPDP 2023.
 *To formalise: standalone consent notice, breach process, grievance officer, under-18 parental consent.*
 
 **D-16  Keep AA on mock until FIU.** Bank data via statement upload, not live AA pull. Why: live AA needs
@@ -165,12 +165,12 @@ worth). Needs 2 directors/shareholders → add a trusted hometown family member/
 keeping control. *Rejected: OPC (can't take VC, must convert), LLP (VCs won't fund), sole proprietorship
 (unlimited liability, not fundable). Also do Startup India (DPIIT).* *(Not yet incorporated — confirm with the attorney/CA.)*
 
-**D-34  Intern documentation handled via the IC pre-incorporation.** Since Neodreams isn't registered, the IC
+**D-34  Intern documentation handled via the IC pre-incorporation.** Since NeoDreams isn't registered, the IC
 registers the intern and issues the internship letter on the founder's recommendation; founder mails induction +
 completion. Why: can't issue a company-letterhead offer/certificate before incorporation; protects against
-mis-issuing documents. Stipend is Neodreams' own call (paid by founder from 22 Aug start).
+mis-issuing documents. Stipend is NeoDreams' own call (paid by founder from 22 Aug start).
 
-**D-35  Trademark before heavy public promotion.** File the brand (then "PayWatch", now "Neodreams" — D-78) (classes 9/36/42) with IP India via the
+**D-35  Trademark before heavy public promotion.** File the brand (then "PayWatch", now "NeoDreams" — D-78) (classes 9/36/42) with IP India via the
 attorney (Mr. Pranav Bhat) before loud launch. Why: promote a name we have a claim to; avoid weakening the IP
 position. *Placement note: IC confirmed no MIT placement-cell bar on having a registered startup; manageable via
 shutting/transferring directorship if a placement offer is taken.*
@@ -204,7 +204,7 @@ quote/issue, MF execution, ERI e-filing, SMS, email, payments, push, storage) ha
 must be one "link the API" away from launch. Research continues in parallel, time-boxed (see STRATEGY.md).
 
 **D-41  "Personal financial advisor" tagline — owner's choice, with a guardrail.** The owner chose the line for the promo;
-because Neodreams is not a SEBI RIA, public surfaces carry "Not a SEBI-registered investment adviser", and the in-app copy
+because NeoDreams is not a SEBI RIA, public surfaces carry "Not a SEBI-registered investment adviser", and the in-app copy
 avoids "advisor" claims (Ask Neo no longer promises "human advisor review"). Revisit with counsel (Pranav) before
 public launch; personalised allocation/SIP suggestions may count as "financial planning" under the IA Regulations →
 options: RIA partner, own RIA registration, or keep investing educational.
@@ -262,7 +262,7 @@ designed in: in-app account deletion, no in-app purchase of digital subscription
 features unlock if the account has a plan), minimal permissions, privacy manifest. Trade-off: a second UI to maintain —
 mitigated by keeping logic on the server.
 
-**D-53  Own the intelligence; use AI for language, not for facts.** Neodreams must feel like a finance brain of its own,
+**D-53  Own the intelligence; use AI for language, not for facts.** NeoDreams must feel like a finance brain of its own,
 not an AI wrapper. Rule: facts, prices, maths, routing and decisions come from first-party engines and data we own and
 test (tax/insurance/brain engines, `priceCatalog.ts`, `planNavigation`, `detectReplyLang`); the LLM only phrases answers
 and handles open-ended language, and is never allowed to override our own data (sanity bounds). Also: always answer in
@@ -300,7 +300,7 @@ request ("reply in Hindi", "hindi mein batao", "in English please") — it also 
 (2) Hindi actually used — Devanagari or Hindi in Latin letters (device speech-to-text writes spoken Hindi that way);
 (3) the app language. Speech-to-text no longer forces the app language (Scribe/Sarvam auto-detect). Server STT order:
 ElevenLabs Scribe → Sarvam saaras (if `SARVAM_API_KEY`) → device recogniser. Device recogniser on desktop now runs
-continuously and Neodreams ends the turn after ~1.2 s of silence, so short answers like "yes" are kept.
+continuously and NeoDreams ends the turn after ~1.2 s of silence, so short answers like "yes" are kept.
 
 **D-59  Markets as "Money Wrapped" flip pamphlets (Nov 2026).** A list of headlines was boring and the "what it means for
 you" part sat far below. Now every fact/news item is a bold card (Spotify-Wrapped style); tapping flips it to the
@@ -309,7 +309,7 @@ web and mobile match. Same licensed sources and education-only rules as D-54.
 
 **D-60  Gamify the action plan with a level map (Nov 2026).** PFM apps die from tracking, not acting; a visible
 Candy-Crush-style path makes each finished action feel like progress (level up, stars, worlds). Levels are the user's
-real actions in the order Neodreams recommends — no fake tasks, no streak pressure; XP = the score points each action adds.
+real actions in the order NeoDreams recommends — no fake tasks, no streak pressure; XP = the score points each action adds.
 
 **D-61  Dreams are talked through before they're saved (Nov 2026).** Auto-capturing a dream the moment it was mentioned
 ("Added Wedding — ₹10L estimated") felt presumptuous. In chat/voice a dream is now a draft: the assistant asks roughly when
@@ -318,7 +318,7 @@ and how much, checks affordability with the brain, suggests adjustments, and sav
 the user typed the dream on purpose) still save directly. Refines D-43's auto-capture for conversations.
 **D-62  Company name: Neodream Technologies Private Limited (backup: Neobud Technologies) — Nov 2026.** "Neo" (Yash's
 dog) + "dream" fits the dreams-first vision. Company name and product brand are separate; the app may later be
-renamed "Neodreams". *Rejected: "Neo Fintech Solutions" — "Neo" is crowded in finance (Neo Group's Neo Wealth / Neo
+renamed "NeoDreams". *Rejected: "Neo Fintech Solutions" — "Neo" is crowded in finance (Neo Group's Neo Wealth / Neo
 Asset Management / NeoFinity, Neofin, Neobillion, Neo-Progress Fintech, Neo Finance), so ROC similarity rejection and
 trademark conflict were likely; "Fintech/Finance" in a name also draws ROC/RBI questions. Also ruled out Neofinity
 (taken), Neokosh (sounds like Neuokosh Capital), Neo Yug (taken).* Verify with the MCA name check before filing.
@@ -344,7 +344,7 @@ need (no fee/timeline questions — discussed personally): Claude Doc + Google D
 assignment and a founders' agreement are included so the pre-incorporation code/domain belong to the company.
 
 **D-66  Validation surveys stay unbranded, Google Forms only — Nov 2026.** Trademark isn't filed and a rebrand is
-pending, so surveys, posters and posts never show "Neodreams". Segmented forms (students with a free-entry gift-card draw;
+pending, so surveys, posters and posts never show "NeoDreams". Segmented forms (students with a free-entry gift-card draw;
 25–40 and 50+/retirement on a shared form), static QR posters, link-in-first-comment on LinkedIn, HOD-circulated email to
 faculty. Draw contact details kept separate from answers and deleted after the draw (DPDP). *Rejected: a "Dream Check"
 mini-site (revealed the brand, asked for income — nobody types income into a random site) and an unbranded
@@ -382,7 +382,7 @@ picture, old-vs-new in one sentence incl. the **break-even extra deductions** th
 moves. Tabs: Your tax · Save more · For your CA (the full `fullFiling` computation, unchanged) · Plan ahead · File my
 ITR · Learn. Same engine (`taxFiling.ts`) underneath, so the story and the CA view always match. Web + mobile.
 
-**D-71  CA requests fulfilled by Neodreams, CA alerts, one-click ITR pack; uploads become automatic via data tie-ups —
+**D-71  CA requests fulfilled by NeoDreams, CA alerts, one-click ITR pack; uploads become automatic via data tie-ups —
 Nov 2026.** (1) The CA ticks documents needed (`POST /ca/clients/:id/requests` → `ca_doc_requests` + a "📄 Requested"
 chat message). (2) Every CA message, document and request creates an **Alert** for the client (`notifyUserOfCa`, one per
 link per day, re-marked unread on new activity) + SSE refresh. (3) The client taps **"Let Neo send them"** or tells
@@ -396,7 +396,7 @@ reports**, ERI (AIS/26AS), payroll/HRMS (payslips, Form 16), insurers/repositori
 stores so nothing downstream changes. Still ICAI-safe: the user's own CA only, no listing, no commission.
 
 **D-72  Go for SEBI Investment Adviser (RIA) registration before commercial launch — Nov 2026 (open question inside).**
-Yash's intent: Neodreams' value is advice ("what should I do next"), so register as an RIA before going commercial or
+Yash's intent: NeoDreams' value is advice ("what should I do next"), so register as an RIA before going commercial or
 signing partners. **Wording:** docs/decks say "not yet SEBI-registered; we plan to apply for RIA registration before
 commercial launch; until then education and fund-category guidance only". App copy stays "not a SEBI-registered
 Investment Adviser" until the registration is granted (it must be literally true). **The catch (open):** SEBI IA
@@ -413,7 +413,7 @@ Task 8 Step 6 now models revenue under route A vs B.
 (2) **Quick onboarding:** 3 questions + one dream → plan in ~2 min, no uploads (8/20 uncomfortable uploading);
 details later. (3) **Weekly check-in** — the missing habit (13/20 top return reason). (4) **Save + loan plans** for
 big dreams (66% ≥ ₹10L) — planning estimate only, never a loan offer (lending is outside the MOA). (5) **WhatsApp
-plan share** with a pre-drafted message + "get Neodreams" invite (47% ask family). (6) **Employer package:** sell to
+plan share** with a pre-drafted message + "get NeoDreams" invite (47% ask family). (6) **Employer package:** sell to
 companies as a joiner benefit (sponsored seats) **and** in-app employee prices for recognised companies (work-email
 OTP). (7) **Paid from day 1 — no free tier, no trial** (overrides D-68's trial-first test): Starter ₹99/mo · ₹799/yr,
 CFO ₹199/mo · ₹1,599/yr; struck "regular" prices removed (CCPA dark-pattern guidelines). (8) **Segment push:** every
@@ -452,7 +452,7 @@ assumption, not evidence; Task 4 SAM (₹10–50L) doesn't match the persona; Ta
 **Partner order:** before incorporation only Kite Connect + CASParser (PDF route) are realistic; after incorporation
 smallcase Gateway, Keka, DigiLocker, Turtlemint/Riskcovry; after RIA: AA (Setu etc.), BSE StAR MF direct, ERI.
 
-**D-76  Subscription-only revenue — no commissions, ever — Dec 2026.** Yash's call: Neodreams gives personalised
+**D-76  Subscription-only revenue — no commissions, ever — Dec 2026.** Yash's call: NeoDreams gives personalised
 advice (as a SEBI-registered Investment Adviser, D-72), and SEBI doesn't let an adviser (or its group) also earn
 distribution commission from the same client — so we take the adviser route for everyone. Revenue = subscriptions
 (Starter ₹99/mo · ₹799/yr, CFO ₹199/mo · ₹1,599/yr, D-73) and nothing else: no insurance commission, MF trail, broker
@@ -466,17 +466,17 @@ personalised investment advice). Benefit: a clean trust story — "we only earn 
 disclosures, mobile). *Not legal advice — confirm the RIA set-up and insurance hand-off wording with a SEBI lawyer.*
 
 **D-77  Investor day = not raising; value-based pricing PROPOSED (not in code yet) — Dec 2026.** Context: name
-"Neodream Technologies Pvt Ltd" approved by CRC/MCA, incorporation starting; "Neodreams" trademark looks free in classes
+"Neodream Technologies Pvt Ltd" approved by CRC/MCA, incorporation starting; "NeoDreams" trademark looks free in classes
 9/36/42 (file after incorporation); no team/advisers yet; CA says book value ≈ 0 and suggested ₹50L post-money. Decision:
 **don't raise at the 14 Dec cohort investor day** — show the demo + research + plan, ask for introductions (advisers,
 employer pilots), target a pre-seed ~mid-2027 after incorporation, SEBI RIA and ~100 paying founding members; avoid
-small cheques at low prices (₹10L for 20%). **Pricing v2 (Yash's structure, 3 Dec; pending implementation, `config.PLANS` unchanged):** **Plan ₹249/mo or ₹1,999/yr** (no voice; chat + AI document reads capped) · **Pro ₹399/mo or ₹3,499/yr** (Plan + voice assistant EN/HI + unlimited chat/doc reading under a fair-use cap ~200 voice replies/mo + auto sync when live) · **Student ₹100/mo or ₹799/yr** (Plan features, verified) · **Enterprise = custom per-seat quote** (joiner benefit; model assumes ~₹1,400/seat). Pro raised from Yash's "a little higher" to ₹3,499 because at ₹2,999 a Pro user kept less than a Plan user (₹1,241 vs ₹1,407) due to voice cost. Keep the 30-day money-back guarantee; no founding/struck prices. Supersedes v1 (₹1,499 Plan / ₹999 founding / Pro ₹2,999). Model (`Neodreams-Financial-Model.xlsx`, base case incl. a price penalty of CAC +30% and churn +5 pts): Plan yearly keeps ~₹1,407/user/yr (v1 ₹855); blended LTV/CAC ~5x; Y5 net revenue ~₹22.7 Cr, gross margin ~74%, break-even Y4, ~₹1.3 Cr needed before break-even (v1: ₹18.4 Cr, Y5, ₹3.0 Cr). Risk: ₹1,999 is above the survey's "too expensive" point (~₹1,500) → test ₹1,999 vs ₹1,499 with real money; switch English TTS to a cheaper model (at ₹2.7/reply the need rises to ₹1.83 Cr). Prep doc (Claude Doc): https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5
+small cheques at low prices (₹10L for 20%). **Pricing v2 (Yash's structure, 3 Dec; pending implementation, `config.PLANS` unchanged):** **Plan ₹249/mo or ₹1,999/yr** (no voice; chat + AI document reads capped) · **Pro ₹399/mo or ₹3,499/yr** (Plan + voice assistant EN/HI + unlimited chat/doc reading under a fair-use cap ~200 voice replies/mo + auto sync when live) · **Student ₹100/mo or ₹799/yr** (Plan features, verified) · **Enterprise = custom per-seat quote** (joiner benefit; model assumes ~₹1,400/seat). Pro raised from Yash's "a little higher" to ₹3,499 because at ₹2,999 a Pro user kept less than a Plan user (₹1,241 vs ₹1,407) due to voice cost. Keep the 30-day money-back guarantee; no founding/struck prices. Supersedes v1 (₹1,499 Plan / ₹999 founding / Pro ₹2,999). Model (`NeoDreams-Financial-Model.xlsx`, base case incl. a price penalty of CAC +30% and churn +5 pts): Plan yearly keeps ~₹1,407/user/yr (v1 ₹855); blended LTV/CAC ~5x; Y5 net revenue ~₹22.7 Cr, gross margin ~74%, break-even Y4, ~₹1.3 Cr needed before break-even (v1: ₹18.4 Cr, Y5, ₹3.0 Cr). Risk: ₹1,999 is above the survey's "too expensive" point (~₹1,500) → test ₹1,999 vs ₹1,499 with real money; switch English TTS to a cheaper model (at ₹2.7/reply the need rises to ₹1.83 Cr). Prep doc (Claude Doc): https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5
 
-**D-78  Rebrand to Neodreams; the AI and mascot is Neo — 4 Dec 2026.** Yash's call after the trademark search came back
+**D-78  Rebrand to NeoDreams; the AI and mascot is Neo — 4 Dec 2026.** **Spelling: always "NeoDreams" (capital N and D; wordmark Neo*Dreams*)** — code identifiers stay lowercase (`neodreams_*`, `in.neodreams.app`, `neodreams-api`), and the company's legal name stays "Neodream Technologies Private Limited". Yash's call after the trademark search came back
 clear in classes 9/36/42 and the company name (Neodream Technologies Pvt Ltd) was approved. **What changed:** every
 user-facing word in web, mobile and server (landing, login, onboarding, all app pages, emails, invoices from now on, AI
-prompts, push channel, PDFs/ZIPs/downloads) now says **Neodreams**; "Ask PayWatch" → **"Ask Neo"** and the assistant
-introduces itself as Neo (orb visual kept for now — mascot artwork later); wordmark "Neo*dreams*"; tagline **"Every
+prompts, push channel, PDFs/ZIPs/downloads) now says **NeoDreams**; "Ask PayWatch" → **"Ask Neo"** and the assistant
+introduces itself as Neo (orb visual kept for now — mascot artwork later); wordmark "Neo*Dreams*"; tagline **"Every
 dream, a plan"** (हर सपना, एक प्लान); packages `neodreams-api/web/mobile`; mobile **bundle id / package `in.neodreams.app`,
 scheme `neodreams`, slug `neodreams`** (fresh install; needs `npx expo prebuild --clean` + new EAS builds; EAS project
 slug must match — rename it on expo.dev or run `eas init`); legacy Capacitor app ids + splash images updated; saved
@@ -484,9 +484,9 @@ browser keys moved `paywatch_*` → `neodreams_*` automatically (`web/src/lib/br
 connect codes `PW-…` → `ND-…` (schema migration; old codes still accepted); stored product text (knowledge base, memory
 notes, alerts, actions, brain feed) rewritten by the idempotent schema migration; old Hindi translation caches dropped;
 ElevenLabs Hindi voice reused under its old name. **Kept on purpose:** the domain **paywatch.in / api.paywatch.in** and
-the paywatch.in email addresses until a Neodreams domain is bought (single setting in `lib/brand.ts`, server
+the paywatch.in email addresses until a NeoDreams domain is bought (single setting in `lib/brand.ts`, server
 `APP_URL`/`EMAIL_FROM`, `CORS_ORIGIN`, `EXPO_PUBLIC_API_URL`), the GitHub repo / folder name `PersonalCFO`, past invoices
-and chat history (records of the time). **Files:** every `PayWatch-*` doc renamed `Neodreams-*` with the text inside
+and chat history (records of the time). **Files:** every `PayWatch-*` doc renamed `NeoDreams-*` with the text inside
 rewritten; images/videos/PDFs that show the old name moved to `archive/old-brand/` (regenerated where possible).
 Supersedes D-66's "no brand in public" rule for the app itself (surveys already done). Trademark filing still waits for
 incorporation — until filed, avoid heavy paid promotion of the name.
@@ -503,8 +503,8 @@ incorporation — until filed, avoid heavy paid promotion of the name.
 - **Nov 2026:** D-58 refines D-57 (spoken/typed Hindi or an explicit request beats the app language).
 - **Nov 2026:** D-61 refines D-43 — in chat/voice, dreams are drafted and confirmed, not auto-saved.
 - **Nov 2026:** D-62/D-63/D-65 settle D-33 (Pvt Ltd, Haryana, father as 2nd director, family CA). D-35 revisited: the
-  trademark will be filed for the final brand (Neodream/Neodreams) in the company's name, not the old name (PayWatch).
-- **Dec 2026:** D-78 renames the product PayWatch → Neodreams (AI = Neo); supersedes D-07's old tagline and D-66's no-brand rule for the app.
+  trademark will be filed for the final brand (Neodream/NeoDreams) in the company's name, not the old name (PayWatch).
+- **Dec 2026:** D-78 renames the product PayWatch → NeoDreams (AI = Neo); supersedes D-07's old tagline and D-66's no-brand rule for the app.
 - **Dec 2026:** D-76 supersedes the distribution/commission plans (ARN, IRDAI corporate agent, licensed-partner insurance sale) — subscription only.
 - **Dec 2026:** D-73 supersedes D-68's trial-first pricing test — paid from day 1, no free tier/trial; new prices.
 - **Nov 2026:** D-68 supersedes D-31's monthly prices pending a trial-first pricing test (survey: ₹600–1,000/yr expected).

@@ -9,7 +9,7 @@ import { recalculateAndStoreScore } from '../services/profile';
 export const documentsRouter = Router();
 documentsRouter.use(requireAuth);
 
-// The standard slots Neodreams tracks for every user — identity, tax, money,
+// The standard slots NeoDreams tracks for every user — identity, tax, money,
 // property and personal records. Users can store any file against these.
 export const DOC_SLOTS = [
   // Identity

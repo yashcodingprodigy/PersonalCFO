@@ -1,12 +1,12 @@
-# Neodreams
+# NeoDreams
 
 India's personal finance operating system — one app that knows your full financial picture and tells
-you exactly what to do next. Built from `Neodreams-SRS-v2.docx`.
+you exactly what to do next. Built from `NeoDreams-SRS-v2.docx`.
 
 ## Architecture
 
 ```
-Neodreams/
+NeoDreams/
 ├── server/   Express + TypeScript API · PostgreSQL · port 4000
 └── web/      Next.js 14 PWA · Tailwind · port 3000
 ```

@@ -64,6 +64,6 @@ export async function requirePaid(req: AuthedRequest, res: Response, next: NextF
   try {
     const a = await accessFor(sub);
     if (a.active) return next();
-    return res.status(402).json({ error: 'payment_required', message: 'Choose a plan to continue — Neodreams is a paid service.' });
+    return res.status(402).json({ error: 'payment_required', message: 'Choose a plan to continue — NeoDreams is a paid service.' });
   } catch { return next(); }
 }

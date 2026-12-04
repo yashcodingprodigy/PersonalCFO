@@ -42,7 +42,7 @@ export default function AlertsPage() {
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-3xl font-medium">Alerts</h1>
-          <p className="text-sm text-ink-soft mt-1">Neodreams keeps an eye on your money and pings you when something needs action.</p>
+          <p className="text-sm text-ink-soft mt-1">NeoDreams keeps an eye on your money and pings you when something needs action.</p>
         </div>
         {unread > 0 && <button onClick={readAll} className="btn-secondary !py-2 text-xs">Mark all read</button>}
       </div>

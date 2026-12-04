@@ -223,7 +223,7 @@ export default function Dashboard() {
       </section>
 
       <p className="text-[11px] text-ink-faint leading-relaxed max-w-3xl">
-        Neodreams provides financial education and organisation based on your data and published planning
+        NeoDreams provides financial education and organisation based on your data and published planning
         standards. It is not SEBI-registered investment advice. Plans, dates and projections are estimates, not guarantees.
       </p>
     </div>

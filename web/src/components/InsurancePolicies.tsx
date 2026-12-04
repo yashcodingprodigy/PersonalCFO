@@ -258,7 +258,7 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
         <div className="card p-8 text-center border-dashed">
           <p className="text-3xl">🛡️</p>
           <p className="text-sm font-bold mt-2">No policies added yet</p>
-          <p className="text-xs text-ink-soft mt-1 max-w-sm mx-auto">Add even one above and Neodreams will track its renewal, fold it into your cover analysis, and sharpen your Money Score. The more you add, the more accurate your guidance.</p>
+          <p className="text-xs text-ink-soft mt-1 max-w-sm mx-auto">Add even one above and NeoDreams will track its renewal, fold it into your cover analysis, and sharpen your Money Score. The more you add, the more accurate your guidance.</p>
         </div>
       )}
 

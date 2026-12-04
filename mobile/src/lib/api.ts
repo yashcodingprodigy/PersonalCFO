@@ -75,7 +75,7 @@ async function tryRefresh(): Promise<boolean> {
   return refreshing;
 }
 
-const NET_MSG = 'Can’t reach Neodreams. Check your internet connection and try again.';
+const NET_MSG = 'Can’t reach NeoDreams. Check your internet connection and try again.';
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: any; timeoutMs?: number } = {}, retried = false): Promise<T> {
   await loadTokens();

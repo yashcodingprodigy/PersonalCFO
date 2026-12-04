@@ -56,7 +56,7 @@ export async function translateTexts(texts: string[], lang: string): Promise<str
   return out;
 }
 
-const SYS = `You translate English text from an Indian personal-finance app into natural, simple everyday Hindi (Devanagari) that a young Indian would actually say — warm and clear, not formal/sarkari Hindi. Keep ₹ amounts, numbers, dates, %, and these terms exactly as written: Neodreams, SIP, EMI, ITR, PAN, UPI, CA, KYC, GST, TDS, HRA, NPS, EPF, PPF, ELSS, 80C, 80D, AI. Keep markdown (**bold**, bullets), emoji and punctuation. Similar length or shorter.
+const SYS = `You translate English text from an Indian personal-finance app into natural, simple everyday Hindi (Devanagari) that a young Indian would actually say — warm and clear, not formal/sarkari Hindi. Keep ₹ amounts, numbers, dates, %, and these terms exactly as written: NeoDreams, SIP, EMI, ITR, PAN, UPI, CA, KYC, GST, TDS, HRA, NPS, EPF, PPF, ELSS, 80C, 80D, AI. Keep markdown (**bold**, bullets), emoji and punctuation. Similar length or shorter.
 Input is a JSON object of id → English. Return ONLY a JSON object with the same ids → Hindi. No commentary.`;
 
 const SYS_EN = `You translate Hindi / Hinglish text from an Indian personal-finance app into natural, simple English. Keep ₹ amounts, numbers, dates, % and proper names (places like Bali, Goa; brand names) as they are. Keep markdown and punctuation. Similar length.

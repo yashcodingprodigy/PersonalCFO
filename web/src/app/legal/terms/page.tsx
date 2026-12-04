@@ -9,7 +9,7 @@ export default function Terms() {
 
       <h2>1. The service</h2>
       <p>
-        Neodreams (&ldquo;we&rdquo;, operated from Bengaluru, India) provides financial education,
+        NeoDreams (&ldquo;we&rdquo;, operated from Bengaluru, India) provides financial education,
         organisation and planning tools: a Money Health Score, action suggestions, tax estimates, insurance gap
         analysis, goal tracking and an AI question-answering assistant. The service is available on subscription
         plans described in the app; once we are GST-registered, prices are inclusive of 18% GST and an invoice is
@@ -18,7 +18,7 @@ export default function Terms() {
 
       <h2>2. Not investment advice</h2>
       <p>
-        The service is not investment advice, and Neodreams is not a SEBI-registered Investment Adviser.
+        The service is not investment advice, and NeoDreams is not a SEBI-registered Investment Adviser.
         Outputs are educational estimates computed from your inputs and published planning standards. You are
         solely responsible for your financial decisions. Any Chartered Accountant you choose to connect is your own
         professional, engaged by you, and responsible for their own work.

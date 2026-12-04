@@ -38,7 +38,7 @@ export function renderDigestEmail(opts: {
 
   return `<!doctype html><html><body style="margin:0;background:#F7F5F0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:24px;">
-    <div style="font-size:20px;font-weight:800;color:#0B2F2A;margin-bottom:4px;">Neo<span style="font-style:italic">dreams</span></div>
+    <div style="font-size:20px;font-weight:800;color:#0B2F2A;margin-bottom:4px;">Neo<span style="font-style:italic">Dreams</span></div>
     <div style="color:#7C8782;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">${opts.month} · your money this month</div>
     <div style="background:#fff;border-radius:14px;padding:20px;margin-top:14px;box-shadow:0 1px 2px rgba(26,36,33,.05);">
       <table width="100%"><tr>
@@ -52,10 +52,10 @@ export function renderDigestEmail(opts: {
       <table width="100%">${alertRows}</table>
     </div>` : ''}
     <div style="text-align:center;margin-top:18px;">
-      <a href="${config.appUrl}/dashboard" style="display:inline-block;background:#2FBC9B;color:#07211D;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;font-size:14px;">Open Neodreams</a>
+      <a href="${config.appUrl}/dashboard" style="display:inline-block;background:#2FBC9B;color:#07211D;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;font-size:14px;">Open NeoDreams</a>
     </div>
     <div style="color:#7C8782;font-size:11px;text-align:center;margin-top:16px;line-height:1.5;">
-      Educational reminders based on your data, not investment/tax advice.<br>You're receiving this because you added an email in Neodreams settings.
+      Educational reminders based on your data, not investment/tax advice.<br>You're receiving this because you added an email in NeoDreams settings.
     </div>
   </div></body></html>`;
 }

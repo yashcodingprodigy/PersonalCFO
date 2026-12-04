@@ -34,10 +34,10 @@ export async function unlock(): Promise<boolean> {
     const info = await BiometricAuth.checkBiometry();
     if (!info.isAvailable) return true; // no biometrics enrolled → don't block
     await BiometricAuth.authenticate({
-      reason: 'Unlock Neodreams',
+      reason: 'Unlock NeoDreams',
       cancelTitle: 'Cancel',
       iosFallbackTitle: 'Use passcode',
-      androidTitle: 'Unlock Neodreams',
+      androidTitle: 'Unlock NeoDreams',
       androidSubtitle: 'Confirm it\'s you',
       allowDeviceCredential: true,
     });

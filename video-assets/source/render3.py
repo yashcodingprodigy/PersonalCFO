@@ -1,4 +1,4 @@
-# Neodreams promo v3 — varied feature layouts, chat→goal, markets & X-ray, in-app insurance purchase flow.
+# NeoDreams promo v3 — varied feature layouts, chat→goal, markets & X-ray, in-app insurance purchase flow.
 import sys, os, math, subprocess, cairo
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 import render as R
@@ -470,7 +470,7 @@ def s_ca3(ctx, lt, dur):
     paper_bg(ctx, lt); a = scene_alpha(lt, dur)
     eyebrow(ctx, '10 · Works with your CA', W/2 - text_w(ctx, '10 · WORKS WITH YOUR CA', SANS8, 20, 4)/2, 150, a)
     kinetic(ctx, Wd('Your CA gets') + It('a ready pack.'), W/2, 240, 72, lt, .08, stagger=.05, align='center', out_t=dur-.3)
-    for side, (lab, sub, ini, cx) in enumerate((('You', 'Neodreams app', 'Y', 420), ('CA Rajesh Mehta', 'Connected privately', 'RM', 1500))):
+    for side, (lab, sub, ini, cx) in enumerate((('You', 'NeoDreams app', 'Y', 420), ('CA Rajesh Mehta', 'Connected privately', 'RM', 1500))):
         p = eo_back(prog(lt, .15 + side*.1, .5)) if prog(lt, .15 + side*.1, .5) > 0 else 0
         ctx.save(); ctx.translate(cx, 560); ctx.scale(max(p, 1e-3), max(p, 1e-3))
         card(ctx, -190, -170, 380, 340, 40, WHITE, a)
@@ -549,7 +549,7 @@ def main():
                 CLIPS[key] = c
             frame(T); surf.write_to_png(f'p3_{T:05.1f}.png')
         return
-    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/Neodreams-Promo-v3.mp4'
+    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/NeoDreams-Promo-v3.mp4'
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', '/sessions/blissful-gifted-volta/mnt/outputs/video/sfx3.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
                             '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', outp], stdin=subprocess.PIPE)

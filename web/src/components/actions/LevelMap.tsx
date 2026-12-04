@@ -84,7 +84,7 @@ export function LevelMap({ actions, onPick, celebrate }: { actions: any[]; onPic
       {/* The map */}
       <div ref={scroller} className="relative h-[380px] lg:h-[540px] overflow-y-auto overflow-x-hidden pw-deck" aria-label="Level map">
         {levels.length === 0 ? (
-          <p className="p-6 text-sm text-ink-soft text-center">Your levels appear here as Neodreams finds steps for you.</p>
+          <p className="p-6 text-sm text-ink-soft text-center">Your levels appear here as NeoDreams finds steps for you.</p>
         ) : (
           <div className="relative mx-auto" style={{ width: W, height }}>
             {/* world bands */}

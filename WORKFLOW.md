@@ -1,6 +1,6 @@
-# Neodreams — WORKFLOW (living log of how the app actually works)
+# NeoDreams — WORKFLOW (living log of how the app actually works)
 
-> Companion to `CLAUDE.md`. CLAUDE.md = *what* Neodreams is and *why* (context + memory).
+> Companion to `CLAUDE.md`. CLAUDE.md = *what* NeoDreams is and *why* (context + memory).
 > This file = *how it runs end-to-end*: request/response flow, function calls, API calls,
 > data flow, and per-feature pipelines. **Keep updating this whenever a flow changes or a
 > feature is added.** Last updated: Aug 2026 (initial full pass; SSE realtime, vault,
@@ -244,7 +244,7 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 - **Subscribe:** POST `/billing/subscribe` → price after employer discount → sandbox: active + invoice now; live: Razorpay subscription (`offer_id` for employer discount) → `checkout_url` → webhook `subscription.activated/charged` → active + period end + invoice; halted/cancelled → paused/cancelled.
 - **Employer:** POST `/billing/work-email/send` (domain must match `employers.domains`, not free mail) → OTP (purpose `work`) → `/verify` → `users.employer_id` → sponsored: claim a seat atomically → `access_until` +365 d; else discount applies on `/billing/plans` + subscribe.
 - **Weekly check-in:** GET `/checkin` (week = Monday IST; goals from `runBrain` with weekly = allocated×12/52) → POST {saved, amount, goal_id} → undo last answer's amount, add new to `goals.current_amount` → upsert `weekly_checkins` → mark reminder read → brain tick. Cron: Friday+ `remindCheckin` → `notifications` (`checkin:<week>`).
-- **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get Neodreams".
+- **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get NeoDreams".
 - **Loan mix:** `runBrain` → for each real plan item `loanMix(goal, item, map)` → category by goal type/name → own share saved by target date + EMI vs take-home.
 
 ## 9. Future flows (fill in as built)

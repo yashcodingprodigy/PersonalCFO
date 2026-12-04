@@ -1,4 +1,4 @@
-// /v1/voice — human-sounding voice for Neodreams: English via ElevenLabs, Hindi via Sarvam AI
+// /v1/voice — human-sounding voice for NeoDreams: English via ElevenLabs, Hindi via Sarvam AI
 // (native Indian voices) or an auto-picked native-Hindi ElevenLabs voice.
 //   GET  /voice/status → which engines are live (client falls back to the browser's own voice/recogniser)
 //   POST /voice/tts    → { text, lang } → audio/mpeg (ElevenLabs multilingual TTS; cached)

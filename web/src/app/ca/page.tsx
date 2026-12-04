@@ -47,7 +47,7 @@ export default function CaHome() {
   return (
     <main className="min-h-screen bg-paper">
       <header className="bg-pine-950 text-white px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2"><Link href="/ca" aria-label="Neodreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" /></Link><span className="text-[10px] uppercase tracking-wider text-mint-300 font-bold">CA</span></div>
+        <div className="flex items-center gap-2"><Link href="/ca" aria-label="NeoDreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" /></Link><span className="text-[10px] uppercase tracking-wider text-mint-300 font-bold">CA</span></div>
         <button onClick={logout} className="text-xs text-white/60 underline">Sign out</button>
       </header>
 
@@ -64,7 +64,7 @@ export default function CaHome() {
             <span className="font-display text-3xl font-semibold tracking-widest">{ca.connect_code}</span>
             <button onClick={copyCode} className="rounded-full bg-mint-500 text-pine-950 px-4 py-1.5 text-xs font-bold hover:bg-mint-400 transition-colors">{copied ? 'Copied ✓' : 'Copy'}</button>
           </div>
-          <p className="text-xs text-white/60 mt-3 leading-relaxed">Share this code with a client. They enter it in their Neodreams app to request a connection — and you approve it. (Connecting clients is coming in the next update.)</p>
+          <p className="text-xs text-white/60 mt-3 leading-relaxed">Share this code with a client. They enter it in their NeoDreams app to request a connection — and you approve it. (Connecting clients is coming in the next update.)</p>
         </div>
 
         {/* Counts */}
@@ -76,7 +76,7 @@ export default function CaHome() {
         {/* Connect a client */}
         <form onSubmit={connectClient} className="card p-6 space-y-3">
           <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint">Add a client</h2>
-          <p className="text-sm text-ink-soft">Enter the connect code your client sees in their Neodreams app (under “Your CA”). They’ll approve the request.</p>
+          <p className="text-sm text-ink-soft">Enter the connect code your client sees in their NeoDreams app (under “Your CA”). They’ll approve the request.</p>
           <div className="flex gap-2">
             <input className="input flex-1 tracking-widest" placeholder="ND-XXXXXX" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
             <button className="btn-primary !px-5" disabled={code.length < 3}>Request</button>

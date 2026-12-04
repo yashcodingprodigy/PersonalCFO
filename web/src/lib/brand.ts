@@ -1,8 +1,8 @@
-// Brand in one place (D-78). The product is Neodreams; its AI and mascot is Neo.
-// The web address is still paywatch.in until a Neodreams domain is set up — change
+// Brand in one place (D-78). The product is NeoDreams; its AI and mascot is Neo.
+// The web address is still paywatch.in until a NeoDreams domain is set up — change
 // DOMAIN here (and NEXT_PUBLIC_API_URL / APP_URL / CORS_ORIGIN) when it moves.
 export const BRAND = {
-  name: 'Neodreams',
+  name: 'NeoDreams',
   assistant: 'Neo',
   tagline: 'Every dream, a plan',
   taglineHi: 'हर सपना, एक प्लान',

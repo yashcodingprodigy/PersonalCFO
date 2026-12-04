@@ -1,4 +1,4 @@
-// More — every other part of Neodreams, grouped the way people think about money.
+// More — every other part of NeoDreams, grouped the way people think about money.
 import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

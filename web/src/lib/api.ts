@@ -84,7 +84,7 @@ export async function api<T = any>(path: string, opts: RequestInit = {}, retried
   if (res.status === 402 && typeof window !== 'undefined' && !/^\/(plans|onboarding)/.test(window.location.pathname)) {
     window.location.href = '/plans?required=1';
   }
-  if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || `Couldn’t reach Neodreams right now (error ${res.status}). Please try again.`);
+  if (!res.ok) throw new ApiError(res.status, data.error || 'error', data.message || `Couldn’t reach NeoDreams right now (error ${res.status}). Please try again.`);
   return data as T;
 }
 

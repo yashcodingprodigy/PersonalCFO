@@ -27,11 +27,11 @@ export default function CaHome() {
 
   return (
     <Screen onRefresh={reload} refreshing={refreshing}>
-      <Soft>Work with your own Chartered Accountant inside Neodreams: share documents securely, chat, and give them your computed tax pack. Neodreams prepares — your CA reviews and files.</Soft>
+      <Soft>Work with your own Chartered Accountant inside NeoDreams: share documents securely, chat, and give them your computed tax pack. NeoDreams prepares — your CA reviews and files.</Soft>
       <Card tone="dark" style={{ marginTop: SP.lg }}>
         <Txt style={{ color: C.mint300, fontSize: 11, fontWeight: '700', letterSpacing: 1.5 }}>YOUR CONNECT CODE</Txt>
         <Txt noTr selectable style={{ color: C.white, fontFamily: FONT.display, fontSize: 30, marginTop: 6, letterSpacing: 2 }}>{data?.connect_code || '—'}</Txt>
-        <Small style={{ color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>Give this to your CA — they enter it in their Neodreams CA portal, and you approve.</Small>
+        <Small style={{ color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>Give this to your CA — they enter it in their NeoDreams CA portal, and you approve.</Small>
         <Button kind="light" small title="Copy code" icon="copy-outline" style={{ marginTop: 12, alignSelf: 'flex-start' }}
           onPress={async () => { if (data?.connect_code) { await Clipboard.setStringAsync(data.connect_code); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); setMsg('Code copied.'); } }} />
       </Card>
@@ -59,7 +59,7 @@ export default function CaHome() {
           </Card>
         ))}
       </View>
-      <Disclaimer>Neodreams doesn’t list, recommend or rank CAs, and takes no fee from them. You connect the CA you already work with.</Disclaimer>
+      <Disclaimer>NeoDreams doesn’t list, recommend or rank CAs, and takes no fee from them. You connect the CA you already work with.</Disclaimer>
     </Screen>
   );
 }

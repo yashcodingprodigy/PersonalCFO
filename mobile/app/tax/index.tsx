@@ -130,7 +130,7 @@ function Full({ f }: { f: any }) {
   const cf = f.carryForward || {};
   const hasCf = (cf.businessLoss || cf.housePropertyLoss || cf.stcl || cf.ltcl) > 0;
   const share = () => shareText(`neodreams-tax-computation-${f.fy}.txt`, [
-    `Neodreams — Full Tax Computation (FY ${f.fy})`, `ITR form: ${f.form.code} (${f.form.name}) — ${f.form.why}`, `Recommended regime: ${String(f.recommendedRegime).toUpperCase()}`, '',
+    `NeoDreams — Full Tax Computation (FY ${f.fy})`, `ITR form: ${f.form.code} (${f.form.name}) — ${f.form.why}`, `Recommended regime: ${String(f.recommendedRegime).toUpperCase()}`, '',
     'INCOME', ...income.map(([l, v]) => `  ${l}: ${R_(v)}`), `  Gross total income: ${R_(rec.grossTotalIncome)}`, '',
     'DEDUCTIONS', ...ded.map(([l, v]) => `  ${l}: ${R_(v)}`), `  Total deductions: ${R_(rec.deductions)}`, '',
     `Taxable income (slab): ${R_(rec.totalIncome)}`, `Tax on slab income: ${R_(rec.slabTax)}`, `Less 87A rebate: ${R_(rec.rebate)}`,
@@ -187,7 +187,7 @@ function Copilot({ c }: { c: any }) {
   const ST: Record<string, { label: string; bg: string; fg: string }> = { due_soon: { label: 'Due now', bg: '#F8E3DF', fg: C.red }, upcoming: { label: 'Upcoming', bg: '#FBF0DF', fg: C.amber }, paid_window: { label: 'Later', bg: C.paper100, fg: C.inkSoft }, passed: { label: 'Passed', bg: '#E2F3E5', fg: C.green } };
   const p = c.readyPack;
   const share = () => shareText(`neodreams-tax-pack-${p.fy}.txt`, [
-    `Neodreams — Tax Ready Pack (FY ${p.fy})`, '', `Recommended regime: ${String(p.recommendedRegime).toUpperCase()}`, `Gross income: ${R_(p.grossIncome)}`,
+    `NeoDreams — Tax Ready Pack (FY ${p.fy})`, '', `Recommended regime: ${String(p.recommendedRegime).toUpperCase()}`, `Gross income: ${R_(p.grossIncome)}`,
     `Total deductions: ${R_(p.totalDeductions)}`, `Taxable income: ${R_(p.taxableIncome)}`, `Estimated tax: ${R_(p.estimatedTax)} (${p.effectiveRatePct}% effective)`, '',
     'Deductions used:', ...p.deductionItems.map((d: any) => `  • ${d.section}: ${R_(d.used)} of ${R_(d.limit)}`), '', 'Documents to share with your CA:',
     ...p.documentsNeeded.map((d: string) => `  • ${d}`), '', 'Estimates for planning. Verify with your CA / the Income Tax portal before filing.',
@@ -215,7 +215,7 @@ function Copilot({ c }: { c: any }) {
   );
 }
 
-// "Your tax" in plain words (D-70): the answer, what Neodreams saves, how sure it is, the steps, regime, next moves.
+// "Your tax" in plain words (D-70): the answer, what NeoDreams saves, how sure it is, the steps, regime, next moves.
 function PackButtons({ caLinkId }: { caLinkId: string | null }) {
   const [busy, setBusy] = useState(''); const [msg, setMsg] = useState('');
   async function send() { if (!caLinkId) return router.push('/ca'); setBusy('s'); try { const r = await post(`/user/ca/links/${caLinkId}/itr-pack`, {}); setMsg(`Sent to your CA — ${r.included.length} sections.${r.missing.length ? ` Missing: ${r.missing.join(', ')}.` : ''}`); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); } }

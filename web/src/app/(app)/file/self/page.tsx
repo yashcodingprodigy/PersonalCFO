@@ -65,7 +65,7 @@ export default function FileItYourself() {
         </Step>
         <Step n={2} title="Download your AIS and Form 26AS">
           <p><strong>AIS</strong> (Annual Information Statement) and <strong>Form 26AS</strong> are the tax department’s own record of your income and the TDS already deducted. Always file to match these.</p>
-          <p>On <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" className="text-pine-700 underline">incometax.gov.in</a>: log in → <em>Services → AIS</em> to download the AIS, and <em>e-File → Income Tax Returns → View Form 26AS</em> for 26AS. Check that the income and TDS there match what Neodreams computed.</p>
+          <p>On <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" className="text-pine-700 underline">incometax.gov.in</a>: log in → <em>Services → AIS</em> to download the AIS, and <em>e-File → Income Tax Returns → View Form 26AS</em> for 26AS. Check that the income and TDS there match what NeoDreams computed.</p>
         </Step>
         <Step n={3} title="Know which ITR form is yours">
           <p>The portal will ask which form to file. Based on your data you’ll likely file <strong>{f?.form.code || 'ITR-1 or ITR-2'}</strong>. Here’s what each one is for:</p>
@@ -82,11 +82,11 @@ export default function FileItYourself() {
           <p>Go to <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" className="text-pine-700 underline">incometax.gov.in</a> and log in with your PAN (that’s your user ID) and password, or via Aadhaar OTP. First time? Click <em>Register</em> and verify with an OTP.</p>
         </Step>
         <Step n={5} title="Start the return">
-          <p>Go to <em>e-File → Income Tax Returns → File Income Tax Return</em>. Select assessment year <strong>{ay || '(this year)'}</strong>, choose <em>Online</em> mode, and pick the <strong>{f?.form.code || 'right'}</strong> form when asked. Choose the <strong>{f?.recommendedRegime || 'recommended'}</strong> regime — Neodreams already checked which saves you more.</p>
+          <p>Go to <em>e-File → Income Tax Returns → File Income Tax Return</em>. Select assessment year <strong>{ay || '(this year)'}</strong>, choose <em>Online</em> mode, and pick the <strong>{f?.form.code || 'right'}</strong> form when asked. Choose the <strong>{f?.recommendedRegime || 'recommended'}</strong> regime — NeoDreams already checked which saves you more.</p>
         </Step>
         <Step n={6} title="Check the pre-filled data">
-          <p>The portal pre-fills most things from your AIS — salary, TDS, interest. <strong>Cross-check every figure</strong> against your documents and the Neodreams computation. Add anything missing: capital gains, other interest, deductions (80C, 80D, home-loan interest, HRA).</p>
-          <p>The final tax should match what Neodreams showed: <strong>{rec ? `${refund >= 0 ? 'a refund of ' : 'tax payable of '}${inr(Math.abs(refund))}` : 'your computed figure'}</strong>. If it’s very different, something’s entered wrong — recheck.</p>
+          <p>The portal pre-fills most things from your AIS — salary, TDS, interest. <strong>Cross-check every figure</strong> against your documents and the NeoDreams computation. Add anything missing: capital gains, other interest, deductions (80C, 80D, home-loan interest, HRA).</p>
+          <p>The final tax should match what NeoDreams showed: <strong>{rec ? `${refund >= 0 ? 'a refund of ' : 'tax payable of '}${inr(Math.abs(refund))}` : 'your computed figure'}</strong>. If it’s very different, something’s entered wrong — recheck.</p>
         </Step>
         <Step n={7} title="Pay any tax due (or claim your refund)">
           <p>If tax is payable, pay it via <em>e-Pay Tax</em> (net-banking/UPI) and enter the challan details. If a refund is due, just make sure your bank account is <strong>pre-validated</strong> under <em>Profile → My Bank Account</em> so the refund can land.</p>
@@ -117,7 +117,7 @@ export default function FileItYourself() {
         </div>
       )}
 
-      <p className="text-[11px] text-ink-faint leading-relaxed">This guide is educational. Neodreams helps you prepare and self-file; it isn’t a substitute for a Chartered Accountant where an audit or certification is legally required. Always verify against the official portal before submitting.</p>
+      <p className="text-[11px] text-ink-faint leading-relaxed">This guide is educational. NeoDreams helps you prepare and self-file; it isn’t a substitute for a Chartered Accountant where an audit or certification is legally required. Always verify against the official portal before submitting.</p>
     </div>
   );
 }

@@ -362,7 +362,7 @@ function Checkout({ plan, category, cover, addOns, coverages, me, onClose }: any
                     <div><label className="label">Mobile</label><input className="input" value={form.mobile} onChange={(e) => upd({ mobile: e.target.value })} /></div>
                     <div className="col-span-2"><label className="label">Email</label><input className="input" value={form.email} onChange={(e) => upd({ email: e.target.value })} /></div>
                   </div>
-                  <label className="flex items-start gap-2 text-xs text-ink-soft"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-mint-500 w-4 h-4 shrink-0" />I’d like Neodreams to arrange this policy through its IRDAI-licensed insurer partner and share these details for that purpose.</label>
+                  <label className="flex items-start gap-2 text-xs text-ink-soft"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-mint-500 w-4 h-4 shrink-0" />I’d like NeoDreams to arrange this policy through its IRDAI-licensed insurer partner and share these details for that purpose.</label>
                   <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-ink-soft leading-relaxed">Issuance &amp; payment are activating soon — <strong>no premium is collected now</strong>. This submits your application; the insurer confirms the final premium and issues the policy.</div>
                   {err && <p className="text-xs text-signal-red">{err}</p>}
                   <div className="flex gap-2">

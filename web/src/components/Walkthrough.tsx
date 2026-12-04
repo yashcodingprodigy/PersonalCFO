@@ -12,7 +12,7 @@ const STEPS = [
   { href: '/tax', emoji: '🧾', title: 'Tax', body: 'See exactly how to cut your tax — regime choice, deductions and advance tax, all in plain English.' },
   { href: '/file', emoji: '📄', title: 'File your ITR', body: 'A guided wizard computes your whole return, then either walks you through filing it yourself or hands your CA a ready-to-file pack.' },
   { href: '/invest', emoji: '📈', title: 'Invest', body: 'A personalised plan for where to put your money, matched to your age and risk. Categories, never specific tips.' },
-  { href: '/alerts', emoji: '🔔', title: 'Alerts', body: 'Neodreams keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
+  { href: '/alerts', emoji: '🔔', title: 'Alerts', body: 'NeoDreams keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
   { href: '/dashboard', emoji: '🎉', title: "You're all set!", body: 'Every feature lives in the menu — the ☰ button (top-left) on mobile, the sidebar on desktop. Enjoy!' },
 ];
 

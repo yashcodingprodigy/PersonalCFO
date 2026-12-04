@@ -1,4 +1,4 @@
-// First screen for signed-out users: what Neodreams does, in one breath, then sign in.
+// First screen for signed-out users: what NeoDreams does, in one breath, then sign in.
 import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
@@ -31,7 +31,7 @@ export default function Welcome() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ padding: SP.xl, paddingBottom: 40, flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 22 }}>Neo<Txt noTr style={{ color: C.mint400, fontStyle: 'italic', fontFamily: FONT.display, fontSize: 22 }}>dreams</Txt></Txt>
+          <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 22 }}>Neo<Txt noTr style={{ color: C.mint400, fontStyle: 'italic', fontFamily: FONT.display, fontSize: 22 }}>Dreams</Txt></Txt>
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, padding: 3 }}>
             {(['en', 'hi'] as const).map((l) => (
               <Pressable key={l} onPress={() => setLang(l)} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: lang === l ? C.white : 'transparent' }}>

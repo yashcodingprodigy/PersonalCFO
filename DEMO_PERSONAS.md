@@ -1,4 +1,4 @@
-# Neodreams — Demo Customer Personas (for testing)
+# NeoDreams — Demo Customer Personas (for testing)
 
 15 diverse demo accounts to verify the app across incomes, ages, cities, family
 situations, employment types, debt levels and risk profiles. Each is fully

@@ -1,4 +1,4 @@
-# Neodreams promo v2 — stronger problem, many fast feature scenes, net-worth aftermath, SFX-only audio.
+# NeoDreams promo v2 — stronger problem, many fast feature scenes, net-worth aftermath, SFX-only audio.
 import sys, os, math, subprocess, cairo
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 import render as R
@@ -449,7 +449,7 @@ def main():
                 CLIPS[key] = c
             frame(T); surf.write_to_png(f'p2_{T:05.1f}.png')
         return
-    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/Neodreams-Promo-v2.mp4'
+    outp = '/sessions/blissful-gifted-volta/mnt/outputs/video/NeoDreams-Promo-v2.mp4'
     out = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', '/sessions/blissful-gifted-volta/mnt/outputs/video/sfx.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
                             '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', outp], stdin=subprocess.PIPE)

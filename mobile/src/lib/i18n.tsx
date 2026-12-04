@@ -40,11 +40,11 @@ const D = {
   'vo.tapToTalk': ['Tap to talk', 'बोलने के लिए टैप करें'], 'vo.starting': ['Getting ready…', 'तैयार हो रहा है…'], 'vo.listening': ['Listening…', 'सुन रहा हूँ…'],
   'vo.thinking': ['Thinking…', 'सोच रहा हूँ…'], 'vo.speaking': ['Speaking — tap to interrupt', 'बोल रहा हूँ — रोकने के लिए टैप करें'],
   'vo.didntCatch': ['I didn’t catch that — tap and try again.', 'सुन नहीं पाया — टैप करके फिर बोलिए।'],
-  'vo.denied': ['Microphone access is off. Turn it on in Settings → Neodreams → Microphone.', 'माइक्रोफ़ोन बंद है। Settings → Neodreams → Microphone में चालू करें।'],
+  'vo.denied': ['Microphone access is off. Turn it on in Settings → NeoDreams → Microphone.', 'माइक्रोफ़ोन बंद है। Settings → NeoDreams → Microphone में चालू करें।'],
   'vo.switchChat': ['Switch to chat', 'चैट पर जाएँ'], 'vo.human': ['Natural voice', 'प्राकृतिक आवाज़'], 'vo.device': ['Device voice', 'डिवाइस की आवाज़'],
   'gd.do': ['Do this', 'यह करें'], 'gd.avoid': ['Avoid', 'इनसे बचें'], 'gd.ask': ['Ask a follow-up', 'और पूछें'], 'gd.gotIt': ['Got it, hide', 'ठीक है, हटाएँ'], 'as.addDream': ['Yes, add it', 'हाँ, जोड़ दो'], 'as.changeDream': ['Change something', 'कुछ बदलना है'],
   'set.lang': ['App language', 'ऐप की भाषा'],
-  'login.title': ['Sign in to Neodreams', 'Neodreams में साइन इन करें'], 'login.email': ['Email', 'ईमेल'], 'login.sendCode': ['Send code', 'कोड भेजें'],
+  'login.title': ['Sign in to NeoDreams', 'NeoDreams में साइन इन करें'], 'login.email': ['Email', 'ईमेल'], 'login.sendCode': ['Send code', 'कोड भेजें'],
   'login.code': ['6-digit code', '6 अंकों का कोड'], 'login.verify': ['Verify & continue', 'जाँचें और आगे बढ़ें'], 'login.demo': ['Explore with a demo account', 'डेमो अकाउंट से देखें'],
 } as const;
 export type TKey = keyof typeof D;

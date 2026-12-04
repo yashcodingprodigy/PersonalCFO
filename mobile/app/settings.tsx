@@ -196,7 +196,7 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
         <Label style={{ marginBottom: 4 }}>Security</Label>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
           <Icon name="finger-print" color={C.pine700} />
-          <View style={{ flex: 1 }}><Txt style={{ fontWeight: '600' }}>App lock</Txt><Tiny>{bioAvail ? 'Ask for Face ID / fingerprint when opening Neodreams.' : 'Set up Face ID, fingerprint or a passcode on this phone to use app lock.'}</Tiny></View>
+          <View style={{ flex: 1 }}><Txt style={{ fontWeight: '600' }}>App lock</Txt><Tiny>{bioAvail ? 'Ask for Face ID / fingerprint when opening NeoDreams.' : 'Set up Face ID, fingerprint or a passcode on this phone to use app lock.'}</Tiny></View>
           <Switch value={bio} onValueChange={toggleBio} disabled={!bioAvail} trackColor={{ true: C.mint500 }} accessibilityLabel="App lock" />
         </View>
       </Card>
@@ -214,7 +214,7 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
       </Card>
       <Button kind="secondary" title="Sign out" icon="log-out-outline" onPress={signOut} />
       <Button kind="danger" title="Delete my account" icon="trash-outline" onPress={deleteAccount} />
-      <Disclaimer>Neodreams is a financial education, organisation and tax-preparation tool. It is not a SEBI-registered investment adviser, an insurer or a Chartered Accountant.</Disclaimer>
+      <Disclaimer>NeoDreams is a financial education, organisation and tax-preparation tool. It is not a SEBI-registered investment adviser, an insurer or a Chartered Accountant.</Disclaimer>
     </View>
   );
 }

@@ -1,12 +1,12 @@
-# Neodreams — Complete Product Guide
+# NeoDreams — Complete Product Guide
 
-> A page-by-page, feature-by-feature reference for presenting Neodreams. Every screen, every number, what it means, and exactly how it's calculated. Written so you can explain the app confidently to anyone.
+> A page-by-page, feature-by-feature reference for presenting NeoDreams. Every screen, every number, what it means, and exactly how it's calculated. Written so you can explain the app confidently to anyone.
 
 ---
 
-## 0. What Neodreams is (the one-paragraph pitch)
+## 0. What NeoDreams is (the one-paragraph pitch)
 
-Neodreams is **India's personal-finance operating system** — one app that knows a person's full financial picture (income, spending, savings, investments, loans, insurance, taxes) and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask Neo**, an AI advisor grounded in the user's own numbers. Neodreams is a **financial education, organisation and tax-preparation** tool that **works alongside** the user's Chartered Accountant and advisor — it never claims to replace accountable professional advice. It is **not** a SEBI-registered Investment Adviser, so it only ever gives **category-level** guidance (e.g. "a large-cap index fund"), never a specific stock or scheme.
+NeoDreams is **India's personal-finance operating system** — one app that knows a person's full financial picture (income, spending, savings, investments, loans, insurance, taxes) and tells them exactly what to do next, in beginner-friendly language. The hero feature is **Ask Neo**, an AI advisor grounded in the user's own numbers. NeoDreams is a **financial education, organisation and tax-preparation** tool that **works alongside** the user's Chartered Accountant and advisor — it never claims to replace accountable professional advice. It is **not** a SEBI-registered Investment Adviser, so it only ever gives **category-level** guidance (e.g. "a large-cap index fund"), never a specific stock or scheme.
 
 **Audiences:** working professionals AND students (~19–23). The app adapts (no insurance/tax pressure for students, "start small" investing framing).
 
@@ -67,7 +67,7 @@ Each page below follows the same structure: **Purpose → What's on it → The i
 - **Money Health Score** — the weighted six-dimension average from §1 (full formulas in §3.4 and §3.8). Shown as a 0–100 gauge with a colour band (red ≤40, amber ≤65, teal ≤85, green >85) and the change since last month.
 - **"Your N-year opportunity"** — two numbers side by side:
   - **"If nothing changes"** = your net worth projected forward assuming you keep investing **exactly what you invest today** (your current monthly SIP; if unknown, a modest ~10% of take-home), compounding at your risk-based rate (7/9/11%).
-  - **"With Neodreams"** = the same, but assuming you invest the standard target of **~25% of take-home**, stepped up 10% a year, at the same return rate.
+  - **"With NeoDreams"** = the same, but assuming you invest the standard target of **~25% of take-home**, stepped up 10% a year, at the same return rate.
   - The **+₹ uplift** is the difference. A **risk toggle (Cautious / Balanced / Aggressive)** sits on the card — changing it re-projects instantly and updates your risk setting everywhere. A disclaimer states these are illustrations, nominal (before ~6% inflation), not guarantees.
   - *Basis:* future-value compounding of a starting corpus plus a monthly contribution; horizons 5/10/20 years. This was deliberately made realistic — the baseline reflects actual behaviour, not an assumption that every spare rupee is already invested.
 
@@ -310,7 +310,7 @@ Each rupee figure is derived from your actual inputs (income, balances, limits) 
 
 **Purpose:** subscription tiers and upgrade.
 
-**What's on it:** three plans — **Starter (₹299)**, **CFO (₹699, most popular)**, **Family (₹1,199)** — with feature lists, a soft paywall ("upgrade" banners on premium features), and a **"Welcome to Neodreams Plus"** modal after subscribing. Paid users get a **"Plus" badge** on the logo and the upgrade prompts disappear.
+**What's on it:** three plans — **Starter (₹299)**, **CFO (₹699, most popular)**, **Family (₹1,199)** — with feature lists, a soft paywall ("upgrade" banners on premium features), and a **"Welcome to NeoDreams Plus"** modal after subscribing. Paid users get a **"Plus" badge** on the logo and the upgrade prompts disappear.
 
 **The information & its use:** the value ladder. Starter = get organised (score + a few actions/questions). CFO/Family = the recurring value (unlimited Ask Neo, full tax engine, complete insurance analysis, proactive alerts, document vault, advisor call). Positioning: "a private CFO in your pocket — plus everything your CA needs, ready to hand over."
 

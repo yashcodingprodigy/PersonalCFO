@@ -243,7 +243,7 @@ function Checkout({ plan, category, cover, addOns, onClose }: any) {
         <Input label="Date of birth" value={form.dob} onChangeText={(v) => setForm({ ...form, dob: v })} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" />
         <Input label="Mobile" value={form.mobile} onChangeText={(v) => setForm({ ...form, mobile: v })} keyboardType="phone-pad" />
         <Input label="Email" value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} keyboardType="email-address" autoCapitalize="none" />
-        <Check checked={consent} onChange={setConsent}><Small>I’d like Neodreams to arrange this policy through its IRDAI-licensed insurance partner and share these details with them for a quote and KYC.</Small></Check>
+        <Check checked={consent} onChange={setConsent}><Small>I’d like NeoDreams to arrange this policy through its IRDAI-licensed insurance partner and share these details with them for a quote and KYC.</Small></Check>
         <Card style={{ backgroundColor: '#FBF0DF', marginTop: 8 }}><Tiny style={{ color: C.inkSoft }}>Issuance & payment are activating soon — no premium is collected now. This submits your application; the insurer confirms the final premium and terms.</Tiny></Card>
         {err ? <Small style={{ color: C.red, marginTop: 8 }}>{err}</Small> : null}
         <Button title="Continue with our licensed partner" style={{ marginTop: SP.md }} onPress={submit} loading={busy} disabled={!consent || !form.name} />

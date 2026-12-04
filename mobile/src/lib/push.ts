@@ -11,7 +11,7 @@ export async function registerPush() {
   if (done || process.env.EXPO_PUBLIC_PUSH_ENABLED !== '1' || !Device.isDevice) return;
   done = true;
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', { name: 'Neodreams', importance: Notifications.AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync('default', { name: 'NeoDreams', importance: Notifications.AndroidImportance.DEFAULT });
   }
   const cur = await Notifications.getPermissionsAsync();
   const perm = cur.granted ? cur : await Notifications.requestPermissionsAsync();

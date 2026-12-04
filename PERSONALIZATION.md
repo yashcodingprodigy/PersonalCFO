@@ -1,6 +1,6 @@
-# Neodreams — Hyper-Personalization Architecture
+# NeoDreams — Hyper-Personalization Architecture
 
-> How Neodreams becomes a true *personal financial officer* — tailoring guidance to each user's life
+> How NeoDreams becomes a true *personal financial officer* — tailoring guidance to each user's life
 > stage, goals, occupation, employer benefits and government schemes — while keeping the experience
 > simple. Companion to `WORKFLOW.md` / `DECISIONS.md`. Last updated: Aug 2026 (initial spec).
 
@@ -27,7 +27,7 @@ Hyper-personalization *feels like simplicity* because it strips away everything 
 | 5 · Behavioural / spend | real lifestyle, commitments, recurring | statement analysis | ✅ built |
 
 **Layers 1 & 5 are table-stakes** (any dataset has them). **Layer 4 is the differentiator and the moat** —
-no dataset contains it; Neodreams must capture it per-user. (We confirmed this on the Kaggle set: it has
+no dataset contains it; NeoDreams must capture it per-user. (We confirmed this on the Kaggle set: it has
 age/income/debt/credit/spend but *nothing* occupational, benefit- or scheme-related.)
 
 ---
@@ -106,7 +106,7 @@ Every benefit fact carries **what it affects** (`affects[]`) so engines know to 
 
 ### 3.3 The AI capture flow (how the long tail gets in — simply)
 
-This is the elegant part: **the user just tells Neodreams once, in plain language, and it's remembered and applied everywhere.**
+This is the elegant part: **the user just tells NeoDreams once, in plain language, and it's remembered and applied everywhere.**
 
 1. **Detect** — `cfo-ai.ts` (Ask Neo) and onboarding notice a life-stage/context gap and **ask the right question**:
    *"You're 55 and thinking about settling down — do you have employer pension/NPS/gratuity? Any special insurance from work?"*
@@ -119,7 +119,7 @@ This is the elegant part: **the user just tells Neodreams once, in plain languag
 
 ### 3.4 The Schemes & Benefits Knowledge Base (proactive personalization + data moat)
 
-A curated, growing RAG library so Neodreams can *proactively* surface relevant opportunities the user
+A curated, growing RAG library so NeoDreams can *proactively* surface relevant opportunities the user
 didn't mention. Entries map an opportunity to **eligibility signals** (age / gender / income / occupation /
 sector / employment_nature / state):
 
@@ -150,7 +150,7 @@ derived five data personas and an income-tier × life-stage benchmark grid:
 (₹8L income, high spend, low debt), Young-starter (~29, ₹4.7L), Debt-free-saver (~46, ₹0 debt, 786 credit),
 Constrained-pre-retiree (~58, low income, 659 credit).
 
-**Peer-benchmark grid** (median debt by income tier × life stage) — the shape Neodreams uses for "people your
+**Peer-benchmark grid** (median debt by income tier × life stage) — the shape NeoDreams uses for "people your
 age and income typically…" comparisons. *(Full numbers in the analysis output / the segmentation artifact.)*
 
 **Honest caveat:** this particular dataset is fairly **synthetic and uniform across life stages** (income/credit/spend

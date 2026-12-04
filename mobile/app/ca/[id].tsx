@@ -117,7 +117,7 @@ function Checklist({ id }: { id: string }) {
   );
 }
 
-// CA document requests + one-tap ITR pack (D-71): Neodreams sends what it already holds; reports what's missing.
+// CA document requests + one-tap ITR pack (D-71): NeoDreams sends what it already holds; reports what's missing.
 function Requests({ id, onDone }: { id: string; onDone: () => void }) {
   const reqs = useApi<any[]>(`/user/ca/links/${id}/requests`);
   const [busy, setBusy] = useState(''); const [msg, setMsg] = useState('');
@@ -128,7 +128,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
   }
   async function pack() {
     setBusy('pack'); setMsg('');
-    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in Neodreams yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
+    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in NeoDreams yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
   }
   return (
     <View style={{ paddingHorizontal: SP.lg, gap: 8 }}>

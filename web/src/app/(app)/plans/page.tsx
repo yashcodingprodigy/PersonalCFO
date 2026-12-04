@@ -102,7 +102,7 @@ function Plans() {
               : access.reason === 'demo' ? 'Demo account — full access.'
               : access.reason === 'granted' ? `Access active${access.until ? ` until ${new Date(access.until).toLocaleDateString('en-IN')}` : ''}.`
               : 'Your subscription is active. Thank you!'
-            : 'Neodreams is a paid service — no ads, and your data is never sold. Cancel anytime.'}
+            : 'NeoDreams is a paid service — no ads, and your data is never sold. Cancel anytime.'}
         </p>
       </div>
 
@@ -150,8 +150,8 @@ function Plans() {
 
       {/* Employer package */}
       <section className="card p-6">
-        <h2 className="font-bold">Does your company give Neodreams as a benefit?</h2>
-        <p className="text-sm text-ink-soft mt-1">Verify your work email. If your company pays for Neodreams, you’re in for free; if it’s a partner, you get the employee price.</p>
+        <h2 className="font-bold">Does your company give NeoDreams as a benefit?</h2>
+        <p className="text-sm text-ink-soft mt-1">Verify your work email. If your company pays for NeoDreams, you’re in for free; if it’s a partner, you get the employee price.</p>
         {access?.employer ? (
           <p className="mt-3 text-sm text-pine-800">✓ Verified with <strong>{access.employer.name}</strong> — {access.employer.sponsored ? 'company-paid plan' : `${access.employer.discount_pct}% employee price`}.</p>
         ) : !wSent ? (
@@ -167,7 +167,7 @@ function Plans() {
           </form>
         )}
         {wMsg && <p className="text-sm text-ink-soft mt-2">{wMsg}</p>}
-        <p className="text-[11px] text-ink-faint mt-3">HR or founders: want Neodreams as a joiner benefit for your team? Write to us from your company email.</p>
+        <p className="text-[11px] text-ink-faint mt-3">HR or founders: want NeoDreams as a joiner benefit for your team? Write to us from your company email.</p>
       </section>
 
       {sub?.subscription?.status === 'active' && (

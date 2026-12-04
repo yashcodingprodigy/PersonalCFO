@@ -101,7 +101,7 @@ check('WhatsApp text: dream, amount, date, link and the invite to get the app', 
   const s = { firstName: 'Riya', dream: 'Bali trip', target: 1_50_000_00, date: '2027-03', monthly: 12_500_00, progressPct: 20, status: 'on_track', createdAt: '' };
   const t = shareText(s, 'https://paywatch.in/share?t=abc', 'en');
   assert.ok(t.includes('Bali trip') && t.includes('₹1,50,000') && t.includes('Mar 2027') && t.includes('₹12,500'));
-  assert.ok(t.includes('https://paywatch.in/share?t=abc') && /get Neodreams/.test(t));
+  assert.ok(t.includes('https://paywatch.in/share?t=abc') && /get NeoDreams/.test(t));
   assert.ok(!/income|salary/i.test(t));
   assert.ok(/डाउनलोड/.test(shareText(s, 'u', 'hi')));
   assert.strictEqual(prettyMonth('2027-03', 'hi'), 'मार्च 2027');

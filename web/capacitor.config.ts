@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'in.neodreams.app',
-  appName: 'Neodreams',
+  appName: 'NeoDreams',
   webDir: 'out',
   backgroundColor: '#07211D',
   ios: { backgroundColor: '#07211D', contentInset: 'always' },

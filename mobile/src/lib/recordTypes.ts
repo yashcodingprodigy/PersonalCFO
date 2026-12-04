@@ -1,4 +1,4 @@
-// The recurring documents Neodreams collects each month (same list as the web app).
+// The recurring documents NeoDreams collects each month (same list as the web app).
 export type DocType = {
   type: string; icon: string; label: string; sub: string;
   formats: string[]; cadence: string; category: string; salary?: 'monthly' | 'annual';

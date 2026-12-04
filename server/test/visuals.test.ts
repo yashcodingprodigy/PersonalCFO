@@ -43,7 +43,7 @@ check('ordinary questions don’t trigger visuals; dream talk does', () => {
   assert.equal(looksLikeDreamTalk('how much does a goa trip cost?', null), true);
 });
 
-check('afford questions with no price still get priced from Neodreams’ table (every dream fits)', () => {
+check('afford questions with no price still get priced from NeoDreams’ table (every dream fits)', () => {
   const a = parseAffordIntent('can I afford hair transplant in Turkey')!;
   assert(a && a.amount === 0 && a.label === 'a hair transplant', JSON.stringify(a));
   const g = tableGuide('can I afford hair transplant in Turkey')!;

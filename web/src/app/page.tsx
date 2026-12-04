@@ -27,7 +27,7 @@ const COPY = {
     nav: { how: 'How it works', bg: 'What it handles', pricing: 'Pricing', signin: 'Sign in', open: 'Open my app' },
     kicker: 'Your money brain',
     h1a: 'Tell us your dreams.', h1b: 'We’ll handle the money.',
-    sub: 'Neodreams turns every dream — a trip, a laptop, your parents’ health cover, your own café — into a plan with a date. Tax, insurance and investing are handled quietly in the background.',
+    sub: 'NeoDreams turns every dream — a trip, a laptop, your parents’ health cover, your own café — into a plan with a date. Tax, insurance and investing are handled quietly in the background.',
     cta: 'Start free →', cta2: 'See how it works', small: 'No card · English & हिंदी · talk or type',
     trust: ['Bank-grade encryption', 'DPDP-ready', 'SEBI-compliant education', 'Works alongside your CA'],
     sayK: 'Just say it', sayH: 'Say it like you’d tell a friend.',
@@ -75,7 +75,7 @@ const COPY = {
     nav: { how: 'कैसे काम करता है', bg: 'क्या-क्या संभालता है', pricing: 'कीमत', signin: 'साइन इन', open: 'मेरा ऐप खोलें' },
     kicker: 'आपका मनी ब्रेन',
     h1a: 'अपने सपने बताइए।', h1b: 'पैसों का इंतज़ाम हम करेंगे।',
-    sub: 'Neodreams हर सपने को — एक ट्रिप, लैपटॉप, माता-पिता का हेल्थ कवर, आपका अपना कैफ़े — तारीख़ वाले प्लान में बदल देता है। टैक्स, इंश्योरेंस और निवेश पीछे से चुपचाप संभलते रहते हैं।',
+    sub: 'NeoDreams हर सपने को — एक ट्रिप, लैपटॉप, माता-पिता का हेल्थ कवर, आपका अपना कैफ़े — तारीख़ वाले प्लान में बदल देता है। टैक्स, इंश्योरेंस और निवेश पीछे से चुपचाप संभलते रहते हैं।',
     cta: 'मुफ़्त शुरू करें →', cta2: 'देखें कैसे काम करता है', small: 'कार्ड की ज़रूरत नहीं · English और हिंदी · बोलिए या लिखिए',
     trust: ['बैंक-स्तर एन्क्रिप्शन', 'DPDP के अनुरूप', 'SEBI-अनुरूप शिक्षा', 'आपके CA के साथ काम करता है'],
     sayK: 'बस बोल दीजिए', sayH: 'जैसे दोस्त को बताते हैं, वैसे ही बताइए।',
@@ -240,7 +240,7 @@ export default function Landing() {
       {/* Nav */}
       <header className={`fixed top-0 inset-x-0 z-50 transition-all ${scrolled ? 'bg-pine-950/80 backdrop-blur-md border-b border-white/10' : ''}`}>
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="Neodreams home" className="transition-opacity hover:opacity-80"><Wordmark dark /></Link>
+          <Link href="/" aria-label="NeoDreams home" className="transition-opacity hover:opacity-80"><Wordmark dark /></Link>
           <nav className="flex items-center gap-5 text-sm text-white/70">
             <a href="#how" className="hover:text-white transition-colors hidden md:block">{c.nav.how}</a>
             <a href="#background" className="hover:text-white transition-colors hidden md:block">{c.nav.bg}</a>
@@ -457,8 +457,8 @@ export default function Landing() {
       <footer className="bg-pine-950 text-white/50 text-xs border-t border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8">
           <div>
-            <Link href="/" aria-label="Neodreams home"><LogoMark size={28} /></Link>
-            <p className="mt-4 max-w-md leading-relaxed">Neodreams · {c.footer}</p>
+            <Link href="/" aria-label="NeoDreams home"><LogoMark size={28} /></Link>
+            <p className="mt-4 max-w-md leading-relaxed">NeoDreams · {c.footer}</p>
           </div>
           <div className="flex gap-12 md:justify-end">
             <div className="space-y-2 flex flex-col">
@@ -474,7 +474,7 @@ export default function Landing() {
             </div>
           </div>
         </div>
-        <div className="border-t border-white/10 py-4 text-center">© {new Date().getFullYear()} Neodreams</div>
+        <div className="border-t border-white/10 py-4 text-center">© {new Date().getFullYear()} NeoDreams</div>
       </footer>
     </main>
   );

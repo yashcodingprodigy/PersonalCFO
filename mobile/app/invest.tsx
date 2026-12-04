@@ -115,7 +115,7 @@ export default function Invest() {
 
       <Section title="How to actually start"><Card><Bullets items={g.startSteps.map((s: string, i: number) => `${i + 1}. ${s}`)} mark="" /></Card></Section>
       <Section title="Keeping it healthy"><Card><Bullets items={g.rebalanceNotes} /></Card></Section>
-      <Disclaimer>{g.disclaimer || 'Educational guidance on fund categories — not investment advice. Neodreams does not recommend specific securities or schemes.'}</Disclaimer>
+      <Disclaimer>{g.disclaimer || 'Educational guidance on fund categories — not investment advice. NeoDreams does not recommend specific securities or schemes.'}</Disclaimer>
     </Screen>
   );
 }

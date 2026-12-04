@@ -122,6 +122,6 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 app.listen(config.port, () => {
-  console.log(`Neodreams API listening on :${config.port} (${config.env})`);
+  console.log(`NeoDreams API listening on :${config.port} (${config.env})`);
   console.log(`  SMS: ${config.smsProvider} · Billing: ${config.billingProvider} · AA: ${config.aaProvider} · AI: ${config.anthropicApiKey ? 'claude' : 'rules-engine'}`);
 });

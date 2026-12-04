@@ -7,17 +7,17 @@ export default function Disclosures() {
       <h1>Regulatory Disclosures</h1>
       <p>Last updated: June 2026</p>
 
-      <h2>What Neodreams is</h2>
+      <h2>What NeoDreams is</h2>
       <p>
-        Neodreams is a financial education, organisation and planning tool. We consolidate the financial
+        NeoDreams is a financial education, organisation and planning tool. We consolidate the financial
         data you already own, calculate scores and gaps using publicly available financial planning standards,
         and suggest categories of action — such as &ldquo;increase your term insurance cover&rdquo; or
         &ldquo;use your remaining Section 80C limit&rdquo;.
       </p>
 
-      <h2>What Neodreams is not</h2>
+      <h2>What NeoDreams is not</h2>
       <p>
-        Neodreams is <strong>not</strong> a SEBI-registered Investment Adviser (RIA), research analyst,
+        NeoDreams is <strong>not</strong> a SEBI-registered Investment Adviser (RIA), research analyst,
         stock broker, or portfolio manager. We do not recommend specific securities, stocks, or mutual fund
         schemes, and our AI assistant is technically prevented from doing so. Nothing in the app constitutes
         investment advice under the SEBI (Investment Advisers) Regulations, 2013. For personalised investment
@@ -26,7 +26,7 @@ export default function Disclosures() {
 
       <h2>Tax preparation and filing</h2>
       <p>
-        Neodreams helps you <strong>prepare and compute</strong> your income-tax return, picks the applicable
+        NeoDreams helps you <strong>prepare and compute</strong> your income-tax return, picks the applicable
         ITR form, and guides you to <strong>file it yourself</strong> on the official Income Tax Department
         portal. We are <strong>not</strong> Chartered Accountants and do not file returns on your behalf;
         one-click e-filing from within the app would require registration as an e-Return Intermediary (ERI),
@@ -48,7 +48,7 @@ export default function Disclosures() {
 
       <h2>How we earn money</h2>
       <p>
-        Neodreams earns only from your subscription. We do not take commissions, referral fees or any other payment
+        NeoDreams earns only from your subscription. We do not take commissions, referral fees or any other payment
         from insurers, fund houses, brokers, lenders or anyone else whose products we discuss, so nothing we show you
         is shaped by what we would earn. Where we point you to a product, it is to a direct (no-commission) option or
         to the provider&apos;s own website.

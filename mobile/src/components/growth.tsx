@@ -124,7 +124,7 @@ export function WorkEmailVerify() {
   async function verify() { setBusy(true); setMsg(''); try { const r = await post<any>('/billing/work-email/verify', { email, otp }); setMsg(r.message); await refreshMe(); } catch (e: any) { setMsg(e.message); } finally { setBusy(false); } }
   return (
     <Card tone="paper">
-      <H3 style={{ fontSize: 15 }}>Does your company give Neodreams as a benefit?</H3>
+      <H3 style={{ fontSize: 15 }}>Does your company give NeoDreams as a benefit?</H3>
       <Small style={{ marginTop: 4 }}>Verify your work email. If your company pays, you’re in; if it’s a partner, you get the employee price.</Small>
       <View style={{ marginTop: 10, gap: 8 }}>
         {!sent ? (

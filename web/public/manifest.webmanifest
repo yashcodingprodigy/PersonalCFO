@@ -1,7 +1,7 @@
 {
-  "name": "Neodreams",
-  "short_name": "Neodreams",
-  "description": "Every dream, a plan. Neodreams turns your dreams into dated plans and handles the money work in the background.",
+  "name": "NeoDreams",
+  "short_name": "NeoDreams",
+  "description": "Every dream, a plan. NeoDreams turns your dreams into dated plans and handles the money work in the background.",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#07211D",

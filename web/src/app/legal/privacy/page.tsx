@@ -25,7 +25,7 @@ export default function Privacy() {
 
       <h2>Service providers we use</h2>
       <p>
-        To run Neodreams we rely on a small number of processors that handle data strictly on our instructions:
+        To run NeoDreams we rely on a small number of processors that handle data strictly on our instructions:
         application hosting (Railway); database and encrypted file storage (Supabase, India region); AI answers and
         document reading (Anthropic — the text needed for your question or document is sent for processing and is
         not used to train their models); voice (ElevenLabs and Sarvam AI, only when you use voice); email (Resend);
@@ -37,7 +37,7 @@ export default function Privacy() {
 
       <h2>Where your data lives</h2>
       <p>
-        Neodreams runs on managed cloud infrastructure (Railway). Your data is encrypted in transit (HTTPS/TLS) and
+        NeoDreams runs on managed cloud infrastructure (Railway). Your data is encrypted in transit (HTTPS/TLS) and
         at rest by our hosting and database providers. Depending on the hosting region in use, some processing may
         occur on servers outside India; where that happens it is done under the safeguards permitted by the DPDP
         Act. We are working toward an India-region deployment for full data residency. Passwords are not used
@@ -46,7 +46,7 @@ export default function Privacy() {
 
       <h2>Children</h2>
       <p>
-        Neodreams is intended for users aged 18 and above. If you are under 18, a parent or guardian must set up and
+        NeoDreams is intended for users aged 18 and above. If you are under 18, a parent or guardian must set up and
         consent to the account on your behalf; we record that consent at sign-up. We do not knowingly process a
         minor&apos;s data without verifiable parental consent.
       </p>
