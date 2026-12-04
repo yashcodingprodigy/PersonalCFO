@@ -465,6 +465,13 @@ on keeping bank-data fetches sparing. **Until the RIA certificate is granted, th
 personalised investment advice). Benefit: a clean trust story — "we only earn from you". Legal copy updated (privacy,
 disclosures, mobile). *Not legal advice — confirm the RIA set-up and insurance hand-off wording with a SEBI lawyer.*
 
+**D-77  Investor day = not raising; value-based pricing PROPOSED (not in code yet) — Dec 2026.** Context: name
+"Neodream Technologies Pvt Ltd" approved by CRC/MCA, incorporation starting; "Neodreams" trademark looks free in classes
+9/36/42 (file after incorporation); no team/advisers yet; CA says book value ≈ 0 and suggested ₹50L post-money. Decision:
+**don't raise at the 14 Dec cohort investor day** — show the demo + research + plan, ask for introductions (advisers,
+employer pilots), target a pre-seed ~mid-2027 after incorporation, SEBI RIA and ~100 paying founding members; avoid
+small cheques at low prices (₹10L for 20%). **Pricing v2 (Yash's structure, 3 Dec; pending implementation, `config.PLANS` unchanged):** **Plan ₹249/mo or ₹1,999/yr** (no voice; chat + AI document reads capped) · **Pro ₹399/mo or ₹3,499/yr** (Plan + voice assistant EN/HI + unlimited chat/doc reading under a fair-use cap ~200 voice replies/mo + auto sync when live) · **Student ₹100/mo or ₹799/yr** (Plan features, verified) · **Enterprise = custom per-seat quote** (joiner benefit; model assumes ~₹1,400/seat). Pro raised from Yash's "a little higher" to ₹3,499 because at ₹2,999 a Pro user kept less than a Plan user (₹1,241 vs ₹1,407) due to voice cost. Keep the 30-day money-back guarantee; no founding/struck prices. Supersedes v1 (₹1,499 Plan / ₹999 founding / Pro ₹2,999). Model (`Neodreams-Financial-Model.xlsx`, base case incl. a price penalty of CAC +30% and churn +5 pts): Plan yearly keeps ~₹1,407/user/yr (v1 ₹855); blended LTV/CAC ~5x; Y5 net revenue ~₹22.7 Cr, gross margin ~74%, break-even Y4, ~₹1.3 Cr needed before break-even (v1: ₹18.4 Cr, Y5, ₹3.0 Cr). Risk: ₹1,999 is above the survey's "too expensive" point (~₹1,500) → test ₹1,999 vs ₹1,499 with real money; switch English TTS to a cheaper model (at ₹2.7/reply the need rises to ₹1.83 Cr). Prep doc (Claude Doc): https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5
+
 ---
 
 ## E. Reversals / revisits log

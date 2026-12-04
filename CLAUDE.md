@@ -10,7 +10,7 @@ analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-76). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-77). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** PayWatch is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -738,6 +738,19 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 ## 12. Company, brand, outreach & founder admin (Nov 2026)
 
 > Non-code context. None of this is legal advice — the family CA (and a lawyer for SEBI/IP questions) has the final word.
+
+### 12.0 Status (3 Dec 2026, D-77)
+- **Name approved by CRC/MCA:** Neodream Technologies Pvt Ltd; incorporation starting via the family CA. **"Neodreams"
+  trademark looks free** in classes 9/36/42 → file in the company's name after incorporation (formal search first).
+- **14 Dec cohort investor day = NOT raising.** Show demo + research + plan; ask for introductions (advisers, employer
+  pilots). Pre-seed target ~mid-2027 after incorporation + SEBI RIA + ~100 paying founding members.
+- **Pricing v2 (D-77, Yash's structure; NOT in code yet — `config.PLANS` still D-73):** Plan ₹249/mo · ₹1,999/yr (no voice,
+  capped chat/doc reads) · Pro ₹399/mo · ₹3,499/yr (+ voice EN/HI, unlimited AI under fair use) · Student ₹100/mo · ₹799/yr ·
+  Enterprise custom per-seat quote · 30-day money-back guarantee. Model `Neodreams-Financial-Model.xlsx` (project root;
+  Inputs → Compare/Projection/Unit economics/Valuation/Cap table; scenario Inputs!C4; price penalty Inputs!C56:C57; voice
+  cost Inputs!C37:C38). Base: Y5 ₹22.7 Cr net revenue, break-even Y4, ~₹1.3 Cr needed. Prep doc:
+  https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5 (pricing, unit economics, 5-yr projection,
+  EBITDA/cap table/valuation/SAFE basics, negotiation, moat/beachhead, GTM & funnels, cohort checklist, CA agenda).
 
 ### 12.1 Incorporation — Neodream Technologies Private Limited (D-62…D-65)
 - **Name:** **Neodream Technologies Private Limited** (option 1), **Neobud Technologies Private Limited** (option 2).
