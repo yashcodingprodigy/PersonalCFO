@@ -1,0 +1,385 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Manrope:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root{--pine950:#07211D;--pine900:#0B2F2A;--pine800:#10403A;--pine700:#16544B;--mint:#2FBC9B;--mint300:#83DEC7;--mint100:#DFF5EE;
+--paper:#F7F5F0;--ink:#1A2421;--soft:#48544F;--faint:#7C8782;--red:#E5484D;--amber:#F5A524}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;overflow:hidden}
+body{font-family:Manrope,'DejaVu Sans',sans-serif;color:#fff;position:relative}
+.serif{font-family:Fraunces,Georgia,serif}
+.it{font-style:italic}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--pine900),var(--pine950))}
+.blob{position:absolute;border-radius:50%;filter:blur(calc(var(--u)*70px))}
+.abs{position:absolute}
+.card{background:#fff;color:var(--ink);border-radius:calc(var(--u)*28px);box-shadow:0 calc(var(--u)*24px) calc(var(--u)*60px) rgba(0,0,0,.35)}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*24px);backdrop-filter:blur(8px)}
+.eyebrow{font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--mint300)}
+.chip{display:inline-flex;align-items:center;gap:.4em;border-radius:999px;font-weight:700}
+.word{display:inline-block;will-change:transform,opacity}
+.cap{position:absolute;left:0;right:0;text-align:center}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(4,16,14,.78) 100%)}
+.shadeT{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,0) 55%,rgba(4,16,14,.6) 100%)}
+.ring{transform:rotate(-90deg)}
+.flip{perspective:calc(var(--u)*1800px)}
+.flipin{position:relative;transform-style:preserve-3d;width:100%;height:100%}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:calc(var(--u)*30px);overflow:hidden}
+.back{transform:rotateY(180deg)}
+.bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--mint300))}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+// ---------- setup ----------
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w')||1920), H = +(Q.get('h')||1080);
+const PORT = H > W;
+const U = PORT ? W/1080 : H/1080;          // 1 design px
+document.documentElement.style.setProperty('--u', U);
+document.body.style.width = W+'px'; document.body.style.height = H+'px';
+const px = v => (v*U)+'px';
+const root = document.getElementById('root');
+root.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px`;
+// keep one corner pixel transparent so every captured PNG stays RGBA (mixed RGB/RGBA frames break the ffmpeg overlay)
+root.style.clipPath = 'polygon(0 0,100% 0,100% calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) 100%,0 100%)';
+
+// ---------- easing ----------
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const prog=(t,t0,d)=>d>0?clamp((t-t0)/d):(t>=t0?1:0);
+const eo=p=>p>=1?1:1-Math.pow(2,-10*p);
+const ec=p=>1-Math.pow(1-p,3);
+const eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const eob=(p,s=1.7)=>{p-=1;return p*p*((s+1)*p+s)+1};
+const lerp=(a,b,p)=>a+(b-a)*p;
+const inr=n=>{n=Math.round(n);const s=String(n);if(s.length<=3)return s;let h=s.slice(0,-3),t=s.slice(-3),parts=[];while(h.length>2){parts.unshift(h.slice(-2));h=h.slice(0,-2)}if(h)parts.unshift(h);return parts.join(',')+','+t};
+
+function el(tag, css, html, parent){const e=document.createElement(tag);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;(parent||root).appendChild(e);return e}
+function st(e,o,y=0,x=0,s=1,r=0){e.style.opacity=o;e.style.transform=`translate(${px(x)},${px(y)}) scale(${s}) rotate(${r}deg)`}
+// kinetic headline: words rise in with stagger
+function words(parent, parts, css){ // parts: [[text, cls]]
+  const box=el('div',css,'',parent); const ws=[];
+  parts.forEach(([t,c])=>t.split(' ').forEach(w=>{const s=el('span','', w, box); s.className='word '+(c||''); ws.push(s); box.appendChild(document.createTextNode(' '));}));
+  return {box,ws};
+}
+function animWords(k,lt,start,stg=.06,dur=.55,outAt=null){k.ws.forEach((w,i)=>{const p=eo(prog(lt,start+i*stg,dur));let a=p;if(outAt!=null)a*=1-eio(prog(lt,outAt+i*.02,.3));st(w,a,40*(1-p));});}
+
+const ICON = {
+ plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',
+ news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+ flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.6 1.4 1.5 2.3 2.5 2.8z"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6"/></svg>',
+ rupee:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3c6.67 0 6.67-10 0-10"/></svg>',
+};
+function ico(name,size,color){return `<span style="display:inline-flex;width:${px(size)};height:${px(size)};color:${color}">${ICON[name]}</span>`}
+
+function aurora(parent){
+  const bg=el('div','', '', parent); bg.className='bg';
+  const b1=el('div',`width:${px(900)};height:${px(900)};background:rgba(47,188,155,.28);left:-10%;top:-20%`,'',bg); b1.className='blob';
+  const b2=el('div',`width:${px(1000)};height:${px(1000)};background:rgba(37,130,116,.32);right:-15%;bottom:-30%`,'',bg); b2.className='blob';
+  const b3=el('div',`width:${px(600)};height:${px(600)};background:rgba(131,222,199,.14);right:12%;top:-12%`,'',bg); b3.className='blob';
+  return t=>{st(b1,1,Math.cos(t*.5)*60,Math.sin(t*.6)*90);st(b2,1,Math.sin(t*.4)*70,Math.cos(t*.5)*80);st(b3,1,Math.cos(t*.7)*50,Math.sin(t*.3)*60)};
+}
+function logoSvg(size){
+  return `<svg width="${px(size)}" height="${px(size)}" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#2FBC9B"/>
+  <rect class="lb" x="21.5" y="50" width="15" height="26" rx="4.5" fill="#0B2F2A"/><rect class="lb" x="42.5" y="36" width="15" height="40" rx="4.5" fill="#0B2F2A"/><rect class="lb" x="63.5" y="22" width="15" height="54" rx="4.5" fill="#0B2F2A"/></svg>`;
+}
+function wordmarkHTML(size,color='#fff'){
+  return `<span style="font-family:Manrope;font-weight:800;letter-spacing:-.02em;font-size:${px(size)};color:${color}">Neo</span><span class="serif it" style="font-weight:500;font-size:${px(size*1.04)};color:var(--mint300)">Dreams</span>`;
+}
+
+// ================= SCENES =================
+const SC = [];
+function scene(id,type,dur,build){SC.push({id,type,dur,build});}
+const P = PORT;
+
+// Clip caption helper (bottom caption over a real-life shot)
+function clipCaption(s, parts, opt={}){
+  const shade=el('div','','',s.node); shade.className='shade';
+  const size = opt.size || (P?78:72);
+  const k=words(s.node, parts, `position:absolute;left:${px(P?70:120)};right:${px(P?70:120)};bottom:${px(P?300:110)};font-size:${px(size)};line-height:1.08;text-align:${P?'center':'left'};font-weight:600`);
+  return (lt,dur)=>{shade.style.opacity=clamp(lt/.4);animWords(k,lt,opt.at||.25,.07,.6,dur-.35)};
+}
+
+// 1. Night worry — clip
+scene('c_night','clip',2.8,s=>{
+  const k=words(s.node,[['Everyone','serif'],['has','serif'],['a','serif'],['dream.','serif it']],`position:absolute;left:0;right:0;bottom:${px(P?360:120)};text-align:center;font-size:${px(P?96:84)};font-weight:500`);
+  const shade=el('div','','',s.node); shade.className='shade'; s.node.prepend(shade);
+  return (lt,dur)=>{shade.style.opacity=clamp(lt/.5);animWords(k,lt,.5,.12,.7,dur-.35)};
+});
+
+// 2. Someday — dream cards fade to grey
+scene('u_someday','ui',6.8,s=>{
+  const A=aurora(s.node);
+  const dreams=[['plane','Bali trip','₹1,20,000'],['home','Own home','₹45,00,000'],['heart',"Parents' health cover",'₹25,000 / yr']];
+  const cards=dreams.map((d,i)=>{
+    const c=el('div',`position:absolute;width:${px(P?760:540)};padding:${px(30)};display:flex;align-items:center;gap:${px(24)}`,`
+      <div style="width:${px(86)};height:${px(86)};border-radius:${px(24)};background:var(--mint100);display:flex;align-items:center;justify-content:center">${ico(d[0],46,'#16544B')}</div>
+      <div><div style="font-weight:800;font-size:${px(36)}">${d[1]}</div><div style="font-size:${px(26)};color:var(--faint);font-weight:600;margin-top:${px(4)}">${d[2]}</div></div>
+      <div class="stamp serif it" style="margin-left:auto;font-size:${px(34)};color:var(--faint);opacity:0">someday…</div>`,s.node);
+    c.className='card';
+    if(P){c.style.left=px(160);c.style.top=px(560+i*230);} else {c.style.left=px(90+i*590);c.style.top=px(460);}
+    return c;
+  });
+  const qs=['Old or new tax regime?','SIP or FD?','Do I need insurance?','Can I afford it?','Which ITR form?','Am I saving enough?'];
+  const qn=qs.map((q,i)=>{const e=el('div',`position:absolute;font-size:${px(26)};font-weight:700;padding:${px(12)} ${px(22)};color:rgba(255,255,255,.75)`,q,s.node);e.className='glass';
+    const spots=P?[[90,380],[600,330],[120,1340],[560,1420],[200,1560],[640,1250]]:[[110,250],[1350,230],[200,820],[1250,830],[760,150],[820,880]];
+    e.style.left=px(spots[i][0]);e.style.top=px(spots[i][1]);return e;});
+  const head=words(s.node,[['Someday…','serif it']],`position:absolute;left:0;right:0;top:${px(P?150:110)};text-align:center;font-size:${px(P?120:110)};font-weight:500;color:#fff`);
+  return (lt,dur)=>{A(lt+3);
+    cards.forEach((c,i)=>{const p=eob(prog(lt,.1+i*.18,.55));const g=prog(lt,3.6+i*.3,.6);
+      c.style.filter=`grayscale(${g}) brightness(${1-g*.35})`; st(c,clamp(p*2)*(1-.25*g),40*(1-p)+g*10,0,.94+.06*p);
+      c.querySelector('.stamp').style.opacity=g;});
+    qn.forEach((q,i)=>{const p=ec(prog(lt,1.4+i*.2,.5));st(q,p*.9,Math.sin(lt*1.4+i)*8,Math.cos(lt+i)*10);});
+    animWords(head,lt,5.8,.1,.7);
+  };
+});
+
+// 3. Couple + stat — clip
+scene('c_bills','clip',3.2,s=>{
+  const shade=el('div','','',s.node); shade.className='shade';
+  const big=el('div',`position:absolute;left:0;right:0;text-align:center;bottom:${px(P?560:300)};font-family:Fraunces;font-weight:600;font-size:${px(P?230:200)};color:var(--mint300)`,'4 in 10',s.node);
+  const k=words(s.node,[['of'],['us'],['have'],['no','it serif'],['one','it serif'],['to'],['ask'],['about'],['money.']],`position:absolute;left:${px(80)};right:${px(80)};bottom:${px(P?360:150)};text-align:center;font-size:${px(P?62:58)};font-weight:700`);
+  return (lt,dur)=>{shade.style.opacity=clamp(lt/.4);const p=eob(prog(lt,.25,.6));st(big,clamp(p*1.5)*(1-eio(prog(lt,dur-.35,.3))),30*(1-p),0,.8+.2*p);animWords(k,lt,.6,.05,.5,dur-.35)};
+});
+
+// 4. Brand reveal
+scene('u_brand','ui',2.6,s=>{
+  const A=aurora(s.node);
+  const wrap=el('div',`position:absolute;left:0;right:0;top:${P?'34%':'26%'};display:flex;flex-direction:column;align-items:center`,'',s.node);
+  const logo=el('div','',logoSvg(P?230:200),wrap);
+  const wm=el('div',`margin-top:${px(40)};white-space:nowrap`,wordmarkHTML(P?140:132),wrap);
+  const tag=el('div',`margin-top:${px(26)};font-size:${px(P?52:46)};color:rgba(255,255,255,.85)`,'<span class="serif">Every dream,</span> <span class="serif it" style="color:var(--mint300)">a plan.</span>',wrap);
+  const bars=[...logo.querySelectorAll('.lb')];
+  return (lt,dur)=>{A(lt);const p=eob(prog(lt,.05,.6),1.6);st(logo,clamp(p*2),0,0,p);
+    bars.forEach((b,i)=>{const q=eob(prog(lt,.35+i*.12,.5),1.3);b.style.transformOrigin='50% 76%';b.style.transformBox='fill-box';b.style.transform=`scaleY(${Math.max(0,q)})`;});
+    const w=eo(prog(lt,.75,.7));st(wm,w,30*(1-w));const g=eo(prog(lt,1.3,.7));st(tag,g,20*(1-g));};
+});
+
+// 5. Balcony relief — clip (no caption, small pill)
+scene('c_balcony','clip',2.0,s=>{
+  const pill=el('div',`position:absolute;left:50%;bottom:${px(P?340:110)};transform:translateX(-50%);font-size:${px(P?44:38)};padding:${px(16)} ${px(34)};background:rgba(7,33,29,.72);color:#fff;border:1px solid rgba(131,222,199,.4);white-space:nowrap`,
+    `<span style="color:var(--mint300)">●</span>&nbsp; Meet <b>Neo</b> — your money buddy`,s.node);pill.className='chip';
+  return (lt,dur)=>{const p=eo(prog(lt,.3,.5));pill.style.opacity=p*(1-eio(prog(lt,dur-.3,.25)));pill.style.transform=`translateX(-50%) translateY(${px(20*(1-p))})`;};
+});
+
+// phone frame helper
+function phone(parent, x, y, w, h){
+  const f=el('div',`position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};border-radius:${px(64)};background:#0d1513;padding:${px(14)};box-shadow:0 ${px(40)} ${px(90)} rgba(0,0,0,.5)`,'',parent);
+  const scr=el('div',`position:relative;width:100%;height:100%;border-radius:${px(52)};background:var(--paper);overflow:hidden;color:var(--ink)`,'',f);
+  el('div',`position:absolute;top:${px(18)};left:50%;transform:translateX(-50%);width:${px(150)};height:${px(36)};border-radius:${px(20)};background:#0d1513;z-index:5`,'',scr);
+  return {f,scr};
+}
+function sideHead(s, eyebrow, parts){
+  const box=el('div',P?`position:absolute;left:${px(80)};right:${px(80)};top:${px(150)};text-align:center`:`position:absolute;left:${px(130)};top:${px(330)};width:${px(820)}`,'',s.node);
+  const eb=el('div',`font-size:${px(24)};margin-bottom:${px(22)}`,eyebrow,box);eb.className='eyebrow';
+  const k=words(box,parts,`font-size:${px(P?84:88)};line-height:1.05;font-weight:500`);
+  return (lt,dur)=>{const p=eo(prog(lt,.1,.5));st(eb,p,16*(1-p));animWords(k,lt,.2,.07,.6);};
+}
+
+// 6. Dream → plan
+scene('u_plan','ui',4.6,s=>{
+  const A=aurora(s.node);
+  const H1=sideHead(s,'Dreams',[['A','serif'],['dated','serif'],['plan','serif it'],['in','serif'],['2','serif'],['minutes.','serif']]);
+  const ph=P?phone(s.node,250,520,580,1180):phone(s.node,1090,90,500,1000);
+  const sc=ph.scr; const pad=P?40:34;
+  el('div',`position:absolute;left:${px(pad)};top:${px(90)};font-weight:800;font-size:${px(34)}`,"What's your dream?",sc);
+  const inp=el('div',`position:absolute;left:${px(pad)};right:${px(pad)};top:${px(150)};height:${px(84)};border-radius:${px(22)};background:#fff;border:2px solid var(--mint);display:flex;align-items:center;padding:0 ${px(26)};font-size:${px(32)};font-weight:700`,'',sc);
+  const chips=el('div',`position:absolute;left:${px(pad)};right:${px(pad)};top:${px(258)};display:flex;gap:${px(12)};flex-wrap:wrap`,
+    ['₹90k budget','₹1.2L typical','₹2L luxe'].map((c,i)=>`<span class="chip pc" style="padding:${px(10)} ${px(18)};font-size:${px(22)};background:${i==1?'var(--pine900)':'var(--mint100)'};color:${i==1?'#fff':'var(--pine700)'}">${c}</span>`).join(''),sc);
+  const plan=el('div',`position:absolute;left:${px(pad)};right:${px(pad)};top:${px(380)};padding:${px(30)}`,`
+    <div style="display:flex;align-items:center;gap:${px(18)}"><div style="width:${px(70)};height:${px(70)};border-radius:${px(20)};background:var(--mint100);display:flex;align-items:center;justify-content:center">${ico('plane',38,'#16544B')}</div>
+    <div><div style="font-weight:800;font-size:${px(32)}">Bali trip</div><div style="color:var(--faint);font-weight:600;font-size:${px(22)}">by Oct 2027</div></div>
+    <span class="chip" style="margin-left:auto;padding:${px(8)} ${px(16)};font-size:${px(20)};background:var(--mint100);color:var(--pine700)">On track</span></div>
+    <div style="display:flex;align-items:center;gap:${px(26)};margin-top:${px(30)}">
+      <svg width="${px(150)}" height="${px(150)}" viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="42" stroke="#E7E2D6" stroke-width="11" fill="none"/><circle id="pr" cx="50" cy="50" r="42" stroke="#2FBC9B" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
+      <div><div style="color:var(--faint);font-weight:700;font-size:${px(22)}">Save each month</div><div class="serif" style="font-weight:600;font-size:${px(62)};color:var(--pine900)">₹<span id="amt">0</span></div><div style="color:var(--soft);font-weight:600;font-size:${px(22)}">Goal ₹1,20,000</div></div></div>`,sc);
+  plan.className='card';
+  const steps=el('div',`position:absolute;left:${px(pad)};right:${px(pad)};top:${px(P?800:760)};display:flex;flex-direction:column;gap:${px(14)}`,
+    ['Safety net stays untouched','Joy money kept for you','Auto-adjusts when life changes'].map(t=>`<div class="stp" style="display:flex;align-items:center;gap:${px(14)};font-weight:700;font-size:${px(24)};color:var(--soft)"><span style="width:${px(38)};height:${px(38)};border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center">${ico('check',22,'#fff')}</span>${t}</div>`).join(''),sc);
+  const full='Bali trip ✈';
+  const pr=plan.querySelector('#pr'), amt=plan.querySelector('#amt'), stp=[...steps.querySelectorAll('.stp')], pcs=[...chips.querySelectorAll('.pc')];
+  return (lt,dur)=>{A(lt+6);H1(lt,dur);
+    const ip=eob(prog(lt,.15,.6));st(ph.f,clamp(ip*2),60*(1-ip));
+    const n=Math.floor(clamp((lt-.7)/1.0)*full.length); inp.innerHTML=full.slice(0,n)+(lt<1.9&&Math.floor(lt*3)%2?'<span style="color:var(--mint)">|</span>':'');
+    pcs.forEach((c,i)=>{const p=eob(prog(lt,1.8+i*.1,.4));st(c,clamp(p*2),12*(1-p),0,.9+.1*p)});
+    const pp=eob(prog(lt,2.4,.6));st(plan,clamp(pp*2),40*(1-pp),0,.96+.04*pp);
+    const r=ec(prog(lt,2.8,1.2)); pr.setAttribute('stroke-dashoffset',264*(1-.38*r)); amt.textContent=inr(9400*r);
+    stp.forEach((e,i)=>{const p=eo(prog(lt,3.4+i*.22,.45));st(e,p,0,-20*(1-p))});
+  };
+});
+
+// 7. Ask Neo voice
+scene('u_ask','ui',5.0,s=>{
+  const A=aurora(s.node);
+  const H1=sideHead(s,'Ask Neo',[['Hindi','serif'],['or','serif it'],['English.','serif'],['Your','serif'],['own','serif it'],['numbers.','serif']]);
+  const cx=P?540:1340, cy=P?760:330;
+  const orb=el('div',`position:absolute;left:${px(cx-120)};top:${px(cy-120)};width:${px(240)};height:${px(240)};border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff3e4,#2FBC9B 45%,#0f5b4f 100%);box-shadow:0 0 ${px(120)} rgba(47,188,155,.6)`,'',s.node);
+  const ringsE=[0,1,2].map(i=>el('div',`position:absolute;left:${px(cx-120)};top:${px(cy-120)};width:${px(240)};height:${px(240)};border-radius:50%;border:2px solid rgba(131,222,199,.5)`,'',s.node));
+  const mic=el('div',`position:absolute;left:${px(cx-30)};top:${px(cy-30)}`,ico('mic',60,'#07211D'),s.node);
+  const bw=P?820:620, bx=P?130:1030, by=P?1010:520;
+  const ub=el('div',`position:absolute;left:${px(bx+bw*0.14)};width:${px(bw*0.86)};top:${px(by)};padding:${px(24)} ${px(30)};border-radius:${px(30)} ${px(30)} ${px(8)} ${px(30)};background:var(--mint);color:#07211D;font-weight:700;font-size:${px(32)}`,
+    'Kya main nayi bike afford kar sakti hoon?',s.node);
+  const nb=el('div',`position:absolute;left:${px(bx)};width:${px(bw)};top:${px(by+140)};padding:${px(30)}`,`
+    <div style="display:flex;align-items:center;gap:${px(12)};font-weight:800;font-size:${px(24)};color:var(--pine700)"><span style="width:${px(34)};height:${px(34)};border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff3e4,#2FBC9B)"></span>Neo</div>
+    <div style="margin-top:${px(12)};font-size:${px(32)};font-weight:700;line-height:1.25">Haan! A ₹1,10,000 bike = <span style="color:var(--pine700)">₹6,100/month</span> for 18 months.</div>
+    <div style="margin-top:${px(14)};display:flex;align-items:center;gap:${px(10)};font-size:${px(24)};font-weight:700;color:var(--soft)">${ico('check',26,'#2FBC9B')} Your Bali trip stays on track</div>`,s.node);
+  nb.className='card';
+  return (lt,dur)=>{A(lt+9);H1(lt,dur);
+    const p=eob(prog(lt,.1,.6));const lvl=lt>.6&&lt<2.0?(.5+.5*Math.abs(Math.sin(lt*9))*Math.abs(Math.sin(lt*3.7))):0;
+    st(orb,clamp(p*2),0,0,p*(1+.08*lvl));st(mic,clamp(p*2),0,0,p);
+    ringsE.forEach((r,i)=>{const q=((lt*0.9+i/3)%1);st(r,(1-q)*.8*clamp(p*2),0,0,1+q*1.1)});
+    const u=eob(prog(lt,.7,.5));st(ub,clamp(u*2),20*(1-u),0,.92+.08*u);
+    const n=eob(prog(lt,2.0,.6));st(nb,clamp(n*2),30*(1-n),0,.95+.05*n);
+  };
+});
+
+// 8. Commuter — clip
+scene('c_metro','clip',2.2,s=>{
+  const pill=el('div',`position:absolute;left:${px(P?90:110)};top:${px(P?260:90)};font-size:${px(P?46:40)};padding:${px(16)} ${px(30)};background:rgba(7,33,29,.78);color:#fff`,`${ico('news',40,'#83DEC7')}&nbsp; Today's news…`,s.node);pill.className='chip';
+  return (lt,dur)=>{const p=eo(prog(lt,.25,.5));st(pill,p*(1-eio(prog(lt,dur-.3,.25))),0,-30*(1-p));};
+});
+
+// 9. Markets flip cards
+function flipCard(parent,x,y,w,h,front,back){
+  const box=el('div',`position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)}`,'',parent);box.className='flip';
+  const inn=el('div','','',box);inn.className='flipin';
+  const f=el('div',`background:#0e3a34;border:1px solid rgba(131,222,199,.25);padding:${px(36)}`,front,inn);f.className='face';
+  const b=el('div',`background:#fff;color:var(--ink);padding:${px(36)}`,back,inn);b.className='face back';
+  return {box,inn};
+}
+scene('u_markets','ui',5.6,s=>{
+  const A=aurora(s.node);
+  const head=el('div',P?`position:absolute;left:${px(70)};right:${px(70)};top:${px(150)};text-align:center`:`position:absolute;left:0;right:0;top:${px(90)};text-align:center`,'',s.node);
+  const eb=el('div',`font-size:${px(24)};margin-bottom:${px(18)}`,'Markets · for you',head);eb.className='eyebrow';
+  const k=words(head,[["Today's",'serif'],['news','serif'],['→','serif'],['what','serif'],['it','serif'],['means','serif'],['for','serif'],['you.','serif it']],`font-size:${px(P?78:72)};font-weight:500`);
+  const cw=P?820:700, ch=P?520:520;
+  const pos=P?[[130,560],[130,1150]]:[[200,330],[1020,330]];
+  const front=(tag,title,sub)=>`<div class="chip" style="padding:${px(8)} ${px(18)};font-size:${px(22)};background:rgba(131,222,199,.15);color:var(--mint300)">${ico('news',24,'#83DEC7')} ${tag}</div>
+    <div class="serif" style="margin-top:${px(40)};font-size:${px(58)};font-weight:600;line-height:1.1;color:#fff">${title}</div><div style="margin-top:${px(20)};font-size:${px(26)};color:rgba(255,255,255,.6);font-weight:600">${sub}</div>
+    <div style="position:absolute;bottom:${px(32)};left:${px(36)};font-size:${px(22)};color:var(--mint300);font-weight:700">Tap to see what it means for you ↻</div>`;
+  const back=(t1,big,t2,col)=>`<div style="font-size:${px(22)};font-weight:800;letter-spacing:.16em;color:var(--pine700)">WHAT IT MEANS FOR YOU</div>
+    <div style="margin-top:${px(26)};font-size:${px(28)};font-weight:700;color:var(--soft)">${t1}</div>
+    <div style="font-family:Manrope;font-size:${px(92)};font-weight:800;letter-spacing:-.02em;color:${col};line-height:1.1;margin-top:${px(6)}">${big}</div>
+    <div style="margin-top:${px(18)};display:flex;align-items:center;gap:${px(10)};font-size:${px(26)};font-weight:700;color:var(--ink)">${ico('check',28,'#2FBC9B')} ${t2}</div>`;
+  const c1=flipCard(s.node,pos[0][0],pos[0][1],cw,ch,front('RBI · Today','RBI cuts repo rate by 0.25%','Home-loan rates set to ease'),back('Your home-loan EMI','−₹709/mo','Moved to your dream fund','#16544B'));
+  const c2=flipCard(s.node,pos[1][0],pos[1][1],cw,ch,front('Prices · This month','Vegetable prices up 6%','Food inflation ticks higher'),back('Your groceries','+₹480/mo','Plan adjusted automatically','#C2410C'));
+  return (lt,dur)=>{A(lt+12);const p=eo(prog(lt,.05,.4));st(eb,p);animWords(k,lt,.15,.05,.5);
+    [[c1,.5,1.7],[c2,.8,3.0]].forEach(([c,tin,tflip])=>{const a=eob(prog(lt,tin,.6));st(c.box,clamp(a*2),50*(1-a),0,.94+.06*a);
+      const f=eio(prog(lt,tflip,.8));c.inn.style.transform=`rotateY(${180*f}deg)`;});
+  };
+});
+
+// 10. Personalisation — same news, different impact
+scene('u_personal','ui',3.6,s=>{
+  const A=aurora(s.node);
+  const k=words(s.node,[['Same','serif'],['news.','serif'],['Your','serif it'],['impact.','serif it']],P?`position:absolute;left:0;right:0;top:${px(160)};text-align:center;font-size:${px(96)};font-weight:500`:`position:absolute;left:0;right:0;top:${px(90)};text-align:center;font-size:${px(88)};font-weight:500`);
+  const news=el('div',`position:absolute;left:50%;top:${px(P?340:240)};font-size:${px(30)};padding:${px(16)} ${px(30)};background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);white-space:nowrap`,`${ico('news',30,'#83DEC7')} RBI cuts repo rate by 0.25%`,s.node);news.className='chip';
+  const person=(name,meta,line,big,col,init)=>`<div style="display:flex;align-items:center;gap:${px(18)}"><div style="width:${px(80)};height:${px(80)};border-radius:50%;background:${col};color:#fff;font-weight:800;font-size:${px(34)};display:flex;align-items:center;justify-content:center">${init}</div>
+    <div><div style="font-weight:800;font-size:${px(34)}">${name}</div><div style="font-size:${px(22)};color:var(--faint);font-weight:600">${meta}</div></div></div>
+    <div style="margin-top:${px(26)};font-size:${px(26)};font-weight:700;color:var(--soft)">${line}</div><div class="serif" style="margin-top:${px(8)};font-size:${px(54)};font-weight:600;color:var(--pine900);line-height:1.15">${big}</div>`;
+  const cw=P?820:640;
+  const c1=el('div',`position:absolute;width:${px(cw)};padding:${px(36)}`,person('Riya, 25','First job · no loans','Her FD earns a little less','Neo nudges her SIP','#2FBC9B','R'),s.node);c1.className='card';
+  const c2=el('div',`position:absolute;width:${px(cw)};padding:${px(36)}`,person('Arjun, 31','₹45 lakh home loan','His EMI drops','₹8,500 a year back','#16544B','A'),s.node);c2.className='card';
+  if(P){c1.style.left=px(130);c1.style.top=px(560);c2.style.left=px(130);c2.style.top=px(1060);} else {c1.style.left=px(250);c1.style.top=px(420);c2.style.left=px(1030);c2.style.top=px(420);}
+  const lines=el('div','position:absolute;inset:0;pointer-events:none',`<svg width="${W}" height="${H}" style="position:absolute;left:0;top:0">${P?
+    `<path id="l1" d="M${540*U} ${400*U} L${540*U} ${560*U}" stroke="#83DEC7" stroke-width="${3*U}" fill="none" stroke-dasharray="6 8"/>`:
+    `<path id="l1" d="M${960*U} ${300*U} C ${960*U} ${380*U}, ${570*U} ${340*U}, ${570*U} ${420*U}" stroke="#83DEC7" stroke-width="${3*U}" fill="none" stroke-dasharray="6 8"/><path id="l2" d="M${960*U} ${300*U} C ${960*U} ${380*U}, ${1350*U} ${340*U}, ${1350*U} ${420*U}" stroke="#83DEC7" stroke-width="${3*U}" fill="none" stroke-dasharray="6 8"/>`}</svg>`,s.node);
+  return (lt,dur)=>{A(lt+16);animWords(k,lt,.1,.08,.55);const n=eob(prog(lt,.35,.5));news.style.opacity=clamp(n*2);news.style.transform=`translateX(-50%) scale(${.9+.1*n})`;
+    lines.style.opacity=eo(prog(lt,.8,.4));
+    const a=eob(prog(lt,1.0,.6)),b=eob(prog(lt,1.35,.6));st(c1,clamp(a*2),40*(1-a));st(c2,clamp(b*2),40*(1-b));};
+});
+
+// 11. Background handling montage
+scene('u_bg','ui',5.2,s=>{
+  const A=aurora(s.node);
+  const k=words(s.node,[['Handled','serif'],['quietly,','serif'],['in','serif it'],['the','serif it'],['background.','serif it']],`position:absolute;left:${px(60)};right:${px(60)};top:${px(P?170:90)};text-align:center;font-size:${px(P?84:80)};font-weight:500;line-height:1.05`);
+  const tiles=[['rupee','Tax','You’ll get a ₹14,600 refund','Explained in one sentence'],['shield','Insurance','Health policy renews in 7 days','Tap once to renew'],['flame','Weekly check-in','6-week streak · ₹2,400 saved','Bali fund +₹2,400'],['doc','Your CA','ITR pack sent to your CA','Form 16 · 26AS · proofs']];
+  const tw=P?820:760, th=P?250:250;
+  const els=tiles.map((d,i)=>{const e=el('div',`position:absolute;width:${px(tw)};height:${px(th)};padding:${px(32)};display:flex;gap:${px(26)};align-items:center`,`
+    <div style="width:${px(110)};height:${px(110)};flex:none;border-radius:${px(30)};background:var(--mint100);display:flex;align-items:center;justify-content:center">${ico(d[0],58,'#16544B')}</div>
+    <div><div style="font-size:${px(22)};font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pine700)">${d[1]}</div>
+    <div style="font-size:${px(36)};font-weight:800;margin-top:${px(6)};line-height:1.15">${d[2]}</div><div style="font-size:${px(24)};color:var(--faint);font-weight:600;margin-top:${px(6)}">${d[3]}</div></div>`,s.node);e.className='card';
+    if(P){e.style.left=px(130);e.style.top=px(470+i*300);} else {e.style.left=px(i%2?1000:160);e.style.top=px(i<2?340:640);}
+    return e;});
+  return (lt,dur)=>{A(lt+20);animWords(k,lt,.1,.07,.55);els.forEach((e,i)=>{const p=eob(prog(lt,.5+i*.55,.55));st(e,clamp(p*2),50*(1-p),0,.92+.08*p)});};
+});
+
+// 12. Parents — clip
+scene('c_parents','clip',2.6,s=>clipCaption(s,[["Parents'"],['health'],['cover:'],['sorted.','serif it']],{size:P?72:64}));
+
+// 13. Progress → done
+scene('u_progress','ui',3.6,s=>{
+  const A=aurora(s.node);
+  const k=words(s.node,[['Week','serif'],['by','serif'],['week,','serif'],['closer.','serif it']],`position:absolute;left:0;right:0;top:${px(P?260:130)};text-align:center;font-size:${px(P?100:92)};font-weight:500`);
+  const cw=P?860:1100;
+  const c=el('div',`position:absolute;left:${px(((P?1080:1920)-cw)/2)};top:${px(P?720:380)};width:${px(cw)};padding:${px(44)}`,`
+    <div style="display:flex;align-items:center;gap:${px(22)}"><div style="width:${px(96)};height:${px(96)};border-radius:${px(28)};background:var(--mint100);display:flex;align-items:center;justify-content:center">${ico('plane',54,'#16544B')}</div>
+    <div><div style="font-weight:800;font-size:${px(44)}">Bali trip</div><div style="color:var(--faint);font-weight:600;font-size:${px(26)}">Goal ₹1,20,000</div></div>
+    <div id="done" class="chip" style="margin-left:auto;padding:${px(12)} ${px(26)};font-size:${px(30)};background:var(--mint);color:#07211D;opacity:0">${ico('check',30,'#07211D')} Done</div></div>
+    <div style="margin-top:${px(40)};height:${px(34)};border-radius:999px;background:#EDE9DF;overflow:hidden"><div id="bar" class="bar" style="width:38%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:${px(20)};font-weight:800;font-size:${px(34)}"><span class="serif" style="color:var(--pine900)">₹<span id="sv">45,600</span> saved</span><span id="pc" style="color:var(--pine700)">38%</span></div>`,s.node);c.className='card';
+  const conf=[...Array(60)].map((_,i)=>el('div',`position:absolute;width:${px(16)};height:${px(26)};border-radius:${px(4)};background:${['#2FBC9B','#83DEC7','#F5A524','#fff','#E5484D'][i%5]};opacity:0`,'',s.node));
+  const bar=c.querySelector('#bar'),sv=c.querySelector('#sv'),pc=c.querySelector('#pc'),done=c.querySelector('#done');
+  const rnd=i=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)};
+  return (lt,dur)=>{A(lt+24);animWords(k,lt,.1,.1,.6);const a=eob(prog(lt,.3,.6));st(c,clamp(a*2),40*(1-a));
+    const f=eio(prog(lt,1.0,1.8));const v=.38+.62*f;bar.style.width=(v*100)+'%';sv.textContent=inr(120000*v);pc.textContent=Math.round(v*100)+'%';
+    const d=eob(prog(lt,2.85,.45));done.style.opacity=clamp(d*2);done.style.transform=`scale(${.6+.4*d})`;
+    conf.forEach((e,i)=>{const tt=lt-2.9-rnd(i)*.2;if(tt<0){e.style.opacity=0;return}const ang=rnd(i+7)*Math.PI*2, sp=(500+rnd(i+3)*700);
+      const x=(P?540:960)+Math.cos(ang)*sp*tt, y=(P?820:470)+Math.sin(ang)*sp*tt*0.7+700*tt*tt;e.style.left=px(x);e.style.top=px(y);e.style.opacity=clamp(1.4-tt);e.style.transform=`rotate(${tt*600+i*30}deg)`;});
+  };
+});
+
+// 14. Bali — clip with Someday → Today
+scene('c_bali','clip',3.6,s=>{
+  const shade=el('div','','',s.node); shade.className='shade';
+  const box=el('div',`position:absolute;left:0;right:0;bottom:${px(P?380:150)};text-align:center;font-family:Fraunces;font-weight:500;font-size:${px(P?120:108)}`,'',s.node);
+  const a=el('span','position:relative;display:inline-block;color:rgba(255,255,255,.85)','Someday',box);
+  const strike=el('span',`position:absolute;left:-2%;top:55%;height:${px(8)};background:var(--mint300);width:0`,'',a);
+  const b=el('span','display:inline-block;font-style:italic;color:#fff;margin-left:.35em','Today.',box);
+  return (lt,dur)=>{shade.style.opacity=clamp((lt-.6)/.4);const p=eo(prog(lt,.8,.5));st(a,p,20*(1-p));strike.style.width=(104*eio(prog(lt,1.5,.4)))+'%';
+    const q=eob(prog(lt,1.95,.6));st(b,clamp(q*2),20*(1-q),0,.9+.1*q);};
+});
+
+// 15. Chaiwala — clip
+scene('c_chai','clip',2.2,s=>clipCaption(s,[['For'],['every','serif it'],['Indian'],['dream.','serif it']],{size:P?76:68,at:.2}));
+
+// 16. End card
+scene('u_end','ui',4.4,s=>{
+  const A=aurora(s.node);
+  const wrap=el('div',`position:absolute;left:0;right:0;top:${P?'30%':'22%'};display:flex;flex-direction:column;align-items:center`,'',s.node);
+  const logo=el('div','',logoSvg(P?200:170),wrap);
+  const wm=el('div',`margin-top:${px(34)};white-space:nowrap`,wordmarkHTML(P?130:120),wrap);
+  const tag=el('div',`margin-top:${px(20)};font-size:${px(P?54:48)}`,'<span class="serif">Every dream,</span> <span class="serif it" style="color:var(--mint300)">a plan.</span>',wrap);
+  const pill=el('div',`margin-top:${px(46)};font-size:${px(32)};padding:${px(16)} ${px(34)};background:var(--mint);color:#07211D`,`${ico('mic',32,'#07211D')} Ask Neo — in Hindi or English`,wrap);pill.className='chip';
+  const disc=el('div',`position:absolute;left:0;right:0;bottom:${px(P?120:56)};text-align:center;font-size:${px(22)};color:rgba(255,255,255,.5);font-weight:600`,'Educational planning and organisation — not investment advice. Figures shown are illustrative.',s.node);
+  const bars=[...logo.querySelectorAll('.lb')];
+  return (lt,dur)=>{A(lt+30);const p=eob(prog(lt,.05,.6),1.6);st(logo,clamp(p*2),0,0,p);
+    bars.forEach((b,i)=>{const q=eob(prog(lt,.3+i*.12,.5),1.3);b.style.transformOrigin='50% 76%';b.style.transformBox='fill-box';b.style.transform=`scaleY(${Math.max(0,q)})`;});
+    const w=eo(prog(lt,.6,.6));st(wm,w,24*(1-w));const g=eo(prog(lt,1.0,.6));st(tag,g,18*(1-g));const pl=eob(prog(lt,1.5,.5));st(pill,clamp(pl*2),16*(1-pl),0,.9+.1*pl);disc.style.opacity=eo(prog(lt,1.9,.6));};
+});
+
+// ---------- build timeline ----------
+let T=0; const TL=[];
+SC.forEach(sc=>{const node=el('div','','',root);node.className='scene';const s={node};const r=sc.build(s);TL.push({...sc,start:T,node,r});T+=sc.dur;});
+window.TOTAL=T;
+window.TIMELINE=TL.map(s=>({id:s.id,type:s.type,start:+s.start.toFixed(3),dur:s.dur}));
+window.renderAt=function(t){
+  TL.forEach(s=>{const lt=t-s.start;const on=lt>=0&&lt<s.dur;
+    if(!on){s.node.style.opacity=0;s.node.style.visibility='hidden';return}
+    s.node.style.visibility='visible';
+    let a=1; if(s.type==='ui'){a=Math.min(eo(clamp(lt/.25)),1-eio(clamp((lt-(s.dur-.2))/.2)));}
+    s.node.style.opacity=a;
+    s.r(lt,s.dur);
+  });
+};
+window.READY=false;
+document.fonts.ready.then(()=>{window.renderAt(0);window.READY=true;});
+</script>
+</body></html>
