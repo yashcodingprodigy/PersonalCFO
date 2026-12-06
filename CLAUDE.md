@@ -3,14 +3,14 @@
 > Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **4 Dec 2026** (Dec: **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **6 Dec 2026** (Dec: **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-77). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-79). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -31,8 +31,9 @@ internship letter on the founder's recommendation, since the company isn't incor
 Neobud Technologies Pvt Ltd) in **Haryana** through the **family CA** (not an online incorporator). Directors: Yash +
 father **Mr. Dayanand Saini**; shareholding **99 : 1**; authorised ₹10,00,000 / paid-up ₹1,00,000 (₹10 shares). Product
 **rebranded to "NeoDreams" on 4 Dec 2026 (D-78; formerly PayWatch)** — app, docs and code all say NeoDreams, and the AI
-assistant/mascot is **Neo** ("Ask Neo"). The web address is still paywatch.in until a NeoDreams domain is bought (single
-setting: `web/src/lib/brand.ts`, `mobile/src/lib/brand.ts`, server `APP_URL`/`EMAIL_FROM`). **Trademark:** file "NeoDreams"
+assistant/mascot is **Neo** ("Ask Neo"). **Domain (6 Dec 2026): neodreams.in** (+ neodream.in, www.* and the old paywatch.in all 308-redirect to it); API
+**api.neodreams.in** (api.paywatch.in kept as a Railway alias for old clients). Settings: `web/src/lib/brand.ts`,
+`mobile/src/lib/brand.ts`, server `APP_URL`/`EMAIL_FROM`/`CORS_ORIGIN`, Vercel `NEXT_PUBLIC_API_URL` (§7). **Trademark:** file "NeoDreams"
 (classes 9/36/42) in the company's name right after incorporation; Neodream Technologies Pvt Ltd name approved by CRC/MCA.
 Surveys stayed unbranded. Public LinkedIn launch held until trademark +
 traction. Not yet incorporated, no live users/revenue — prototype stage (TRL 7), moving to validation +
@@ -319,7 +320,7 @@ unread-alerts badge, native biometric lock overlay).
   (one row per user, partial unique index) + `track(user,'login'|'dream_added'|'move_done')` into `product_events`;
   hooks in auth verify (mobile + email), `POST /goals`, `autopilot.saveDream`, action done/complete. `computeFunnel()`
   (pure, tested) + `loadFunnel(days)` (demo personas `+9190000000%` excluded). Read it:
-  `curl -H "x-cron-key: $CRON_SECRET" https://api.paywatch.in/v1/cron/funnel?days=90` → signups, dream/move rates,
+  `curl -H "x-cron-key: $CRON_SECRET" https://api.neodreams.in/v1/cron/funnel?days=90` → signups, dream/move rates,
   % acting within 7 days, median hours to each step, active last 7 days. Fire-and-forget; never breaks a request.
 - `alerts.ts` — alert generators; `monitor.ts` — shared regenerate/gatherSignals (used by route + cron).
 - `goals.ts`, `cfo-ai.ts` (RAG Q&A — scope guard `checkScope()`, `parseGoalIntent()` for chat goal
@@ -479,7 +480,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
 ## 6. Mobile apps — NATIVE (Expo / React Native) in `mobile/` — see `mobile/README.md` (D-52, Oct 2026)
 - **Replaces the Capacitor wrapper** (which caused sizing/scaling issues and risked Apple 4.2 / Play webview rejection).
   `mobile/` is a separate native codebase: Expo SDK 58, React Native 0.88, expo-router (file routes in `mobile/app/`),
-  TypeScript; same API (`EXPO_PUBLIC_API_URL`, default `https://api.paywatch.in/v1`), same accounts and data.
+  TypeScript; same API (`EXPO_PUBLIC_API_URL`, default `https://api.neodreams.in/v1`), same accounts and data.
   Old `web/android`, `web/ios`, `capacitor.config.ts`, `lib/native.ts` are legacy — retire once the native app ships.
 - **Structure:** `app/_layout.tsx` (providers, auth gate via `Stack.Protected`: welcome/login → onboarding → app;
   splash; optional biometric lock; floating assistant `GuideCard`), `app/(tabs)/` = Home · Dreams · Ask · Alerts · More,
@@ -520,11 +521,15 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   for any non-localhost DB. (The old Railway Postgres is being retired.) Seed: `npm run seed` (KB) and
   `npm run seed:personas` (15 demo users); `npm run check:personas` to verify which DB has them.
 - **Web:** Vercel (from `web/`). `NEXT_PUBLIC_API_URL` baked at build → redeploy on change.
-- **Domain:** `paywatch.in` (GoDaddy). Apex `A @ → 76.76.21.21` (Vercel), `CNAME www → cname.vercel-dns.com`.
-  **`api.paywatch.in`** = Railway custom domain (`CNAME api → <railway target>` + `TXT _railway-verify.api`).
-  Leave GoDaddy email records (MX/SPF/DKIM/DMARC) intact. `NEXT_PUBLIC_API_URL = https://api.paywatch.in/v1`.
-- **CORS:** server allows `CORS_ORIGIN` (comma list: `https://paywatch.in,https://www.paywatch.in`) +
-  native origins (`capacitor://localhost`, `http(s)://localhost`) automatically.
+- **Domain (moved 6 Dec 2026):** **`www.neodreams.in`** (GoDaddy) = primary site on Vercel (apex `A @` + `CNAME www` = the values Vercel shows;
+  apex → www redirect). **`neodream.in`** (+www) and the old **`paywatch.in`** (+www)
+  are Vercel domains set to 308-redirect to `www.neodreams.in` (same A/CNAME records). **`api.neodreams.in`** = Railway custom
+  domain (`CNAME api → <railway target>` + `TXT _railway-verify.api`); `api.paywatch.in` stays attached as a second
+  Railway domain so old app builds keep working. Email sending: neodreams.in verified in Resend (DKIM/SPF records at
+  GoDaddy). Leave paywatch.in email records intact. `NEXT_PUBLIC_API_URL = https://api.neodreams.in/v1`.
+  Note: browsers keep logins per site, so anyone moving from paywatch.in signs in once again on neodreams.in.
+- **CORS:** server allows `CORS_ORIGIN` (comma list: `https://neodreams.in,https://www.neodreams.in`) + always
+  `neodreams.in`/`paywatch.in` (+www) built in (`index.ts BRAND_ORIGINS`) + native origins (`capacitor://localhost`, `http(s)://localhost`).
 - **Proactive cron:** `POST /v1/cron/run` header `x-cron-key: $CRON_SECRET` → regenerates alerts for all
   users, emails (Resend) + pushes digests; each alert sent once (`emailed_at`). Wire a Railway cron.
   Disabled until `CRON_SECRET` set.
@@ -745,6 +750,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 ### 12.0 Status (3 Dec 2026, D-77)
 - **Name approved by CRC/MCA:** Neodream Technologies Pvt Ltd; incorporation starting via the family CA. **"NeoDreams"
   trademark looks free** in classes 9/36/42 → file in the company's name after incorporation (formal search first).
+- **Funding plan (D-79, 5 Dec):** ask for mentors/advisory board/intros/pilots only; optional iSAFE (CCPS) after incorporation, ≤₹60L at ₹4 Cr post-money cap (≤15%); lean 18-month need ₹53.5L, ₹60L lasts 21 months, break-even ~7–8k paying users (mid-2029). Plan doc https://claude.ai/artifact/GK6nhQphDky1W3tBqKdZkb ; model sheets "Funding & Runway" + "SAFE".
 - **14 Dec cohort investor day = NOT raising.** Show demo + research + plan; ask for introductions (advisers, employer
   pilots). Pre-seed target ~mid-2027 after incorporation + SEBI RIA + ~100 paying founding members.
 - **Pricing v2 (D-77, Yash's structure; NOT in code yet — `config.PLANS` still D-73):** Plan ₹249/mo · ₹1,999/yr (no voice,
@@ -757,7 +763,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 
 - **Rebrand done (D-78, 4 Dec 2026):** product = **NeoDreams**, AI/mascot = **Neo**. Always write **"NeoDreams"** (capital D; wordmark Neo*Dreams*); lowercase only in code ids; legal entity stays "Neodream Technologies Pvt Ltd". After pushing: run
   `cd mobile && npx expo prebuild --clean` before the next native build (new bundle id `in.neodreams.app`, fresh install);
-  point the EAS project slug at `neodreams`; optionally rename the Vercel/Railway projects (cosmetic). Domain switch later =
+  point the EAS project slug at `neodreams`; optionally rename the Vercel/Railway projects (cosmetic). Domain switch DONE 6 Dec 2026 (neodreams.in, §7); the settings involved were
   `web/src/lib/brand.ts` + `mobile/src/lib/brand.ts` + env (`NEXT_PUBLIC_API_URL`, `APP_URL`, `EMAIL_FROM`, `CORS_ORIGIN`,
   `EXPO_PUBLIC_API_URL`) + DNS.
 

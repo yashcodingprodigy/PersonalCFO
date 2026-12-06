@@ -46,7 +46,7 @@ export function parseRss(xml: string, provider: RawNews['provider'], source: str
 async function getText(url: string, ms = 7000): Promise<string | null> {
   try {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
-    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'NeoDreams/1.0 (+https://paywatch.in)' } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'NeoDreams/1.0 (+https://neodreams.in)' } });
     clearTimeout(t);
     return res.ok ? await res.text() : null;
   } catch { return null; }

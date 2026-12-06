@@ -2,7 +2,7 @@ import { config } from '../config';
 
 // Email adapter. "dev" logs the email to the server console (visible in
 // Railway logs). "resend" sends via the Resend API (needs RESEND_API_KEY and a
-// verified sending domain, e.g. noreply@paywatch.in).
+// verified sending domain, e.g. noreply@neodreams.in).
 export async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
   if (config.emailProvider === 'resend' && config.resendApiKey) {
     try {

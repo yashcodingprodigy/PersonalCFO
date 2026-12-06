@@ -1,4 +1,4 @@
-// API client for the native app: same server as the web app (api.paywatch.in/v1).
+// API client for the native app: same server as the web app (api.neodreams.in/v1).
 // Tokens live in the device keychain / keystore (expo-secure-store), never in plain storage.
 // Rotating refresh tokens with a single in-flight refresh; GET responses are cached in memory
 // so screens render instantly on revisit, and any write clears the cache.
@@ -9,7 +9,7 @@ import { BRAND } from './brand';
 export const API_URL: string =
   (process.env.EXPO_PUBLIC_API_URL as string | undefined) ||
   ((Constants.expoConfig?.extra as any)?.apiUrl as string) ||
-  'https://api.paywatch.in/v1';
+  'https://api.neodreams.in/v1';
 export const WEB_URL = BRAND.site;
 
 const K_ACCESS = 'neodreams_access';

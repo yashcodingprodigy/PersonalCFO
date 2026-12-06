@@ -1,7 +1,7 @@
 # NeoDreams — native iOS & Android app
 
 A real native app (React Native + Expo SDK 58, expo-router), not a web wrapper. It talks to the same API as the
-web app (`https://api.paywatch.in/v1`), so every account, dream, document and conversation is shared.
+web app (`https://api.neodreams.in/v1`), so every account, dream, document and conversation is shared.
 
 ## Run it on your phone (development)
 
@@ -65,7 +65,7 @@ the web's PDF/Excel libraries.
    ($25, organisation account). Finance apps on Play must be published by an organisation.
 2. **Play Console forms**: Data safety (name, email, phone, financial info, files, audio — encrypted in transit,
    deletable), Financial features declaration (personal finance / budgeting; not a lender or broker),
-   content rating, target audience (18+), privacy policy URL `https://paywatch.in/legal/privacy`.
+   content rating, target audience (18+), privacy policy URL `https://neodreams.in/legal/privacy`.
 3. **App Store Connect**: App Privacy answers matching the manifest, privacy policy URL, a demo login for the reviewer
    (use the "Explore with a demo account" button and say so in the review notes), category Finance.
 4. **Push notifications** (optional): add Firebase (`google-services.json`) + APNs key in EAS, then build with

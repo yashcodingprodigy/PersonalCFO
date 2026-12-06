@@ -89,7 +89,7 @@ cronRouter.post('/run', async (req, res) => {
 
 // GET /cron/funnel?days=90 — investor-day funnel (D-69): signups → first dream → first next move done,
 // % within 7 days, median time to each step, users active in the last 7 days. Demo personas excluded.
-// Same secret as the cron: curl -H "x-cron-key: $CRON_SECRET" https://api.paywatch.in/v1/cron/funnel
+// Same secret as the cron: curl -H "x-cron-key: $CRON_SECRET" https://api.neodreams.in/v1/cron/funnel
 cronRouter.get('/funnel', async (req, res) => {
   if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
   try {
@@ -102,7 +102,7 @@ cronRouter.get('/funnel', async (req, res) => {
 // ── Employer package admin (D-73) — cron-key protected until there's an admin console ─────────────
 // Add/update a recognised employer:
 //   curl -X POST -H "x-cron-key: $CRON_SECRET" -H "Content-Type: application/json" \
-//     -d '{"name":"Acme Corp","domains":["acme.com"],"discount_pct":30,"sponsored":false}' https://api.paywatch.in/v1/cron/employers
+//     -d '{"name":"Acme Corp","domains":["acme.com"],"discount_pct":30,"sponsored":false}' https://api.neodreams.in/v1/cron/employers
 // Company-paid joiner benefit: "sponsored":true,"seats":50  → verified employees get 1 year of access.
 cronRouter.get('/employers', async (req, res) => {
   if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });

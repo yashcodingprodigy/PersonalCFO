@@ -1,15 +1,15 @@
 // Brand in one place (D-78). The product is NeoDreams; its AI and mascot is Neo.
-// The web address is still paywatch.in until a NeoDreams domain is set up — change
-// DOMAIN here (and NEXT_PUBLIC_API_URL / APP_URL / CORS_ORIGIN) when it moves.
+// Web address: www.neodreams.in (Dec 2026). neodreams.in, neodream.in (+www) and the old paywatch.in redirect here
+// (set in Vercel → Domains). API: api.neodreams.in (api.paywatch.in kept as an alias for old clients).
 export const BRAND = {
   name: 'NeoDreams',
   assistant: 'Neo',
   tagline: 'Every dream, a plan',
   taglineHi: 'हर सपना, एक प्लान',
-  domain: 'paywatch.in',
-  site: 'https://paywatch.in',
-  supportEmail: 'support@paywatch.in',
-  grievanceEmail: 'grievance@paywatch.in',
+  domain: 'neodreams.in',
+  site: 'https://www.neodreams.in',
+  supportEmail: 'support@neodreams.in',
+  grievanceEmail: 'grievance@neodreams.in',
 } as const;
 
 // One-time move of anything saved on this device under the pre-rebrand key names

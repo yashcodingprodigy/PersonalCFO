@@ -37,8 +37,8 @@ export const config = {
   supabaseBucket: process.env.SUPABASE_BUCKET || 'ca-documents',
   emailProvider: process.env.EMAIL_PROVIDER || 'dev',
   resendApiKey: process.env.RESEND_API_KEY || '',
-  emailFrom: process.env.EMAIL_FROM || 'NeoDreams <noreply@paywatch.in>',
-  appUrl: process.env.APP_URL || 'https://paywatch.in',
+  emailFrom: process.env.EMAIL_FROM || 'NeoDreams <noreply@neodreams.in>',
+  appUrl: process.env.APP_URL || 'https://www.neodreams.in',
   cronSecret: process.env.CRON_SECRET || '',
   fcmServerKey: process.env.FCM_SERVER_KEY || '',
   // Firebase service-account JSON (string) for FCM HTTP v1 push delivery.

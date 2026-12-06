@@ -35,7 +35,10 @@ app.use(helmet());
 // Allow the configured web origins, plus the Capacitor/native webview origins
 // (capacitor://localhost on iOS, http(s)://localhost on Android) and tokenless
 // native fetches (no Origin header).
-const configured = config.corsOrigin === '*' ? '*' : config.corsOrigin.split(',').map((o) => o.trim());
+// Our own sites are always allowed, so a missing CORS_ORIGIN entry can't break login after the domain move
+// (neodreams.in is the site; paywatch.in only redirects there but stays listed for old open tabs).
+const BRAND_ORIGINS = ['https://neodreams.in', 'https://www.neodreams.in', 'https://paywatch.in', 'https://www.paywatch.in'];
+const configured = config.corsOrigin === '*' ? '*' : [...config.corsOrigin.split(',').map((o) => o.trim()).filter(Boolean), ...BRAND_ORIGINS];
 const nativeOk = (origin?: string) =>
   !origin || /^(capacitor|ionic):\/\/localhost$/.test(origin) || /^https?:\/\/localhost(:\d+)?$/.test(origin);
 app.use(cors({

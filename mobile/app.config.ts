@@ -85,8 +85,8 @@ const config: ExpoConfig = {
   ],
   experiments: { typedRoutes: false },
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://api.paywatch.in/v1',
-    webUrl: 'https://paywatch.in',
+    apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://api.neodreams.in/v1',
+    webUrl: 'https://www.neodreams.in',
     eas: { projectId: process.env.EAS_PROJECT_ID || undefined },
   },
 };
