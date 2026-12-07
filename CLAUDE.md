@@ -576,7 +576,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   users, emails (Resend) + pushes digests (each alert sent once, `emailed_at`), refreshes Markets news. **Scheduled by the
   GitHub Action `.github/workflows/daily-cron.yml`** (07:00 IST + manual "Run workflow"; needs repo secret `CRON_SECRET` =
   Railway's). Disabled until `CRON_SECRET` set. **Admin page `www.neodreams.in/admin`** (D-87): unlock with `CRON_SECRET`
-  → update market figures, refresh news, run the daily job, view the funnel. Cron routes: constant-time key check +
+  (optional "keep me signed in" = 30 days in localStorage, re-checked via `/cron/ping` on load; password managers can save it) → update market figures, refresh news, run the daily job, view the funnel. Cron routes: constant-time key check +
   60 calls/15 min per IP; `GET /cron/ping` validates the key.
 - **Env vars:** Railway → `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`,
   `NODE_ENV=production`, `SMS_PROVIDER`, `BILLING_PROVIDER`, `AA_PROVIDER`, `ANTHROPIC_API_KEY`(opt),

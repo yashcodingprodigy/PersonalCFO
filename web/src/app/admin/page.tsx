@@ -1,5 +1,5 @@
 'use client';
-// NeoDreams admin (D-87) — for Yash only. Unlocks with the server's CRON_SECRET (kept in this browser tab only).
+// NeoDreams admin (D-87) — for Yash only. Unlocks with the server's CRON_SECRET (remembered on this device for 30 days, or this tab only).
 // Update the official market figures, refresh the news, run the daily job, see the signup funnel.
 // Talks to the existing /v1/cron/* routes with the x-cron-key header. Not linked from anywhere; not indexed.
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { Wordmark } from '@/components/Logo';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
 const KEY = 'neodreams_admin_key';
+const REMEMBER_DAYS = 30;
 
 const LABELS: Record<string, { name: string; hint: string; when: string }> = {
   repo: { name: 'RBI repo rate', hint: 'From the RBI Monetary Policy Statement', when: 'After each RBI policy meeting (about every 2 months)' },
@@ -30,18 +31,42 @@ export default function Admin() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [remember, setRemember] = useState(true);
+  const [checking, setChecking] = useState(true);
+
+  // Saved key: "remember this device" → localStorage for 30 days; otherwise this tab only (sessionStorage).
+  // Checked against the server on load, so a changed CRON_SECRET just shows the unlock screen again.
   useEffect(() => {
-    try { const k = sessionStorage.getItem(KEY); if (k) setKey(k); } catch {}
+    let k = '';
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved?.k && saved.exp > Date.now()) k = saved.k; else localStorage.removeItem(KEY);
+    } catch {}
+    if (!k) { try { k = sessionStorage.getItem(KEY) || ''; } catch {} }
+    if (!k) { setChecking(false); return; }
+    call(k, '/ping').then(() => setKey(k)).catch(() => forget()).finally(() => setChecking(false));
   }, []);
+
+  function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {} }
 
   async function unlock(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setBusy(true);
-    try { await call(input.trim(), '/ping'); setKey(input.trim()); try { sessionStorage.setItem(KEY, input.trim()); } catch {} }
+    const k = input.trim();
+    try {
+      await call(k, '/ping');
+      setKey(k);
+      forget();
+      try {
+        if (remember) localStorage.setItem(KEY, JSON.stringify({ k, exp: Date.now() + REMEMBER_DAYS * 864e5 }));
+        else sessionStorage.setItem(KEY, k);
+      } catch {}
+    }
     catch (e: any) { setErr(e.message === 'unauthorised' ? 'That key is not right. Copy CRON_SECRET from Railway → Variables.' : e.message); }
     finally { setBusy(false); }
   }
-  function lock() { setKey(''); setInput(''); try { sessionStorage.removeItem(KEY); } catch {} }
+  function lock() { setKey(''); setInput(''); forget(); }
 
+  if (checking) return <main className="min-h-screen bg-pine-950" />;
   if (!key) {
     return (
       <main className="min-h-screen bg-pine-950 text-white grid place-items-center p-6">
@@ -49,10 +74,18 @@ export default function Admin() {
           <Wordmark height={30} />
           <h1 className="font-display text-2xl mt-6">Admin</h1>
           <p className="text-sm text-ink-soft mt-1">Paste your <code className="text-xs bg-paper-100 px-1 rounded">CRON_SECRET</code> from Railway → Variables.</p>
-          <input type="password" autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Admin key" className="input mt-5" />
+          {/* Hidden username so Chrome / iCloud Keychain offer to save the key and fill it next time. */}
+          <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
+          <input type="password" name="password" autoComplete="current-password" autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Admin key" className="input mt-5" />
+          <label className="flex items-center gap-2 mt-3 text-sm text-ink-soft cursor-pointer select-none">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-pine-700" />
+            Keep me signed in on this device for {REMEMBER_DAYS} days
+          </label>
           {err && <p className="text-sm text-signal-red mt-2">{err}</p>}
           <button disabled={busy || !input.trim()} className="btn-primary w-full mt-4">{busy ? 'Checking…' : 'Unlock'}</button>
-          <p className="text-[11px] text-ink-faint mt-4">The key stays in this browser tab only and is forgotten when you close it.</p>
+          <p className="text-[11px] text-ink-faint mt-4">{remember
+            ? `Only tick this on your own laptop or phone — anyone using this browser can open admin for ${REMEMBER_DAYS} days. “Lock” signs you out.`
+            : 'The key stays in this browser tab only and is forgotten when you close it.'}</p>
         </form>
       </main>
     );
