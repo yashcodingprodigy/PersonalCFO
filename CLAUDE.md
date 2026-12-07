@@ -790,7 +790,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
   capped chat/doc reads) · Pro ₹399/mo · ₹3,499/yr (+ voice EN/HI, unlimited AI under fair use) · Student ₹100/mo · ₹799/yr ·
   Enterprise custom per-seat quote · 30-day money-back guarantee. Model `NeoDreams-Financial-Model.xlsx` (project root;
   Inputs → Compare/Projection/Unit economics/Valuation/Cap table; scenario Inputs!C4; price penalty Inputs!C56:C57; voice
-  cost Inputs!C37:C38). Base: Y5 ₹22.7 Cr net revenue, break-even Y4, ~₹1.3 Cr needed. Prep doc:
+  cost Inputs!C37:C38). Base: Y5 ₹22.7 Cr net revenue, break-even Y4, ~₹1.15 Cr needed (7 Dec: AI cost now from usage rows Inputs!C60:E63 — chats, doc reads (Plan cap 20), cost per call). Prep doc:
   https://claude.ai/artifact/9yVDGyv7m8EdaCQrdw3ND5 (pricing, unit economics, 5-yr projection,
   EBITDA/cap table/valuation/SAFE basics, negotiation, moat/beachhead, GTM & funnels, cohort checklist, CA agenda).
 
