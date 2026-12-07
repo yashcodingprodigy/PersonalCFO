@@ -19,8 +19,11 @@ import { NextMoves } from '@/components/NextMoves';
 import { CheckinCard } from '@/components/CheckinCard';
 import { ScoreGauge } from '@/components/ScoreGauge';
 import { DreamCard, MoneyFlow, AwayFeed, Reveal, Tilt, CountUp } from '@/components/overview/parts';
+import { markOverviewReady } from '@/components/WelcomeSplash';
 
-const BrainScene = dynamic(() => import('@/components/overview/BrainScene').then((m) => m.BrainScene), {
+// Start fetching the 3D chunk straight away (in parallel with the data) so it's ready when the greeting lifts.
+const loadBrainScene = () => import('@/components/overview/BrainScene');
+const BrainScene = dynamic(() => loadBrainScene().then((m) => m.BrainScene), {
   ssr: false,
   loading: () => <div className="w-full h-full grid place-items-center"><span className="relative w-40 h-40 rounded-full pw-orb" /></div>,
 });
@@ -50,6 +53,15 @@ export default function Dashboard() {
   }, [lang]);
 
   useEffect(() => { load().catch((e) => setErr(e.message)); }, [load]);
+  // Tell the welcome greeting when the page is really ready: data in, 3D chunk loaded, first frame painted.
+  const ready = !!(brain || score) || !!err;
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    const chunk = Promise.race([loadBrainScene().catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
+    chunk.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (!cancelled) setTimeout(markOverviewReady, 250); })));
+    return () => { cancelled = true; };
+  }, [ready]);
   // A dream typed on the home page before signing in → captured into a real plan now.
   useEffect(() => {
     let text = '';
@@ -308,12 +320,26 @@ function FutureYou({ networth, onRisk }: { networth: any; onRisk: (r: string) =>
 }
 
 function OverviewSkeleton() {
+  // Same shape as the real page (hero + dream cards + money flow) so nothing jumps when it arrives.
   return (
-    <div className="space-y-10">
-      <div className="pw-bleed -mt-16 md:-mt-8 h-[560px] pw-voice-bg md:rounded-bl-[2.5rem] grid place-items-center">
-        <span className="relative w-40 h-40 rounded-full pw-orb" />
+    <div className="space-y-16 md:space-y-24 pb-6" aria-busy="true" aria-label="Loading your overview">
+      <div className="pw-bleed relative -mt-16 md:-mt-8 overflow-hidden pw-voice-bg md:rounded-bl-[2.5rem]">
+        <div className="grid lg:grid-cols-[1.05fr_1fr] items-center min-h-[560px] md:min-h-[620px] px-6 md:px-12">
+          <div className="space-y-4 py-16">
+            <div className="h-3 w-32 rounded-full bg-white/10 pw-skeleton-dark" />
+            <div className="h-12 w-4/5 rounded-2xl bg-white/10 pw-skeleton-dark" />
+            <div className="h-12 w-3/5 rounded-2xl bg-white/10 pw-skeleton-dark" />
+            <div className="h-4 w-2/3 rounded-full bg-white/10 pw-skeleton-dark mt-6" />
+            <div className="flex gap-3 pt-6"><div className="h-12 w-40 rounded-full bg-white/10 pw-skeleton-dark" /><div className="h-12 w-32 rounded-full bg-white/10 pw-skeleton-dark" /></div>
+          </div>
+          <div className="hidden lg:grid place-items-center"><span className="relative w-56 h-56 rounded-full pw-orb" /></div>
+        </div>
       </div>
-      <div className="grid sm:grid-cols-3 gap-5">{[0, 1, 2].map((i) => <div key={i} className="h-72 rounded-3xl bg-paper-100 animate-pulse" />)}</div>
+      <div>
+        <div className="h-7 w-48 rounded-xl pw-skeleton mb-6" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{[0, 1, 2].map((i) => <div key={i} className="h-72 rounded-3xl pw-skeleton" />)}</div>
+      </div>
+      <div className="h-64 rounded-3xl pw-skeleton" />
     </div>
   );
 }

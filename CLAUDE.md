@@ -495,7 +495,10 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   gated on `!loading`; wired into actions/insurance/tax/invest/networth/markets/reports pages). **DEFERRED**:
   `LoadingScreen` only reveals if `loading` is still true after `delayMs` (default 200ms), so fast/cached
   loads never flash a curtain — it appears ONLY when data genuinely takes a moment. `components/
-  WelcomeSplash.tsx` = "Hello, {name}" splash once per app-open (sessionStorage `neodreams_greeted`).
+  WelcomeSplash.tsx` = "Good evening, {name}" splash with the animated logo (intro → loader) once per app-open and after
+  every login (`resetGreeting()` in login). On `/dashboard` it stays up until the Overview calls `markOverviewReady()`
+  (data in + 3D chunk loaded + painted; min 1.6 s, max 7 s) so the heavy page builds behind it; Overview also has a
+  page-shaped skeleton (`pw-skeleton` / `pw-skeleton-dark`). Page loaders keep the gauge meter (`LoadingScreen`), incl. Alerts.
   **`components/NavTransition.tsx`** = lightweight GLOBAL nav feedback in the app layout: just a thin top
   progress bar (`pw-navbar`) that flashes briefly on each `usePathname` change (skips first mount). NOT a
   full-screen curtain — the big contextual curtains are per-page via the deferred `LoadingScreen`, so nothing

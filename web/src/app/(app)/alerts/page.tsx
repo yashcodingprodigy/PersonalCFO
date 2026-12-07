@@ -1,5 +1,6 @@
 'use client';
-import { PageSkeleton } from '@/components/Skeleton';
+import { LoadingScreen } from '@/components/Skeleton';
+import { quipsForPath } from '@/lib/quips';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -32,13 +33,13 @@ export default function AlertsPage() {
     setData((d: any) => ({ ...d, alerts: d.alerts.map((a: any) => ({ ...a, status: 'read' })) }));
   }
 
-  if (!data) return <PageSkeleton />;
+  if (!data) return <div className="relative min-h-[60vh]"><LoadingScreen loading quips={quipsForPath('/alerts')} /></div>;
 
   const alerts = data.alerts || [];
   const unread = alerts.filter((a: any) => a.status === 'unread').length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pw-page-in">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-3xl font-medium">Alerts</h1>

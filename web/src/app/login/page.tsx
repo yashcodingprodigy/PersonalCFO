@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Wordmark } from '@/components/Logo';
 import { AnimatedLogo } from '@/components/AnimatedLogo';
+import { resetGreeting } from '@/components/WelcomeSplash';
 import { api, setTokens, getTokens, clearCache } from '@/lib/api';
 import { useLang } from '@/lib/i18n';
 
@@ -117,9 +118,10 @@ export default function Login() {
         : await api('/auth/otp/verify', { method: 'POST', body: JSON.stringify({ mobile: fullMobile, otp }) });
       clearCache(); // fresh session — don't show a previous account's cached data
       setTokens(res.access_token, res.refresh_token);
+      resetGreeting();
       const ob = res.user?.onboarding_status || {};
       setStep('done');
-      setTimeout(() => router.push(res.is_new_user || ob.session_1 !== 'complete' ? '/onboarding' : '/dashboard'), 1100);
+      setTimeout(() => router.push(res.is_new_user || ob.session_1 !== 'complete' ? '/onboarding' : '/dashboard'), 450);
     } catch (e: any) { setOtp(''); fail(e.message); setTimeout(() => otpRef.current?.focus(), 80); } finally { setBusy(false); }
   }
   // Auto-submit as soon as all 6 digits are in (typed, pasted or autofilled).
@@ -132,8 +134,9 @@ export default function Login() {
       const res = await api('/auth/demo', { method: 'POST', body: JSON.stringify(persona ? { persona } : {}) });
       clearCache();
       setTokens(res.access_token, res.refresh_token);
+      resetGreeting();
       setStep('done');
-      setTimeout(() => router.push('/dashboard'), 900);
+      setTimeout(() => router.push('/dashboard'), 350);
     } catch (e: any) { fail(e.message); setDemoBusy(null); }
   }
 

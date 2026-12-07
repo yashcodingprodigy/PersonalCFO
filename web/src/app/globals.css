@@ -334,3 +334,11 @@ p, li { text-wrap: pretty; }
 @keyframes nd-load { 0%, 33%, 100% { transform: scaleY(1); } 17% { transform: scaleY(.55); } }
 @keyframes nd-tw { 0%, 42%, 72%, 100% { transform: scale(1) rotate(0); } 56% { transform: scale(1.25) rotate(15deg); } }
 @media (prefers-reduced-motion: reduce) { .nd-anim .nd-tile, .nd-anim .nd-bar, .nd-anim .nd-spark, .nd-anim .nd-word { animation: none !important; } }
+
+/* Skeleton on dark (Overview hero while loading) */
+.pw-skeleton-dark {
+  background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.06) 63%);
+  background-size: 800px 100%;
+  animation: pw-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .pw-skeleton-dark { animation: none; } }
