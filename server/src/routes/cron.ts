@@ -3,6 +3,8 @@
 // Regenerates alerts for every active user and emails a digest to those who
 // added an email, sending each alert at most once.
 import { Router } from 'express';
+import crypto from 'crypto';
+import { rateLimit } from '../middleware/rateLimit';
 import { query, one } from '../db';
 import { config } from '../config';
 import { regenerateAlerts } from '../services/monitor';
@@ -18,11 +20,21 @@ import { refreshMarket, loadFacts, lastRefresh } from '../services/marketRefresh
 import { MARKET_FACTS } from '../services/marketFacts';
 
 export const cronRouter = Router();
+// The admin page (web /admin) and the daily GitHub Action both use this key. Limit guessing: 60 calls / 15 min per IP.
+cronRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 60, keyPrefix: 'cron' }));
 
 function authorised(req: any): boolean {
   if (!config.cronSecret) return false; // disabled until a secret is set
-  return req.get('x-cron-key') === config.cronSecret;
+  const given = Buffer.from(String(req.get('x-cron-key') || ''));
+  const want = Buffer.from(config.cronSecret);
+  return given.length === want.length && crypto.timingSafeEqual(given, want);   // constant-time compare
 }
+
+// GET /cron/ping — lets the admin page check the key before showing anything.
+cronRouter.get('/ping', (req, res) => {
+  if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
+  res.json({ ok: true });
+});
 
 // POST /cron/run
 cronRouter.post('/run', async (req, res) => {

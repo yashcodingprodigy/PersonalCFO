@@ -602,6 +602,19 @@ today, 6:30 am · refreshes every morning at 6 am · N new today" and re-fetch w
 **Why:** Yash wants the news and cards to change every day. Official numbers (RBI, MoSPI) aren't scraped — RBI's site terms
 need written permission — so they stay curated, but loading one is a single command and stale cards are flagged.
 
+### D-87 — Admin page + daily job via GitHub Actions (7 Dec 2026)
+**Decision:** A private admin page at **www.neodreams.in/admin** (not linked, `noindex`) unlocks with the server's
+`CRON_SECRET` (kept in the browser tab only) and uses the existing `/v1/cron/*` routes: update the four market figures
+(form with "where to find it", suggested next-due date, change preview → `POST /cron/market-facts`), refresh news now
+(`POST /cron/market`), run the daily job now (`POST /cron/run`), and see the 90-day signup funnel (`GET /cron/funnel`).
+New `GET /cron/ping` checks the key; cron routes now use a constant-time key compare and a 60-calls/15-min per-IP limit.
+The **daily job** is scheduled by a GitHub Action (`.github/workflows/daily-cron.yml`, 01:30 UTC = 07:00 IST, plus a manual
+"Run workflow" button) that POSTs `/v1/cron/run` with the `CRON_SECRET` repository secret.
+**Why:** Yash isn't comfortable with Terminal commands; a form is safer and faster. GitHub Actions is free, lives in the repo
+and needs only one secret — simpler than a second Railway service with a cron schedule. (GitHub may run scheduled jobs a
+few minutes late; if the repo goes 60 days without activity GitHub pauses schedules — re-enable from the Actions tab.)
+When users grow into the thousands, `/cron/run` should move to a background queue instead of one long request.
+
 ---
 
 ## E. Reversals / revisits log
