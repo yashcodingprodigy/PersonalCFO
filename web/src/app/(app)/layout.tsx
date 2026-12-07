@@ -73,7 +73,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => { setMenuOpen(false); }, [path]);
-  const isPaid = user && (user.plan === 'cfo' || user.plan === 'family') && user.plan_status === 'active';
+  const isPaid = !!user?.access?.active;
+  const planLabel = (k?: string) => (k === 'pro' || k === 'cfo' ? 'Pro' : k === 'student' ? 'Student' : 'Plan');
   const bottomItems = BOTTOM.map((href) => NAV.find((n) => n.href === href)!);
   useSyncLangFromUser(user?.language);
 
@@ -138,7 +139,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} className="w-full rounded-lg bg-white/5 hover:bg-white/10 text-white/80 text-xs font-bold py-2 transition-colors">
             🌐 {t('lang.switch')}
           </button>
-          {user && !((user.plan === 'cfo' || user.plan === 'family') && user.plan_status === 'active') && (
+          {user && !(user.access?.active && (user.plan === 'pro' || user.access?.reason === 'demo')) && (
             <Link href="/plans" className="block rounded-lg bg-mint-500 text-pine-950 text-center text-xs font-bold py-2 hover:bg-mint-400 transition-colors">
               {t('shell.upgrade')}
             </Link>
@@ -147,7 +148,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between">
               <Link href="/plans" className="min-w-0">
                 <p className="text-sm font-semibold truncate" data-no-translate>{user.name || user.mobile || user.email}</p>
-                <p className="text-[11px] text-mint-300 uppercase tracking-wider font-bold">{user.plan} {t('shell.plan')} ›</p>
+                <p className="text-[11px] text-mint-300 uppercase tracking-wider font-bold" data-no-translate>{user.access?.reason === 'demo' ? 'Demo · Pro' : user.access?.reason === 'sponsored' ? 'Company · Plan' : `${planLabel(user.plan)}`} ›</p>
               </Link>
               <button onClick={logout} className="text-white/50 hover:text-white text-xs underline">{t('shell.signout')}</button>
             </div>
@@ -204,7 +205,7 @@ function Shell({ children }: { children: React.ReactNode }) {
               )}
               {user && (
                 <div className="flex items-center justify-between">
-                  <Link href="/plans" className="min-w-0"><p className="text-sm font-semibold truncate" data-no-translate>{user.name || user.mobile || user.email}</p><p className="text-[11px] text-mint-300 uppercase tracking-wider font-bold">{user.plan} {t('shell.plan')} ›</p></Link>
+                  <Link href="/plans" className="min-w-0"><p className="text-sm font-semibold truncate" data-no-translate>{user.name || user.mobile || user.email}</p><p className="text-[11px] text-mint-300 uppercase tracking-wider font-bold" data-no-translate>{user.access?.reason === 'demo' ? 'Demo · Pro' : user.access?.reason === 'sponsored' ? 'Company · Plan' : `${planLabel(user.plan)}`} ›</p></Link>
                   <button onClick={logout} className="text-white/50 text-xs underline">{t('shell.signout')}</button>
                 </div>
               )}

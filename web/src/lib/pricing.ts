@@ -1,0 +1,138 @@
+// Pricing v2 (D-80) — one place for plan copy, shared by the landing page and the in-app Plans page.
+// Prices mirror server/src/config.ts PLANS (paise, GST-inclusive). The Plans page uses the live prices from
+// /billing/plans (employer discounts applied); the landing page uses these list prices.
+//
+// Layout follows the decoy ("popcorn") idea, honestly: every option is a real plan at its real price.
+//   • Yearly is the default; monthly is shown as the more expensive way to buy the same plan.
+//   • Plan sits in the middle as "Most popular" — the plan we steer to.
+//   • Pro sits beside it as the premium anchor; Enterprise is "Contact us".
+//   • Student hides behind "I'm a student" so ₹799 doesn't become everyone's anchor.
+export type PlanKey = 'plan' | 'pro' | 'student';
+export type Cycle = 'monthly' | 'annual';
+export type Lang = 'en' | 'hi';
+
+export const LIST_PRICES: Record<PlanKey, { monthly: number; annual: number }> = {
+  plan: { monthly: 24900, annual: 199900 },
+  pro: { monthly: 39900, annual: 349900 },
+  student: { monthly: 10000, annual: 79900 },
+};
+
+export const GUARANTEE_DAYS = 30;
+
+/** Months of monthly billing that the yearly price saves (₹989 ÷ ₹249 = 3.97 → "4 months free"). */
+export const freeMonths = (p: { monthly: number; annual: number }) => Math.round((p.monthly * 12 - p.annual) / p.monthly);
+export const yearlySaving = (p: { monthly: number; annual: number }) => p.monthly * 12 - p.annual;
+export const perMonth = (annual: number) => Math.round(annual / 12 / 100) * 100;
+
+interface Copy { name: string; tag: string; feats: string[] }
+export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
+  en: {
+    plan: {
+      name: 'Plan', tag: 'Everything you need to plan every dream',
+      feats: [
+        'Unlimited dreams, each with a date, a monthly amount and a save + loan plan',
+        'Your tax in plain words · both regimes · ITR pack for your CA',
+        'Insurance check · policy vault with renewal alerts',
+        'Investing guidance by fund category · portfolio X-ray',
+        'Weekly check-in, Money Quest and smart alerts',
+        'Ask Neo by chat: 60 questions a month (English & हिंदी)',
+        '10 AI document reads a month (payslips, Form 16, policies)',
+      ],
+    },
+    pro: {
+      name: 'Pro', tag: 'Talk to Neo like a money friend on call',
+      feats: [
+        'Everything in Plan',
+        'Voice assistant in English & हिंदी (up to 200 voice replies a month)',
+        'Ask Neo by chat: unlimited (fair use)',
+        '100 AI document reads a month',
+        'Priority support',
+      ],
+    },
+    student: {
+      name: 'Student', tag: 'For college students, with a verified college email',
+      feats: [
+        'The Plan features, sized for students',
+        'Up to 5 dreams (course, gadget, trip, first SIP…)',
+        '40 Ask Neo questions and 5 AI document reads a month',
+        'Re-verify your college email once a year',
+      ],
+    },
+    enterprise: {
+      name: 'Enterprise', tag: 'Give NeoDreams to your team',
+      feats: [
+        'Company-paid seats for employees and new joiners',
+        'Or an employee discount on any plan',
+        'Simple work-email sign-up for your staff',
+        'Per-seat pricing based on team size',
+      ],
+    },
+  },
+  hi: {
+    plan: {
+      name: 'Plan', tag: 'हर सपने की प्लानिंग के लिए सब कुछ',
+      feats: [
+        'असीमित सपने — हर एक की तारीख़, मासिक रक़म और बचत + लोन प्लान',
+        'आपका टैक्स आसान भाषा में · दोनों रिजीम · CA के लिए ITR पैक',
+        'इंश्योरेंस चेक · पॉलिसी वॉल्ट और रिन्यूअल अलर्ट',
+        'फ़ंड कैटेगरी के हिसाब से निवेश गाइडेंस · पोर्टफ़ोलियो X-ray',
+        'वीकली चेक-इन, मनी क्वेस्ट और स्मार्ट अलर्ट',
+        'चैट में Neo से हर महीने 60 सवाल (English और हिंदी)',
+        'हर महीने 10 AI डॉक्यूमेंट रीड (पे-स्लिप, Form 16, पॉलिसी)',
+      ],
+    },
+    pro: {
+      name: 'Pro', tag: 'Neo से बात कीजिए, जैसे कोई पैसों वाला दोस्त',
+      feats: [
+        'Plan की सारी सुविधाएँ',
+        'English और हिंदी में वॉइस असिस्टेंट (हर महीने 200 वॉइस जवाब तक)',
+        'चैट में Neo से असीमित सवाल (फ़ेयर यूज़)',
+        'हर महीने 100 AI डॉक्यूमेंट रीड',
+        'प्रायोरिटी सपोर्ट',
+      ],
+    },
+    student: {
+      name: 'Student', tag: 'कॉलेज स्टूडेंट्स के लिए, कॉलेज ईमेल से वेरिफ़ाई',
+      feats: [
+        'Plan की सुविधाएँ, स्टूडेंट्स के हिसाब से',
+        '5 सपनों तक (कोर्स, गैजेट, ट्रिप, पहली SIP…)',
+        'हर महीने 40 सवाल और 5 AI डॉक्यूमेंट रीड',
+        'साल में एक बार कॉलेज ईमेल दोबारा वेरिफ़ाई करें',
+      ],
+    },
+    enterprise: {
+      name: 'Enterprise', tag: 'अपनी टीम को NeoDreams दीजिए',
+      feats: [
+        'कर्मचारियों और नए जॉइनर्स के लिए कंपनी की ओर से सीट',
+        'या किसी भी प्लान पर कर्मचारी डिस्काउंट',
+        'वर्क ईमेल से आसान साइन-अप',
+        'टीम के साइज़ के हिसाब से प्रति सीट क़ीमत',
+      ],
+    },
+  },
+};
+
+export const UI: Record<Lang, Record<string, string>> = {
+  en: {
+    yearly: 'Yearly', monthly: 'Monthly', freeMonths: '{n} months free', popular: 'Most popular',
+    perMonth: '/month', billedYearly: '{total} billed yearly', billedMonthly: 'billed monthly · {total} a year',
+    sameFree: 'Same plan as monthly. {n} months free.', switchYearly: 'Pay yearly and save {save} ({n} months free)',
+    contact: 'Contact us', custom: 'Custom', perSeat: 'per-seat quote',
+    student: 'I’m a student', studentHide: 'Hide student pricing',
+    guarantee: '{d}-day money-back guarantee', gst: 'Prices include 18% GST', cancel: 'Cancel anytime in one tap',
+    anchor: 'Less than one visit to a CA, and Neo is with you all year.',
+    noCommission: 'We earn only from your subscription. No commissions, no ads, your data is never sold.',
+  },
+  hi: {
+    yearly: 'सालाना', monthly: 'मासिक', freeMonths: '{n} महीने मुफ़्त', popular: 'सबसे लोकप्रिय',
+    perMonth: '/महीना', billedYearly: '{total} सालाना', billedMonthly: 'हर महीने · साल में {total}',
+    sameFree: 'मासिक वाला ही प्लान। {n} महीने मुफ़्त।', switchYearly: 'सालाना लें और {save} बचाएँ ({n} महीने मुफ़्त)',
+    contact: 'संपर्क करें', custom: 'कस्टम', perSeat: 'प्रति सीट क़ीमत',
+    student: 'मैं स्टूडेंट हूँ', studentHide: 'स्टूडेंट क़ीमत छिपाएँ',
+    guarantee: '{d} दिन मनी-बैक गारंटी', gst: 'क़ीमतों में 18% GST शामिल', cancel: 'एक टैप में कभी भी कैंसल करें',
+    anchor: 'CA की एक विज़िट से भी कम — और Neo पूरे साल आपके साथ।',
+    noCommission: 'हम सिर्फ़ आपके सब्सक्रिप्शन से कमाते हैं। कोई कमीशन नहीं, कोई ऐड नहीं, आपका डेटा कभी नहीं बिकता।',
+  },
+};
+
+export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));

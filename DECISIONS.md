@@ -491,10 +491,37 @@ rewritten; images/videos/PDFs that show the old name moved to `archive/old-brand
 Supersedes D-66's "no brand in public" rule for the app itself (surveys already done). Trademark filing still waits for
 incorporation — until filed, avoid heavy paid promotion of the name.
 
+### D-79 — Funding stance: ask for people, optional iSAFE pre-seed ≤15% (5 Dec 2026)
+**Decision:** At the 14 Dec investor day we ask only for guidance, mentors, a 3–5 person advisory board, introductions and
+employer pilots — no raise, no valuation. If angels want in, take an **iSAFE (CCPS, 100X.VC template) only after
+incorporation**, max **₹60 lakh** total at a **₹4 crore post-money cap** + 20% discount (≤15%; 20% absolute ceiling), or two
+tranches (₹20L @ ₹2.5 Cr cap, then ₹40L @ ₹6 Cr cap after ~500 paying users). Apply for SISFS (up to ₹20L grant) via MAHE IC —
+if granted, raise ₹40L. Advisors 0.25–1% each, 2-yr vesting, 3-month cliff, shares/sweat equity (not ESOP), pool <3%.
+**Why:** lean plan (founder ₹30k stipend, 2 interns, dev + growth hire from M4, part-time compliance) costs ₹76L over 18 months,
+₹53.5L after revenue; ₹60L lasts 21 months; break-even ~7–8k paying users (mid-2029). Investor equity (shares/CCPS) counts
+toward licence capital, loans don't; SEBI RIA now needs a ₹1–10L deposit, not net worth (verify). Model: Funding & Runway +
+SAFE sheets in `NeoDreams-Financial-Model.xlsx`; plan doc https://claude.ai/artifact/GK6nhQphDky1W3tBqKdZkb .
+
+### D-80 — Pricing v2 live in code, decoy layout, plan limits enforced (7 Dec 2026)
+**Decision:** `config.PLANS` = **plan** (₹249/mo · ₹1,999/yr), **pro** (₹399/mo · ₹3,499/yr, the only plan with the voice
+assistant), **student** (₹100/mo · ₹799/yr, needs a verified college email); Enterprise = per-seat quote ("Contact us").
+Old keys migrate automatically (starter → plan, cfo/family → pro). **Target plan = Plan yearly** (model: Plan yearly keeps
+₹1,407/user/yr at 83% margin vs Pro yearly ₹1,653 at 56%, because voice costs ~₹1,230/yr). Pricing cards use an honest
+decoy ("popcorn") layout: yearly by default with "4 months free", monthly shown as the dearer way to buy the same plan,
+Pro | Plan ★ Most popular | Enterprise, Student behind "I'm a student", CA-visit anchor, 30-day money-back guarantee, GST
+shown, one-tap cancel, no fake struck prices or timers (CCPA dark-pattern rules). **Limits enforced server-side**
+(`services/entitlements.ts`, table `usage_counters`): Plan 60 Ask Neo questions + 10 AI document reads a month, no voice;
+Student 40 + 5, 5 dreams; Pro 1,000 + 100 + 200 voice replies (fair use). Demo personas and `PAYWALL=off` = Pro;
+employer-sponsored seats and granted pilots = Plan. Over a doc cap the app falls back to the built-in parser.
+**Why:** Yash's pricing structure (D-77) + the decoy strategy; caps keep AI and voice costs inside the unit economics.
+Mobile shows plan features and usage but no prices or buy links (store rules).
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-80 supersedes D-73's prices and plan keys (Starter/CFO → Plan/Pro/Student) and puts D-77's pricing v2 live.
+- **Dec 2026:** D-79 sets the funding stance (no raise at investor day; optional iSAFE ≤₹60L/≤15%); refines D-77's "pre-seed ~mid-2027" note.
 - D-31 pricing supersedes the earlier Family-plan model; D-03 supersedes an earlier "replace your CA" framing.
 - **Oct 2026:** D-36 supersedes the "CFO in your pocket / finance OS" lead message (D-01 remains true underneath —
   the OS is now the invisible brain behind dreams). Research recommends testing a ₹999/yr plan + free trial alongside

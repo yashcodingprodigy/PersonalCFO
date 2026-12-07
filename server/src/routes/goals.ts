@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { query, one } from '../db';
 import { requireAuth, AuthedRequest } from '../middleware/auth';
 import { computeGoalMath, GOAL_TYPES } from '../services/goals';
-import { PLANS, PlanKey } from '../config';
+import { PLANS } from '../config';
+import { planFor } from '../services/entitlements';
 import { scheduleBrainTick } from '../services/brain/autopilot';
 
 export const goalsRouter = Router();
@@ -28,16 +29,16 @@ const goalSchema = z.object({
   meta: z.record(z.any()).optional(),
 });
 
-// POST /goals — enforces plan limits (Starter: 2 goals)
+// POST /goals — enforces plan limits (Student: 5 dreams; Plan and Pro: unlimited)
 goalsRouter.post('/', async (req: AuthedRequest, res) => {
   const parsed = goalSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
 
-  const user = await one(`SELECT plan FROM users WHERE user_id = $1`, [req.userId]);
-  const limit = PLANS[(user?.plan || 'starter') as PlanKey].goalLimit;
+  const plan = await planFor(req.userId!);
+  const limit = PLANS[plan].goalLimit;
   const count = await one(`SELECT COUNT(*)::int AS c FROM goals WHERE user_id = $1`, [req.userId]);
   if (count!.c >= limit) {
-    return res.status(403).json({ error: 'plan_limit', message: `Your plan includes ${limit} goals. Upgrade to CFO for unlimited goals.` });
+    return res.status(403).json({ error: 'plan_limit', message: `The ${PLANS[plan].name} plan includes ${limit} dreams. Upgrade to Plan or Pro for unlimited dreams.` });
   }
 
   const g = parsed.data;

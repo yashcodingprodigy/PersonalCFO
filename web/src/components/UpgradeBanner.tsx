@@ -11,8 +11,7 @@ export function UpgradeBanner({ feature }: { feature?: string }) {
 
   useEffect(() => {
     get('/user/me').then((u) => {
-      const paid = (u.plan === 'cfo' || u.plan === 'family') && u.plan_status === 'active';
-      setShow(!paid);
+      setShow(!u?.access?.active);
     }).catch(() => {});
   }, []);
 
@@ -20,7 +19,7 @@ export function UpgradeBanner({ feature }: { feature?: string }) {
   return (
     <div className="card p-4 bg-pine-950 text-white flex items-center justify-between gap-4 flex-wrap">
       <p className="text-sm leading-relaxed">
-        <span className="font-semibold text-mint-300">NeoDreams Plus</span> — {feature || 'proactive alerts, the year-round tax copilot, document vault and more'} are part of the subscription that keeps watching your money for you.
+        <span className="font-semibold text-mint-300">NeoDreams</span> — {feature || 'proactive alerts, the year-round tax copilot, document vault and more'} come with every plan. Pay yearly and get 4 months free.
       </p>
       <Link href="/plans" className="rounded-full bg-mint-500 text-pine-950 px-5 py-2 text-sm font-bold hover:bg-mint-400 transition-colors whitespace-nowrap shrink-0">See plans</Link>
     </div>

@@ -174,7 +174,9 @@ export default function MonthlyRecords() {
       // the user it fell back so it never looks "stuck".
       const r = await fromParser(dt, file, text);
       if (clean.length > 20 && (!ai || ai.available === false)) {
-        r.note = r.note || 'The AI reader is busy right now — saved with a basic read. You can edit the figures below, or re-upload in a minute for full extraction.';
+        r.note = r.note || (ai?.error === 'plan_limit' && ai.message
+          ? `${ai.message} Saved with a basic read — check the figures below.`
+          : 'The AI reader is busy right now — saved with a basic read. You can edit the figures below, or re-upload in a minute for full extraction.');
       }
       return r;
     }

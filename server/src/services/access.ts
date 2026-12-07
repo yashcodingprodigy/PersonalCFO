@@ -71,3 +71,22 @@ export function priceFor(plan: PlanKey, cycle: 'monthly' | 'annual', discountPct
   const d = Math.max(0, Math.min(100, Math.round(discountPct)));
   return Math.round((base * (100 - d)) / 100 / 100) * 100; // round to whole rupees
 }
+
+// ── Student plan (D-80): a college email proves you're a student ────────────
+// Indian academic domains end in .ac.in / .edu.in; many private universities use their own .edu or .in domain,
+// so we also keep a list of well-known ones (extend as students ask).
+const KNOWN_COLLEGE = new Set([
+  'manipal.edu', 'learner.manipal.edu', 'mahe.edu', 'nmims.edu', 'nmims.in', 'amity.edu', 'christuniversity.in',
+  'srmist.edu.in', 'vitstudent.ac.in', 'vit.ac.in', 'lpu.in', 'lpu.co.in', 'thapar.edu', 'jainuniversity.ac.in',
+  'symbiosis.ac.in', 'sitpune.edu.in', 'bennett.edu.in', 'snu.edu.in', 'ashoka.edu.in', 'flame.edu.in', 'upes.ac.in',
+  'chitkara.edu.in', 'kiit.ac.in', 'pes.edu', 'rvce.edu.in', 'msrit.edu', 'bmsce.ac.in', 'dtu.ac.in', 'nsut.ac.in',
+]);
+export function collegeDomain(email: string): string | null {
+  const m = /^[^@\s]+@([^@\s]+\.[^@\s]+)$/.exec(email.trim().toLowerCase());
+  if (!m) return null;
+  const d = m[1];
+  if (KNOWN_COLLEGE.has(d)) return d;
+  if (/\.(ac|edu)\.[a-z]{2}$/.test(d) || /\.edu$/.test(d)) return d;
+  return null;
+}
+export const studentVerified = (until: Date | string | null | undefined, now = new Date()) => !!until && new Date(until).getTime() > now.getTime();

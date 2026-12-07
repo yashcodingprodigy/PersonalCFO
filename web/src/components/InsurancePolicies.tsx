@@ -114,7 +114,7 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
         });
       } else {
         setStaged({ category: cat, file, engine: 'manual',
-          summary: 'The AI reader is busy right now — fill in the details below and save (or re-upload in a minute for auto-read).' });
+          summary: ai?.error === 'plan_limit' && ai.message ? `${ai.message} Fill in the details below and save.` : 'The AI reader is busy right now — fill in the details below and save (or re-upload in a minute for auto-read).' });
       }
     } catch (e: any) { setErr(e?.message || 'Could not read that file.'); }
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ''; }

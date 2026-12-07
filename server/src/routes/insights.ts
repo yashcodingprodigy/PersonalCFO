@@ -23,6 +23,7 @@ import { deductionUsage } from '../services/score';
 import { categorise } from '../adapters/aa';
 import { remember } from '../services/rag';
 import { aiAvailable, analyzeDocumentGeneric } from '../services/docAI';
+import { useQuota, refundQuota, limitMessage } from '../services/entitlements';
 import { getContext, updateContextFields, addBenefit, removeBenefit } from '../services/context';
 import { suggestBenefits } from '../services/benefitsCatalog';
 import {
@@ -134,10 +135,15 @@ insightsRouter.post('/insurance/ai-extract', rateLimit({ windowMs: 60_000, max: 
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
   const label = parsed.data.category && CATEGORY_LABEL[parsed.data.category]
     ? `${CATEGORY_LABEL[parsed.data.category]} policy document` : 'insurance policy document';
+  // AI document reads count against the plan's monthly cap (D-80). Over the cap → the client falls back to
+  // the built-in parser / manual entry, so nothing breaks.
+  const quota = await useQuota(req.userId!, 'doc');
+  if (!quota.ok) return res.json({ available: false, error: 'plan_limit', plan: quota.plan, used: quota.used, limit: quota.limit, message: limitMessage('doc', quota.plan, quota.limit) });
   try {
     const result = await analyzeDocumentGeneric(label, INSURANCE_FIELD_GUIDE, INSURANCE_TYPE_OPTIONS, parsed.data.text);
     res.json({ available: true, result });
   } catch (e: any) {
+    await refundQuota(req.userId!, 'doc').catch(() => {});
     res.json({ available: false, error: 'ai_failed', message: String(e?.message || e).slice(0, 200) });
   }
 });

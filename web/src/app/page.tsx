@@ -15,6 +15,7 @@ import { useLang } from '@/lib/i18n';
 import { getTokens } from '@/lib/api';
 import { DreamCard, MoneyFlow, AwayFeed, Reveal, Tilt } from '@/components/overview/parts';
 import { BRAND } from '@/lib/brand';
+import { PricingCards } from '@/components/PricingCards';
 
 const BrainScene = dynamic(() => import('@/components/overview/BrainScene').then((m) => m.BrainScene), {
   ssr: false,
@@ -59,12 +60,7 @@ const COPY = {
     invest: 'If you invest', drifting: 'Drifting along', idle: 'in 10 years, idle savings', withPlan: 'With a plan', planned: 'disciplined, stepped-up, diversified',
     thats: 'That’s a', diff: 'difference',
     disc: 'Illustrative, nominal, not a guarantee of returns. Assumes ~3.5% idle vs ~11% diversified with an 8% yearly step-up. Markets carry risk.',
-    priceH: 'Less than your streaming.', launch: 'Launch offer', priceSub: 'Lock in the launch price · prices include 18% GST',
-    plans: [
-      { name: 'Free', price: '₹0', was: null as string | null, tag: 'Start here — no card', per: 'free forever', cta: 'Start free', feats: ['Your money brain + dreams', 'Money Health Score', 'Top moves to make first', 'A taste of Ask Neo'] },
-      { name: 'Starter', price: '₹199', was: '₹349', tag: 'Get organised', per: '/month', cta: 'Start Starter', feats: ['Unlimited dreams & plans', 'Bank statement scan', 'Insurance & invest guidance', 'Prepare your ITR docs'] },
-      { name: 'CFO', price: '₹499', was: '₹799', tag: 'Most popular', per: '/month', cta: 'Start CFO', hl: true, feats: ['Everything, unlimited', 'Voice assistant (EN + हिंदी)', 'Full tax engine + Tax Copilot', 'Alerts, briefing & document vault', 'Connect your CA'] },
-    ],
+    priceH: 'One subscription. Every dream gets a plan.', priceSub: 'Pay yearly and get 4 months free · 30-day money-back guarantee · no commissions, ever', start: 'Start',
     popular: 'Most popular',
     endH: 'What’s your dream?', endSub: 'Write it down. We’ll turn it into a plan the moment you sign in.',
     endPh: 'e.g. A trip to Ladakh next summer', endCta: 'Plan it →',
@@ -107,12 +103,7 @@ const COPY = {
     invest: 'अगर आप निवेश करें', drifting: 'ऐसे ही चलता रहा तो', idle: '10 साल में, पड़ी हुई बचत', withPlan: 'प्लान के साथ', planned: 'नियमित, हर साल बढ़ता, विविध',
     thats: 'यानी', diff: 'का फ़र्क़',
     disc: 'सिर्फ़ उदाहरण, रिटर्न की गारंटी नहीं। ~3.5% पड़ी बचत बनाम ~11% विविध निवेश, हर साल 8% बढ़ोतरी के साथ। बाज़ार में जोखिम होता है।',
-    priceH: 'आपके OTT से भी सस्ता।', launch: 'लॉन्च ऑफ़र', priceSub: 'लॉन्च क़ीमत अभी लॉक करें · क़ीमतों में 18% GST शामिल',
-    plans: [
-      { name: 'Free', price: '₹0', was: null as string | null, tag: 'यहाँ से शुरू करें — कार्ड नहीं', per: 'हमेशा मुफ़्त', cta: 'मुफ़्त शुरू करें', feats: ['आपका मनी ब्रेन + सपने', 'मनी हेल्थ स्कोर', 'सबसे पहले करने वाले कदम', 'Ask Neo की झलक'] },
-      { name: 'Starter', price: '₹199', was: '₹349', tag: 'व्यवस्थित हो जाइए', per: '/महीना', cta: 'Starter लें', feats: ['असीमित सपने और प्लान', 'बैंक स्टेटमेंट स्कैन', 'इंश्योरेंस और निवेश गाइडेंस', 'ITR के डॉक्यूमेंट तैयार'] },
-      { name: 'CFO', price: '₹499', was: '₹799', tag: 'सबसे लोकप्रिय', per: '/महीना', cta: 'CFO लें', hl: true, feats: ['सब कुछ, असीमित', 'वॉइस असिस्टेंट (EN + हिंदी)', 'पूरा टैक्स इंजन + टैक्स कोपायलट', 'अलर्ट, ब्रीफ़िंग और डॉक्यूमेंट वॉल्ट', 'अपने CA को जोड़ें'] },
-    ],
+    priceH: 'एक सब्सक्रिप्शन। हर सपने का प्लान।', priceSub: 'सालाना लें, 4 महीने मुफ़्त · 30 दिन मनी-बैक गारंटी · कोई कमीशन नहीं, कभी नहीं', start: 'शुरू करें:',
     popular: 'सबसे लोकप्रिय',
     endH: 'आपका सपना क्या है?', endSub: 'लिख दीजिए। साइन इन करते ही हम उसे प्लान में बदल देंगे।',
     endPh: 'जैसे अगली गर्मियों में लद्दाख ट्रिप', endCta: 'प्लान बनाइए →',
@@ -413,27 +404,20 @@ export default function Landing() {
       {/* 8 · Pricing */}
       <section id="pricing" className="bg-white text-ink py-24 sm:py-32">
         <div className="max-w-6xl mx-auto px-6">
-          <Reveal className="text-center mb-14">
+          <Reveal className="text-center mb-10">
             <h2 className="font-display text-4xl sm:text-5xl">{c.priceH}</h2>
-            <p className="text-ink-soft mt-3"><span className="chip bg-mint-100 text-pine-800 mr-2">{c.launch}</span>{c.priceSub}</p>
+            <p className="text-ink-soft mt-3">{c.priceSub}</p>
           </Reveal>
-          <Reveal stagger className="grid md:grid-cols-3 gap-6 items-start">
-            {c.plans.map((p) => (
-              <div key={p.name} className={`p-8 rounded-3xl ${p.hl ? 'text-white shadow-2xl md:scale-[1.03]' : 'card'}`} style={p.hl ? { background: 'linear-gradient(160deg,#0F3D34,#134e43)' } : {}}>
-                {p.hl && <span className="chip bg-mint-500 text-pine-950 mb-3">{c.popular}</span>}
-                <h3 className="text-lg font-bold">{p.name}</h3>
-                <p className={`text-xs ${p.hl ? 'text-white/60' : 'text-ink-faint'}`}>{p.tag}</p>
-                <p className="mt-4 flex items-baseline gap-2">
-                  {p.was && <span className={`text-lg line-through ${p.hl ? 'text-white/40' : 'text-ink-faint'}`}>{p.was}</span>}
-                  <span className="font-display text-4xl font-semibold">{p.price}</span>
-                  <span className={`text-sm ${p.hl ? 'text-white/50' : 'text-ink-faint'}`}>{p.per}</span>
-                </p>
-                <ul className={`mt-6 space-y-2.5 text-sm ${p.hl ? 'text-white/85' : 'text-ink-soft'}`}>
-                  {p.feats.map((f) => <li key={f} className="flex gap-2"><span className="text-mint-400 font-bold">✓</span>{f}</li>)}
-                </ul>
-                <Link href={appHref} className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${p.hl ? 'bg-mint-500 text-pine-950 hover:bg-mint-400' : p.price === '₹0' ? 'bg-paper-100 text-pine-900 hover:bg-paper-200' : 'bg-pine-900 text-white hover:bg-pine-800'}`}>{p.cta}</Link>
-              </div>
-            ))}
+          <Reveal>
+            <PricingCards
+              lang={lang === 'hi' ? 'hi' : 'en'}
+              renderCta={(key, _cycle, hl) => (
+                <Link href={signedIn ? '/plans' : '/login'}
+                  className={`inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${hl ? 'bg-mint-500 text-pine-950 hover:bg-mint-400' : 'bg-pine-900 text-white hover:bg-pine-800'}`}>
+                  {c.start} {key === 'plan' ? 'Plan' : key === 'pro' ? 'Pro' : 'Student'}
+                </Link>
+              )}
+            />
           </Reveal>
         </div>
       </section>

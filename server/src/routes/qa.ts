@@ -9,7 +9,7 @@ import { loadProfileData } from '../services/profile';
 import { answerQuestion, AI_DISCLAIMER, parseGoalIntent } from '../services/cfo-ai';
 import { remember } from '../services/rag';
 import { GOAL_TYPES } from '../services/goals';
-import { PLANS, PlanKey } from '../config';
+import { useQuota, limitMessage } from '../services/entitlements';
 import { saveDream } from '../services/brain/autopilot';
 import { DreamDraft, startDraft, updateDraft, isConfirm, isCancel, missing, draftNote } from '../services/brain/dreamDraft';
 import { brainAfford } from '../services/brain';
@@ -84,25 +84,16 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   let lang = detectReplyLang(question, appLang);
   const mode = parsed.data.mode || 'chat';
 
-  // Plan limits: Starter = 5 questions/month (SRS §12.3)
-  const user = await one(`SELECT plan FROM users WHERE user_id = $1`, [req.userId]);
-  const plan = (user?.plan || 'starter') as PlanKey;
-  const limit = PLANS[plan].qaLimit;
-  if (limit !== Infinity) {
-    const used = await one(
-      `SELECT COUNT(*)::int AS c FROM messages m JOIN conversations c ON c.conversation_id = m.conversation_id
-        WHERE c.user_id = $1 AND m.role = 'user' AND m.created_at > date_trunc('month', now())`,
-      [req.userId]
-    );
-    if (used!.c >= limit) {
-      return res.status(403).json({
-        error: 'plan_limit',
-        message: lang === 'hi'
-          ? `आप इस महीने Starter प्लान के सभी ${limit} सवाल पूछ चुके हैं। असीमित सवालों के लिए CFO प्लान लें।`
-          : `You've used all ${limit} questions this month on the Starter plan. Upgrade to CFO for unlimited questions.`,
-      });
-    }
+  // Plan limits (D-80): voice mode is a Pro feature; typed questions are counted against the monthly cap.
+  const quota = await useQuota(req.userId!, mode === 'voice' ? 'voice' : 'chat');
+  if (!quota.ok) {
+    return res.status(403).json({
+      error: mode === 'voice' && quota.limit <= 0 ? 'plan_feature' : 'plan_limit',
+      feature: mode === 'voice' ? 'voice' : 'chat', plan: quota.plan, used: quota.used, limit: quota.limit,
+      message: limitMessage(mode === 'voice' ? 'voice' : 'chat', quota.plan, quota.limit, lang),
+    });
   }
+  const plan = quota.plan;
 
   const p = await loadProfileData(req.userId!);
   if (!p) return res.status(404).json({ error: 'not_found', message: lang === 'hi' ? 'आपकी प्रोफ़ाइल नहीं मिली — कृपया फिर से साइन इन करें।' : 'We couldn’t find your profile — please sign in again.' });
@@ -255,8 +246,8 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   // Human review layer (SRS §12.1): on paid plans, answers containing
   // recommendation-shaped content are flagged for advisor review.
   const needsReview =
-    plan !== 'starter' && /should|recommend|better|increase|switch|buy/i.test(question) && answer.engine !== 'guardrail';
-  const reviewStatus = plan === 'starter' ? 'ai_only' : needsReview ? 'pending_review' : 'ai_only';
+    plan === 'pro' && /should|recommend|better|increase|switch|buy/i.test(question) && answer.engine !== 'guardrail';
+  const reviewStatus = plan !== 'pro' ? 'ai_only' : needsReview ? 'pending_review' : 'ai_only';
 
   const msg = await one(
     `INSERT INTO messages (conversation_id, role, content, citations, review_status, engine, visuals)

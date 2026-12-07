@@ -157,10 +157,11 @@ export async function saveDream(
   // Don't duplicate a dream the user already has.
   const dup = await one(`SELECT goal_id FROM goals WHERE user_id = $1 AND lower(name) = lower($2)`, [userId, d.name]);
   if (dup) return null;
-  // Respect the plan's dream limit (Starter has a cap).
-  const lim = await one<{ plan: string; c: number }>(`SELECT u.plan, (SELECT COUNT(*)::int FROM goals g WHERE g.user_id = u.user_id) AS c FROM users u WHERE u.user_id = $1`, [userId]);
+  // Respect the plan's dream limit (Student has a cap).
+  const lim = await one<{ c: number }>(`SELECT COUNT(*)::int AS c FROM goals WHERE user_id = $1`, [userId]);
   const { PLANS } = await import('../../config');
-  const cap = (PLANS as any)[lim?.plan || 'starter']?.goalLimit ?? Infinity;
+  const { planFor } = await import('../entitlements');
+  const cap = PLANS[await planFor(userId)].goalLimit;
   if (lim && lim.c >= cap) return null;
   let amount = d.amount;
   if (d.kind === 'safety' && amount <= 0) {

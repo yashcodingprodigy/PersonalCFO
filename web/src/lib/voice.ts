@@ -10,13 +10,19 @@
 import { api, apiBlob, get } from './api';
 
 export type VoiceLang = 'en' | 'hi';
-type Status = { tts: 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser' };
+type Status = { tts: 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser'; allowed?: boolean; upgrade?: string | null };
 
+// Cached for a minute (the plan can change when someone upgrades); resetVoiceStatus() forces a re-check.
 let statusP: Promise<Status> | null = null;
+let statusAt = 0;
 export function voiceStatus(): Promise<Status> {
-  if (!statusP) statusP = get<Status>('/voice/status').catch(() => ({ tts: 'browser', stt: 'browser' } as Status));
+  if (!statusP || Date.now() - statusAt > 60_000) {
+    statusAt = Date.now();
+    statusP = get<Status>('/voice/status').catch(() => ({ tts: 'browser', stt: 'browser' } as Status));
+  }
   return statusP;
 }
+export function resetVoiceStatus() { statusP = null; }
 
 export function browserCanListen(): boolean {
   if (typeof window === 'undefined') return false;

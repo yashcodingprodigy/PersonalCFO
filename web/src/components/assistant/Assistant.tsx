@@ -6,6 +6,7 @@
 // and the assistant can act: open pages, update dreams, change settings, and pin
 // a short "what to do / what to avoid" guide in the corner of the page it opens.
 
+import { voiceStatus } from '@/lib/voice';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChatPanel } from './ChatPanel';
@@ -61,6 +62,10 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     try { g ? sessionStorage.setItem(GUIDE_KEY, JSON.stringify(g)) : sessionStorage.removeItem(GUIDE_KEY); } catch {}
   }, []);
 
+  // Voice is a Pro feature (D-80): show a small "Pro" badge on the Talk option when it's locked.
+  const [voiceLocked, setVoiceLocked] = useState(false);
+  useEffect(() => { if (mode === 'chooser') voiceStatus().then((s) => setVoiceLocked(s.allowed === false)).catch(() => {}); }, [mode]);
+
   const newChat = useCallback(() => { setConvId(null); setQuestion(undefined); setChatKey((k) => k + 1); }, [setConvId]);
   const open = useCallback((m: 'chooser' | 'chat' | 'voice' = 'chooser', q?: string) => { setQuestion(q); setMode(m); }, []);
   const close = useCallback(() => { setMode(null); setQuestion(undefined); }, []);
@@ -99,7 +104,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
             className="absolute bottom-24 right-4 md:bottom-24 md:right-6 left-4 md:left-auto md:w-[360px] rounded-3xl bg-white shadow-lift p-5 pw-pop-in">
             <p className="font-display text-lg">{t('as.howTalk')}</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <button onClick={() => setMode('voice')} className="group rounded-2xl p-4 text-left text-white pw-voice-bg hover:scale-[1.02] transition-transform">
+              <button onClick={() => setMode('voice')} className="group relative rounded-2xl p-4 text-left text-white pw-voice-bg hover:scale-[1.02] transition-transform">
+                {voiceLocked && <span className="absolute top-2 right-2 chip bg-mint-500 text-pine-950 text-[10px]">Pro</span>}
                 <span className="block w-10 h-10 rounded-full pw-orb-mini mb-3" />
                 <span className="block font-bold">{t('as.voice')}</span>
                 <span className="block text-[11px] text-white/70 mt-0.5">{t('as.voiceSub')}</span>

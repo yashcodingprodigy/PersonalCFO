@@ -214,7 +214,7 @@ authRouter.post('/demo', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'demo
   if (!persona) return res.status(500).json({ error: 'demo_misconfigured', message: 'Demo account is not configured.' });
 
   // Show the full product in the demo: CFO plan, active.
-  const { userId } = await upsertPersona({ ...persona, plan: 'cfo', plan_status: 'active' });
+  const { userId } = await upsertPersona({ ...persona, plan: 'pro', plan_status: 'active' });
   await query(`UPDATE users SET last_active_at = now() WHERE user_id = $1`, [userId]);
   await query(`INSERT INTO audit_log (user_id, event) VALUES ($1, 'demo_login')`, [userId]);
 

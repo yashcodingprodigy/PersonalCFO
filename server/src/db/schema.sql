@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   annual_gross_income BIGINT,
   monthly_take_home  BIGINT,
   dependents_count   INTEGER DEFAULT 0,
-  plan               VARCHAR(10) NOT NULL DEFAULT 'starter' CHECK (plan IN ('starter','cfo','family')),
+  plan               VARCHAR(10) NOT NULL DEFAULT 'plan' CHECK (plan IN ('plan','pro','student')),
   plan_status        VARCHAR(20) NOT NULL DEFAULT 'trial' CHECK (plan_status IN ('trial','active','grace_period','paused','cancelled')),
   subscription_id    VARCHAR(64),
   aa_consent_handle  VARCHAR(64),
@@ -577,6 +577,27 @@ UPDATE brain_activity SET title = replace(title, 'Neodreams', 'NeoDreams'), body
  WHERE title LIKE '%Neodreams%' OR body LIKE '%Neodreams%';
 DELETE FROM translations WHERE src LIKE '%Neodreams%' OR dst LIKE '%Neodreams%';
 
+
+-- ── Pricing v2 (Dec 2026, D-80): plans are now plan / pro / student ─────────
+-- Old keys map: starter → plan, cfo/family → pro. Idempotent: safe to re-run.
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_plan_check;
+UPDATE users SET plan = 'plan' WHERE plan = 'starter';
+UPDATE users SET plan = 'pro' WHERE plan IN ('cfo', 'family');
+ALTER TABLE users ALTER COLUMN plan SET DEFAULT 'plan';
+ALTER TABLE users ADD CONSTRAINT users_plan_check CHECK (plan IN ('plan', 'pro', 'student'));
+UPDATE subscriptions SET plan = 'plan' WHERE plan = 'starter';
+UPDATE subscriptions SET plan = 'pro' WHERE plan IN ('cfo', 'family');
+-- Monthly usage behind the plan caps (AI chats, AI document reads, voice replies).
+CREATE TABLE IF NOT EXISTS usage_counters (
+  user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  period  CHAR(7) NOT NULL,                       -- 'YYYY-MM' (UTC)
+  kind    VARCHAR(10) NOT NULL CHECK (kind IN ('chat', 'doc', 'voice')),
+  count   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, period, kind)
+);
+-- Student plan: a verified college email, valid for one year.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS student_email VARCHAR(160);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS student_verified_until TIMESTAMPTZ;
 -- ── Security: lock tables away from Supabase's public API (Oct 2026) ──────
 -- Supabase exposes the `public` schema over its REST API to the `anon` /
 -- `authenticated` roles. NeoDreams never uses that API (the Express server talks

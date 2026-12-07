@@ -138,7 +138,7 @@ async function checkinAndShare(label: string, userId: string) {
 async function edgeUser(mobile: string, name: string, u: any, profile: any, goals: any[] = [], opts: { paid?: boolean; onboarded?: boolean; lang?: string } = {}) {
   const row = await one<{ user_id: string }>(
     `INSERT INTO users (mobile, name, email, email_verified, age, employment_type, annual_gross_income, monthly_take_home, dependents_count, plan, plan_status, onboarding_status, language, access_until)
-     VALUES ($1,$2,$3,true,$4,$5,$6,$7,$8,'starter','trial',$9::jsonb,$10,$11)
+     VALUES ($1,$2,$3,true,$4,$5,$6,$7,$8,'plan','trial',$9::jsonb,$10,$11)
      ON CONFLICT (mobile) DO UPDATE SET name=EXCLUDED.name, age=EXCLUDED.age, employment_type=EXCLUDED.employment_type,
        annual_gross_income=EXCLUDED.annual_gross_income, monthly_take_home=EXCLUDED.monthly_take_home, dependents_count=EXCLUDED.dependents_count,
        plan_status='trial', onboarding_status=EXCLUDED.onboarding_status, language=EXCLUDED.language, access_until=EXCLUDED.access_until,
@@ -148,7 +148,7 @@ async function edgeUser(mobile: string, name: string, u: any, profile: any, goal
       opts.onboarded === false ? JSON.stringify({ session_1: 'pending', session_2: 'pending', session_3: 'pending' }) : ONBOARDING_DONE,
       opts.lang || 'en', opts.paid === false ? null : new Date(Date.now() + 86400000)]);
   const id = row!.user_id;
-  for (const t of ['goals', 'weekly_checkins', 'subscriptions', 'invoices', 'plan_shares', 'transactions', 'notifications']) await query(`DELETE FROM ${t} WHERE user_id = $1`, [id]);
+  for (const t of ['goals', 'weekly_checkins', 'subscriptions', 'invoices', 'plan_shares', 'transactions', 'notifications', 'usage_counters']) await query(`DELETE FROM ${t} WHERE user_id = $1`, [id]);
   await query(`INSERT INTO profiles (user_id, assets, liabilities, insurance, tax_data) VALUES ($1,$2,$3,$4,$5)
      ON CONFLICT (user_id) DO UPDATE SET assets=EXCLUDED.assets, liabilities=EXCLUDED.liabilities, insurance=EXCLUDED.insurance, tax_data=EXCLUDED.tax_data`,
     [id, JSON.stringify(profile.assets || {}), JSON.stringify(profile.liabilities || {}), JSON.stringify(profile.insurance || {}), JSON.stringify(profile.tax_data || {})]);
@@ -224,7 +224,10 @@ async function main() {
   const seg = (await call('GET', '/user/me', nt)).data.segment;
   ok(seg?.segment === 'early' && seg.filing === 'self' && seg.dreamOrder[0] === 'trip', `segment wrong ${JSON.stringify(seg)}`);
   const plans = (await call('GET', '/billing/plans', nt)).data;
-  ok(plans.plans?.length === 2 && plans.plans[0].annual_price === 79900 && plans.recommended.plan === 'starter', `plans wrong ${JSON.stringify(plans).slice(0, 200)}`);
+  ok(plans.plans?.length === 3 && plans.plans.find((p: any) => p.key === 'plan').annual_price === 199900 && plans.recommended.plan === 'plan' && plans.recommended.cycle === 'annual', `plans wrong ${JSON.stringify(plans).slice(0, 200)}`);
+  ok(plans.plans.find((p: any) => p.key === 'plan').annual_saving === 98900 && plans.plans.find((p: any) => p.key === 'pro').voice === true && plans.guarantee_days === 30, 'plan details wrong');
+  ok((await call('POST', '/billing/subscribe', nt, { plan: 'student', cycle: 'annual' })).status === 403, 'student plan bought without verification');
+  ok((await call('POST', '/billing/student-email/send', nt, { email: 'x@gmail.com' })).status === 400, 'gmail accepted as college email');
   if (CRON) {
     const emp = await call('POST', '/cron/employers', undefined, { name: 'E2E Corp', domains: ['e2ecorp.com'], sponsored: true, seats: 5 }, { 'x-cron-key': CRON });
     ok(emp.status === 200, `create employer ${emp.status}`);
@@ -243,12 +246,28 @@ async function main() {
     const v2 = await call('POST', '/billing/work-email/verify', dt, { email: 'me@discltd.in', otp: '424242' });
     ok(v2.status === 200 && v2.data.discount_pct === 25 && !v2.data.access.active, `discount verify wrong ${JSON.stringify(v2.data).slice(0, 200)}`);
     const dp = (await call('GET', '/billing/plans', dt)).data;
-    ok(dp.discount?.pct === 25 && dp.plans.find((p: any) => p.key === 'starter').annual_price === 59900 && dp.recommended.plan === 'cfo', `discount prices wrong ${JSON.stringify(dp).slice(0, 220)}`);
-    const sub = await call('POST', '/billing/subscribe', dt, { plan: 'starter', cycle: 'annual' });
+    ok(dp.discount?.pct === 25 && dp.plans.find((p: any) => p.key === 'plan').annual_price === 149900 && dp.recommended.plan === 'plan', `discount prices wrong ${JSON.stringify(dp).slice(0, 220)}`);
+    const sub = await call('POST', '/billing/subscribe', dt, { plan: 'plan', cycle: 'annual' });
     ok(sub.status === 200 && sub.data.access?.active && sub.data.invoice_number, `subscribe failed ${JSON.stringify(sub.data).slice(0, 200)}`);
     ok((await call('GET', '/score', dt)).status === 200, 'subscribed user still paywalled');
     const inv = (await call('GET', '/billing/subscription', dt)).data;
-    ok(Number(inv.invoices?.[0]?.total_amount) === 59900, `invoice amount ${inv.invoices?.[0]?.total_amount}`);
+    ok(Number(inv.invoices?.[0]?.total_amount) === 149900, `invoice amount ${inv.invoices?.[0]?.total_amount}`);
+    // Plan (not Pro): voice is a Pro feature, usage is counted
+    const vs = (await call('GET', '/voice/status', dt)).data;
+    ok(vs.allowed === false, `Plan user got voice ${JSON.stringify(vs)}`);
+    ok((await call('POST', '/voice/tts', dt, { text: 'hi', lang: 'en' })).status === 403, 'Plan user reached /voice/tts');
+    const vq = await call('POST', '/qa/conversations', dt, { content: 'How much should I save?', mode: 'voice' });
+    ok(vq.status === 403 && vq.data.error === 'plan_feature', `voice-mode question allowed on Plan ${vq.status}`);
+    const cq = await call('POST', '/qa/conversations', dt, { content: 'How much should I save each month?' });
+    ok(cq.status === 200, `typed question failed on Plan ${cq.status}`);
+    const us = (await call('GET', '/billing/usage', dt)).data;
+    ok(us.plan === 'plan' && us.chat.used === 1 && us.chat.limit === 60 && us.voiceAllowed === false, `usage wrong ${JSON.stringify(us)}`);
+    // Student: college email unlocks the student price
+    const ss = await call('POST', '/billing/student-email/send', dt, { email: 'disc@iitb.ac.in' });
+    ok(ss.status === 200, `student email send ${ss.status} ${JSON.stringify(ss.data)}`);
+    const sv = await call('POST', '/billing/student-email/verify', dt, { email: 'disc@iitb.ac.in', otp: '424242' });
+    ok(sv.status === 200 && sv.data.until, `student verify failed ${JSON.stringify(sv.data)}`);
+    ok((await call('GET', '/billing/plans', dt)).data.student?.verified === true, 'student not marked verified');
     await call('POST', '/billing/cancel', dt);
     ok((await call('GET', '/score', dt)).status === 200, 'cancelled-but-paid user lost access early');
   } else console.log('  (CRON_SECRET not set — employer checks skipped)');

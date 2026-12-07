@@ -8,7 +8,8 @@ import { rateLimit } from '../middleware/rateLimit';
 import { createSubscription, planAmount, gstBreakup } from '../adapters/billing';
 import { sendEmail } from '../adapters/email';
 import { PLANS, PlanKey, config } from '../config';
-import { accessFor, bustAccess, workDomain } from '../services/access';
+import { accessFor, bustAccess, workDomain, collegeDomain, studentVerified } from '../services/access';
+import { usageSummary, planFor } from '../services/entitlements';
 import { segmentPush } from '../services/segment';
 import { track } from '../services/analytics';
 
@@ -17,12 +18,15 @@ import { track } from '../services/analytics';
 export const billingRouter = Router();
 billingRouter.use(requireAuth);
 
-// GET /billing/plans — prices after any employer discount + the plan we push for the user's segment.
+// GET /billing/plans — prices after any employer discount, what each plan includes, the plan we steer to
+// (Plan yearly; Pro is the anchor — D-80) and whether the user can buy Student.
 billingRouter.get('/plans', async (req: AuthedRequest, res) => {
   const access = await accessFor(req.userId!);
-  const u = await one<{ age: number | null; employment_type: string | null }>(`SELECT age, employment_type FROM users WHERE user_id = $1`, [req.userId]);
+  const u = await one<{ age: number | null; employment_type: string | null; student_verified_until: string | null; student_email: string | null }>(
+    `SELECT age, employment_type, student_verified_until, student_email FROM users WHERE user_id = $1`, [req.userId]);
   const push = segmentPush(u || {});
   const d = access.employer && !access.employer.sponsored ? access.employer.discount_pct : 0;
+  const cap = (v: number) => (v === Infinity ? null : v);
   res.json({
     plans: (Object.keys(PLANS) as PlanKey[]).map((key) => ({
       key,
@@ -31,13 +35,26 @@ billingRouter.get('/plans', async (req: AuthedRequest, res) => {
       annual_price: planAmount(key, 'annual', d),
       list_monthly: PLANS[key].monthly,
       list_annual: PLANS[key].annual,
+      annual_saving: PLANS[key].monthly * 12 - PLANS[key].annual,
+      voice: PLANS[key].voice,
+      limits: { chat: cap(PLANS[key].qaLimit), doc: cap(PLANS[key].docLimit), voice: cap(PLANS[key].voiceLimit), dreams: cap(PLANS[key].goalLimit) },
+      student_only: PLANS[key].studentOnly,
       recommended: key === push.plan,
     })),
     discount: d ? { pct: d, employer: access.employer!.name } : null,
     recommended: { plan: push.plan, cycle: push.cycle, segment: push.segment },
+    student: { verified: studentVerified(u?.student_verified_until), email: u?.student_email || null, until: u?.student_verified_until || null },
+    current: await planFor(req.userId!),
+    usage: await usageSummary(req.userId!),
     access,
+    guarantee_days: 30,
     gst_note: 'Prices include 18% GST. A GST invoice is issued for every charge.',
   });
+});
+
+// GET /billing/usage — this month's AI chats, document reads and voice replies against the plan's caps.
+billingRouter.get('/usage', async (req: AuthedRequest, res) => {
+  res.json(await usageSummary(req.userId!));
 });
 
 // GET /billing/subscription
@@ -51,10 +68,16 @@ billingRouter.get('/subscription', async (req: AuthedRequest, res) => {
 
 // POST /billing/subscribe
 billingRouter.post('/subscribe', async (req: AuthedRequest, res) => {
-  const schema = z.object({ plan: z.enum(['starter', 'cfo']), cycle: z.enum(['monthly', 'annual']).default('annual') });
+  const schema = z.object({ plan: z.enum(['plan', 'pro', 'student']), cycle: z.enum(['monthly', 'annual']).default('annual') });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
   const { plan, cycle } = parsed.data;
+  if (PLANS[plan].studentOnly) {
+    const st = await one<{ student_verified_until: string | null }>(`SELECT student_verified_until FROM users WHERE user_id = $1`, [req.userId]);
+    if (!studentVerified(st?.student_verified_until)) {
+      return res.status(403).json({ error: 'student_verification_required', message: 'Verify your college email to get the Student price.' });
+    }
+  }
 
   const access = await accessFor(req.userId!);
   const emp = access.employer && !access.employer.sponsored ? access.employer : null;
@@ -89,7 +112,7 @@ billingRouter.post('/subscribe', async (req: AuthedRequest, res) => {
 async function issueInvoice(userId: string, plan: PlanKey, cycle: string, base: number, gst: number, total: number, employer?: string) {
   const seq = await one(`SELECT COUNT(*)::int AS c FROM invoices`);
   const fy = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
-  const invoiceNumber = `PAYW/${fy}-${String(fy + 1).slice(2)}/${String(seq!.c + 1).padStart(5, '0')}`;
+  const invoiceNumber = `NEOD/${fy}-${String(fy + 1).slice(2)}/${String(seq!.c + 1).padStart(5, '0')}`;
   await query(
     `INSERT INTO invoices (user_id, invoice_number, description, base_amount, gst_amount, total_amount) VALUES ($1,$2,$3,$4,$5,$6)`,
     [userId, invoiceNumber, `NeoDreams ${PLANS[plan].name} plan — ${cycle}${employer ? ` (${employer} employee price)` : ''}`, base, gst, total]);
@@ -160,6 +183,41 @@ billingRouter.post('/work-email/verify', rateLimit({ windowMs: 60_000, max: 10, 
       : `${emp.name} employee price unlocked: ${emp.discount_pct}% off.`,
     access: await accessFor(req.userId!),
   });
+});
+
+// ── Student plan: verify a college email (D-80) ──────────────────────────────
+billingRouter.post('/student-email/send', rateLimit({ windowMs: 60_000, max: 5, keyPrefix: 'semail' }), async (req: AuthedRequest, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!collegeDomain(email)) return res.status(400).json({ error: 'not_college_email', message: 'Use your college email (for example name@college.ac.in or name@learner.manipal.edu). Personal emails like Gmail can’t be verified.' });
+  const sent = await one<{ c: number }>(`SELECT COUNT(*)::int AS c FROM otp_codes WHERE email = $1 AND purpose = 'student' AND created_at > now() - INTERVAL '1 hour'`, [email]);
+  if ((sent?.c ?? 0) >= 5) return res.status(429).json({ error: 'too_many', message: 'Too many codes requested. Try again in an hour.' });
+  const taken = await one(`SELECT user_id FROM users WHERE student_email = $1 AND user_id <> $2 AND student_verified_until > now()`, [email, req.userId]);
+  if (taken) return res.status(409).json({ error: 'in_use', message: 'This college email is already linked to another NeoDreams account.' });
+  const otp = config.isDev ? '424242' : crypto.randomInt(100000, 999999).toString();
+  await query(`INSERT INTO otp_codes (email, code_hash, expires_at, purpose) VALUES ($1, $2, now() + INTERVAL '10 minutes', 'student')`, [email, await bcrypt.hash(otp, 8)]);
+  const ok = await sendEmail(email, `${otp} is your NeoDreams student code`,
+    `<p>Your code to confirm your college email on NeoDreams is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${otp}</p><p>It expires in 10 minutes. If you didn’t ask for this, ignore this email.</p>`);
+  if (config.emailProvider !== 'resend') console.log(`[email:dev] student-email OTP for ${email}: ${otp}`);
+  if (!ok) return res.status(502).json({ error: 'email_failed', message: 'We couldn’t send the email. Try again in a minute.' });
+  res.json({ sent: true });
+});
+
+billingRouter.post('/student-email/verify', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'semailv' }), async (req: AuthedRequest, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const otp = String(req.body?.otp || '');
+  if (!collegeDomain(email) || !/^\d{6}$/.test(otp)) return res.status(400).json({ error: 'invalid_input', message: 'Enter the 6-digit code.' });
+  const row = await one<any>(`SELECT * FROM otp_codes WHERE email = $1 AND purpose = 'student' AND consumed = false AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [email]);
+  if (!row) return res.status(400).json({ error: 'otp_expired', message: 'Code expired. Request a new one.' });
+  if (row.attempts >= 3) return res.status(429).json({ error: 'locked', message: 'Too many attempts. Request a new code.' });
+  if (!(await bcrypt.compare(otp, row.code_hash))) {
+    await query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1`, [row.id]);
+    return res.status(400).json({ error: 'wrong_otp', message: 'Incorrect code.' });
+  }
+  await query(`UPDATE otp_codes SET consumed = true WHERE id = $1`, [row.id]);
+  const r = await one<{ student_verified_until: string }>(
+    `UPDATE users SET student_email = $2, student_verified_until = now() + INTERVAL '365 days' WHERE user_id = $1 RETURNING student_verified_until`, [req.userId, email]);
+  await query(`INSERT INTO audit_log (user_id, event, meta) VALUES ($1, 'student_email_verified', $2)`, [req.userId, JSON.stringify({ domain: collegeDomain(email) })]);
+  res.json({ ok: true, until: r?.student_verified_until, message: 'Student price unlocked for a year. Re-verify next year to keep it.' });
 });
 
 // ── Razorpay webhook (live mode): activates/extends/stops subscriptions ───────

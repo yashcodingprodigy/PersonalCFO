@@ -31,6 +31,7 @@ export default function Voice() {
   const [denied, setDenied] = useState(false);
   const [human, setHuman] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const conv = useRef<string | null>(convId);
   const handle = useRef<ListenHandle | null>(null);
   const alive = useRef(true);
@@ -41,8 +42,13 @@ export default function Voice() {
 
   useEffect(() => {
     alive.current = true;
-    voiceStatus().then((s) => setHuman((lang === 'hi' ? s.ttsHi : s.tts) !== 'browser'));
-    const t0 = setTimeout(turn, 350);
+    let t0: ReturnType<typeof setTimeout> | undefined;
+    voiceStatus().then((s) => {
+      if (!alive.current) return;
+      if (s.allowed === false) { setLocked(true); return; }   // voice assistant = Pro feature (D-80)
+      setHuman((lang === 'hi' ? s.ttsHi : s.tts) !== 'browser');
+      t0 = setTimeout(turn, 350);
+    });
     return () => { alive.current = false; clearTimeout(t0); handle.current?.cancel(); stopSpeaking(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -97,6 +103,23 @@ export default function Voice() {
     if (phase === 'idle') turn();
   }
   const label = phase === 'starting' ? t('vo.starting') : phase === 'listening' ? t('vo.listening') : phase === 'thinking' ? (opening ? `${lang === 'hi' ? 'खोल रहा हूँ:' : 'Opening'} ${opening}…` : t('vo.thinking')) : phase === 'speaking' ? t('vo.speaking') : t('vo.tapToTalk');
+
+  if (locked) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: C.pine950, alignItems: 'center', justifyContent: 'center', padding: SP.xl }}>
+        <StatusBar style="light" />
+        <Orb size={140} />
+        <Txt style={{ marginTop: 28, fontSize: 26, color: C.white, textAlign: 'center', fontWeight: '700' }}>{lang === 'hi' ? 'Neo से बात करना Pro में मिलता है' : 'Talking to Neo comes with Pro'}</Txt>
+        <Small style={{ marginTop: 10, color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>
+          {lang === 'hi' ? 'आपके प्लान में Neo से टाइप करके पूछना शामिल है। प्लान बदलना ऐप में उपलब्ध नहीं है।' : 'Your plan includes typing to Neo. Plan changes aren’t available in the app.'}
+        </Small>
+        <Button title={lang === 'hi' ? 'टाइप करके पूछें' : 'Type to Neo instead'} onPress={() => router.replace('/ask' as any)} style={{ marginTop: 24, alignSelf: 'stretch' }} />
+        <Pressable onPress={close} style={{ marginTop: 14, padding: 10 }} accessibilityRole="button">
+          <Txt style={{ color: 'rgba(255,255,255,0.75)', fontWeight: '700' }}>{lang === 'hi' ? 'बंद करें' : 'Close'}</Txt>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.pine950 }}>

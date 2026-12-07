@@ -10,16 +10,25 @@ import crypto from 'crypto';
 import { requireAuth, AuthedRequest } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
 import { config } from '../config';
+import { hasVoice } from '../services/entitlements';
 
 export const voiceRouter = Router();
 voiceRouter.use(requireAuth);
+// Speech in and out costs real money per use, so only plans with voice (Pro, demo) may call /tts and /stt.
+async function requireVoicePlan(req: AuthedRequest, res: any, next: any) {
+  try { if (await hasVoice(req.userId!)) return next(); } catch { /* fall through */ }
+  res.status(403).json({ error: 'plan_feature', feature: 'voice', message: 'The voice assistant comes with Pro. Keep typing to Neo, or upgrade to Pro to talk.' });
+}
 
 const live = () => !!config.elevenLabsKey;
 // Speech-to-text: ElevenLabs Scribe if keyed, else Sarvam (great at Hindi, English and Hinglish), else the device.
 const sttProvider = () => (config.elevenLabsKey ? 'elevenlabs' : config.sarvamKey ? 'sarvam' : 'browser');
 const hiProvider = () => (config.sarvamKey ? 'sarvam' : live() ? 'elevenlabs' : 'browser');
-voiceRouter.get('/status', (_req, res) => {
+voiceRouter.get('/status', async (req: AuthedRequest, res) => {
+  const allowed = await hasVoice(req.userId!).catch(() => false);
   res.json({
+    allowed,                                              // voice assistant = Pro feature (D-80)
+    upgrade: allowed ? null : 'The voice assistant comes with Pro. Keep typing to Neo, or upgrade to Pro to talk.',
     tts: live() ? 'elevenlabs' : 'browser',           // English voice
     ttsHi: hiProvider(),                                  // Hindi voice (Sarvam = native Indian accent)
     stt: sttProvider(),
@@ -110,7 +119,7 @@ async function elevenTts(text: string, voice: string, lang: 'en' | 'hi'): Promis
   } catch (e: any) { console.error('[voice] tts error', e?.message); return null; }
 }
 
-voiceRouter.post('/tts', rateLimit({ windowMs: 60_000, max: 40, keyPrefix: 'tts' }), async (req: AuthedRequest, res) => {
+voiceRouter.post('/tts', requireVoicePlan, rateLimit({ windowMs: 60_000, max: 40, keyPrefix: 'tts' }), async (req: AuthedRequest, res) => {
   const text = speakableText(req.body?.text);
   if (!text) return res.status(400).json({ error: 'invalid_input' });
   const lang: 'en' | 'hi' = req.body?.lang === 'hi' || /[\u0900-\u097F]/.test(text) ? 'hi' : 'en';
@@ -135,7 +144,7 @@ voiceRouter.post('/tts', rateLimit({ windowMs: 60_000, max: 40, keyPrefix: 'tts'
   res.end(audio);
 });
 
-voiceRouter.post('/stt', rateLimit({ windowMs: 60_000, max: 30, keyPrefix: 'stt' }), async (req: AuthedRequest, res) => {
+voiceRouter.post('/stt', requireVoicePlan, rateLimit({ windowMs: 60_000, max: 30, keyPrefix: 'stt' }), async (req: AuthedRequest, res) => {
   const provider = sttProvider();
   if (provider === 'browser') return res.status(503).json({ error: 'stt_unavailable' });
   const b64 = String(req.body?.audio || '');

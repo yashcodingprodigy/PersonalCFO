@@ -8,7 +8,7 @@ export interface SegmentPush {
   segment: Segment;
   label: string;
   filing: 'self' | 'ca';            // which ITR path the File page highlights
-  plan: 'starter' | 'cfo';          // which plan the Plans page highlights
+  plan: 'plan' | 'student';          // which plan the Plans page highlights (D-80: we steer to Plan yearly; Pro is the anchor)
   cycle: 'monthly' | 'annual';
   dreamOrder: string[];             // quick-pick keys, most relevant first
 }
@@ -21,15 +21,15 @@ export function segmentFor(u: { age?: number | null; employment_type?: string | 
 
 const PUSH: Record<Segment, Omit<SegmentPush, 'segment'>> = {
   student: {
-    label: 'Student', filing: 'self', plan: 'starter', cycle: 'annual',
+    label: 'Student', filing: 'self', plan: 'student', cycle: 'annual',
     dreamOrder: ['course', 'gadget', 'trip', 'emergency', 'vehicle', 'business', 'parents', 'home', 'wedding', 'kids_edu', 'retire', 'other'],
   },
   early: {
-    label: 'Early earner', filing: 'self', plan: 'starter', cycle: 'annual',
+    label: 'Early earner', filing: 'self', plan: 'plan', cycle: 'annual',
     dreamOrder: ['trip', 'course', 'home', 'business', 'emergency', 'vehicle', 'wedding', 'parents', 'gadget', 'kids_edu', 'retire', 'other'],
   },
   established: {
-    label: 'Family & future', filing: 'ca', plan: 'cfo', cycle: 'annual',
+    label: 'Family & future', filing: 'ca', plan: 'plan', cycle: 'annual',
     dreamOrder: ['kids_edu', 'retire', 'home', 'parents', 'emergency', 'wedding', 'vehicle', 'business', 'trip', 'course', 'gadget', 'other'],
   },
 };

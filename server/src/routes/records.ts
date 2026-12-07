@@ -12,6 +12,7 @@ import { listRecords, createRecord, attachRecordFile, getRecordFile, deleteRecor
 import { salaryTaxComparison } from '../services/tax';
 import { recalculateAndStoreScore } from '../services/profile';
 import { aiAvailable, analyzeDocument, ExpectedDoc } from '../services/docAI';
+import { useQuota, refundQuota, limitMessage } from '../services/entitlements';
 import { remember } from '../services/rag';
 
 // tax_data fields an upload is allowed to set (paise) — these flow straight into
@@ -108,10 +109,15 @@ recordsRouter.post('/ai-extract', rateLimit({ windowMs: 60_000, max: 20, keyPref
     text: z.string().min(1).max(60_000),
   }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
+  // AI document reads count against the plan's monthly cap (D-80). Over the cap → the client falls back to
+  // the built-in parser / manual entry, so nothing breaks.
+  const quota = await useQuota(req.userId!, 'doc');
+  if (!quota.ok) return res.json({ available: false, error: 'plan_limit', plan: quota.plan, used: quota.used, limit: quota.limit, message: limitMessage('doc', quota.plan, quota.limit) });
   try {
     const result = await analyzeDocument(parsed.data.doc_type as ExpectedDoc, parsed.data.text);
     res.json({ available: true, result });
   } catch (e: any) {
+    await refundQuota(req.userId!, 'doc').catch(() => {});
     // Soft-fail: client falls back to the deterministic parser.
     res.json({ available: false, error: 'ai_failed', message: String(e?.message || e).slice(0, 200) });
   }

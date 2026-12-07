@@ -67,9 +67,20 @@ if (config.env === 'production') {
 // Paid from day 1 (D-73): no free tier, no free trial. Prices in paise, GST-inclusive.
 // Levels from the Nov 2026 survey (expected ₹600–1,000/yr; ₹99/month most picked). Annual is a real price, not
 // "10 × monthly". No struck-through "regular" prices (CCPA dark-pattern guidelines — no fake reference prices).
+// Pricing v2 (D-77/D-80): Plan is the plan we steer people to (yearly); Pro is the high anchor and the only plan
+// with the voice assistant; Student needs a verified college email. Enterprise is a per-seat quote (not listed here).
+// Prices are GST-inclusive, in paise. Limits are per calendar month (Infinity = no cap).
 export const PLANS = {
-  starter: { name: 'Starter', monthly: 9900, annual: 79900, qaLimit: 30, goalLimit: 3, policyLimit: 5, actionsPerMonth: 5 },
-  cfo: { name: 'CFO', monthly: 19900, annual: 159900, qaLimit: Infinity, goalLimit: Infinity, policyLimit: Infinity, actionsPerMonth: Infinity },
+  plan: { name: 'Plan', monthly: 24900, annual: 199900, voice: false, qaLimit: 60, docLimit: 10, voiceLimit: 0, goalLimit: Infinity, studentOnly: false },
+  pro: { name: 'Pro', monthly: 39900, annual: 349900, voice: true, qaLimit: 1000, docLimit: 100, voiceLimit: 200, goalLimit: Infinity, studentOnly: false },
+  student: { name: 'Student', monthly: 10000, annual: 79900, voice: false, qaLimit: 40, docLimit: 5, voiceLimit: 0, goalLimit: 5, studentOnly: true },
 } as const;
+
+/** Old plan keys (before Dec 2026) → new ones. */
+export const LEGACY_PLAN: Record<string, keyof typeof PLANS> = { starter: 'plan', cfo: 'pro', family: 'pro' };
+export function asPlanKey(v: string | null | undefined): keyof typeof PLANS {
+  const k = String(v || '');
+  return (k in PLANS ? k : LEGACY_PLAN[k] || 'plan') as keyof typeof PLANS;
+}
 
 export type PlanKey = keyof typeof PLANS;

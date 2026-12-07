@@ -34,7 +34,8 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const [proposal, setProposal] = useState<any | null>(null);
   const [note, setNote] = useState('');
   const [engine, setEngine] = useState<'human' | 'browser'>('browser');
-  const [opening, setOpening] = useState<string | null>(null); // "Opening Insurance…" while the answer is written
+  const [opening, setOpening] = useState<string | null>(null);
+  const [locked, setLocked] = useState<string | null>(null); // voice is a Pro feature (D-80) // "Opening Insurance…" while the answer is written
   const convRef = useRef<string | null>(conversationId || null);
   const handleRef = useRef<ListenHandle | null>(null);
   const alive = useRef(true);
@@ -52,8 +53,13 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
 
   useEffect(() => {
     alive.current = true;
-    voiceStatus().then((s) => setEngine((lang === 'hi' ? (s.ttsHi || s.tts) : s.tts) !== 'browser' ? 'human' : 'browser'));
-    const t0 = setTimeout(() => turn(), 350); // start listening right away
+    let t0: ReturnType<typeof setTimeout> | undefined;
+    voiceStatus().then((s) => {
+      if (!alive.current) return;
+      if (s.allowed === false) { setLocked(s.upgrade || 'The voice assistant comes with Pro.'); return; }
+      setEngine((lang === 'hi' ? (s.ttsHi || s.tts) : s.tts) !== 'browser' ? 'human' : 'browser');
+      t0 = setTimeout(() => turn(), 350); // start listening right away
+    });
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', esc);
     return () => { alive.current = false; clearTimeout(t0); window.removeEventListener('keydown', esc); handleRef.current?.stop(); stopSpeaking(); releaseMic(); };
@@ -132,6 +138,23 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
 
   const label = phase === 'starting' ? t('vo.starting') : phase === 'listening' ? t('vo.listening') : phase === 'thinking' ? (opening ? `${t('vo.opening')} ${opening}…` : t('vo.thinking')) : phase === 'speaking' ? t('vo.speaking') : t('vo.tapToTalk');
   const scale = 1 + (phase === 'listening' ? level * 0.35 : phase === 'speaking' ? 0.06 : 0);
+  if (locked) {
+    return (
+      <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center text-white pw-voice-bg px-6" role="dialog" aria-label="Neo voice">
+        <button onClick={close} aria-label={t('as.close')} className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z" /></svg>
+        </button>
+        <span className="relative w-36 h-36 rounded-full pw-orb opacity-60" />
+        <h2 className="mt-8 font-display text-3xl text-center">{lang === 'hi' ? 'Neo से बात करना Pro में मिलता है' : 'Talking to Neo is a Pro feature'}</h2>
+        <p className="mt-3 text-white/70 text-center max-w-md">{lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹3,499/साल।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹3,499/year (or ₹399/month).'}</p>
+        <div className="mt-8 flex flex-wrap gap-3 justify-center">
+          <a href="/plans" className="rounded-full bg-mint-500 text-pine-950 px-6 py-3 text-sm font-bold hover:bg-mint-400">{lang === 'hi' ? 'Pro देखें' : 'See Pro'}</a>
+          <button onClick={onSwitchToChat} className="rounded-full bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">{lang === 'hi' ? 'टाइप करके पूछें' : 'Type to Neo instead'}</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-[80] flex flex-col items-center text-white pw-voice-bg" role="dialog" aria-label="Neo voice">
       <div className="w-full shrink-0 flex items-center justify-between px-5 pt-5">

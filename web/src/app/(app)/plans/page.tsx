@@ -1,36 +1,15 @@
 'use client';
-// Plans (D-73): paid from day 1 — no free tier, no trial. Shows employee prices for recognised companies,
-// company-paid seats (joiner benefit), and highlights the plan we push for the user's segment.
+// Plans (D-73 + D-80): paid from day 1 — no free tier, no trial. Decoy layout (lib/pricing.ts): yearly by default,
+// Pro | Plan ★ | Enterprise, Student behind a toggle with a college-email check. Employee prices and company-paid
+// seats still apply. Shows this month's usage against the plan's caps.
 import { PageSkeleton } from '@/components/Skeleton';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { get, post } from '@/lib/api';
 import { inr } from '@/lib/format';
-
-const FEATURES: Record<string, { tag: string; feats: string[] }> = {
-  starter: {
-    tag: 'Plan your dreams and stick to them',
-    feats: [
-      'Dream plans with dates, monthly amounts and save + loan options',
-      'Weekly check-in, streaks and Money Quest',
-      'Up to 3 dreams · share plans on WhatsApp',
-      'Your tax in plain words + self-filing guide',
-      'Alerts for deadlines and renewals',
-      '30 Ask Neo questions a month (English & Hindi)',
-    ],
-  },
-  cfo: {
-    tag: 'Everything, for family and the long run',
-    feats: [
-      'Everything in Starter, with unlimited dreams and questions',
-      'Children’s education & retirement planning',
-      'CA tools: document requests handled for you + one-click ITR pack',
-      'Full insurance check · policy vault with renewal alerts',
-      'Monthly records, statement scan, portfolio X-ray',
-      'Year-round Tax Copilot (advance tax, proofs, harvesting)',
-    ],
-  },
-};
+import { PricingCards, LivePrice } from '@/components/PricingCards';
+import type { PlanKey } from '@/lib/pricing';
+import { resetVoiceStatus } from '@/lib/voice';
 
 export default function PlansPage() {
   return <Suspense fallback={<PageSkeleton />}><Plans /></Suspense>;
@@ -51,6 +30,12 @@ function Plans() {
   const [wOtp, setWOtp] = useState('');
   const [wMsg, setWMsg] = useState('');
   const [wBusy, setWBusy] = useState(false);
+  // student
+  const [sEmail, setSEmail] = useState('');
+  const [sSent, setSSent] = useState(false);
+  const [sOtp, setSOtp] = useState('');
+  const [sMsg, setSMsg] = useState('');
+  const [sBusy, setSBusy] = useState(false);
 
   async function load() {
     const [p, s] = await Promise.all([get('/billing/plans'), get('/billing/subscription')]);
@@ -67,6 +52,7 @@ function Plans() {
     try {
       const r = await post('/billing/subscribe', { plan, cycle });
       if (r.checkout_url) { window.location.href = r.checkout_url; return; }
+      resetVoiceStatus();
       await load();
       router.push('/dashboard?welcome=1');
     } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
@@ -89,11 +75,26 @@ function Plans() {
     } catch (e: any) { setWMsg(e.message); } finally { setWBusy(false); }
   }
 
+  async function sendStudent(e: React.FormEvent) {
+    e.preventDefault(); setSBusy(true); setSMsg('');
+    try { await post('/billing/student-email/send', { email: sEmail }); setSSent(true); setSMsg(`Code sent to ${sEmail}.`); }
+    catch (e: any) { setSMsg(e.message); } finally { setSBusy(false); }
+  }
+  async function verifyStudent(e: React.FormEvent) {
+    e.preventDefault(); setSBusy(true); setSMsg('');
+    try { const r = await post('/billing/student-email/verify', { email: sEmail, otp: sOtp }); setSMsg(r.message); await load(); }
+    catch (e: any) { setSMsg(e.message); } finally { setSBusy(false); }
+  }
+
   if (!data) return <PageSkeleton />;
   const plans: any[] = data.plans || [];
+  const prices: Partial<Record<PlanKey, LivePrice>> = Object.fromEntries(plans.map((p) => [p.key, { monthly: p.monthly_price, annual: p.annual_price, listMonthly: p.list_monthly, listAnnual: p.list_annual }]));
+  const subPlan: PlanKey | null = sub?.subscription?.status === 'active' ? sub.subscription.plan : null;
+  const studentVerified = !!data.student?.verified;
+  const usage = data.usage;
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-8 max-w-6xl">
       <div>
         <h1 className="font-display text-3xl font-medium">{active ? 'Your plan' : required ? 'One step left: choose your plan' : 'Plans'}</h1>
         <p className="text-sm text-ink-soft mt-1">
@@ -110,42 +111,67 @@ function Plans() {
         <div className="rounded-xl bg-mint-100 px-4 py-3 text-sm text-pine-800">🎉 <strong>{data.discount.employer}</strong> employee price: <strong>{data.discount.pct}% off</strong> — already applied below.</div>
       )}
 
-      <div className="inline-flex rounded-full bg-paper-100 p-1">
-        {(['annual', 'monthly'] as const).map((c) => (
-          <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-1.5 text-sm font-bold ${cycle === c ? 'bg-white shadow-sm' : 'text-ink-soft'}`}>
-            {c === 'annual' ? 'Yearly · save ~33%' : 'Monthly'}
-          </button>
-        ))}
-      </div>
+      {usage && active && (
+        <section className="card p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-bold">This month on {usage.name}</h2>
+            <span className="text-xs text-ink-faint">Resets on the 1st</span>
+          </div>
+          <div className="mt-3 grid sm:grid-cols-3 gap-4 text-sm">
+            {([['chat', 'Ask Neo questions'], ['doc', 'AI document reads'], ['voice', 'Voice replies']] as const).map(([k, label]) => {
+              const u = usage[k];
+              const off = k === 'voice' && !usage.voiceAllowed;
+              const pct = u.limit ? Math.min(100, Math.round((u.used / u.limit) * 100)) : 0;
+              return (
+                <div key={k}>
+                  <p className="text-ink-soft">{label}</p>
+                  <p className="font-semibold tabular-nums">{off ? 'Pro only' : u.limit == null ? `${u.used} · unlimited` : `${u.used} of ${u.limit}`}</p>
+                  {!off && u.limit != null && <div className="mt-1 h-1.5 rounded-full bg-paper-100 overflow-hidden"><div className={`h-full ${pct >= 90 ? 'bg-signal-red' : 'bg-mint-500'}`} style={{ width: `${pct}%` }} /></div>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {plans.map((p) => {
-          const f = FEATURES[p.key] || { tag: '', feats: [] };
-          const price = cycle === 'annual' ? p.annual_price : p.monthly_price;
-          const list = cycle === 'annual' ? p.list_annual : p.list_monthly;
-          const current = sub?.subscription?.status === 'active' && sub.subscription.plan === p.key;
+      <PricingCards
+        prices={prices}
+        cycle={cycle}
+        onCycle={setCycle}
+        current={subPlan}
+        studentOpen={data.recommended?.segment === 'student' || studentVerified}
+        renderCta={(key, _c, hl) => {
+          if (subPlan === key) return <p className={`text-sm font-bold text-center ${hl ? 'text-mint-300' : 'text-pine-700'}`}>Your current plan ✓</p>;
+          if (key === 'student' && !studentVerified) return null;
+          const label = busy === key ? 'Starting…' : active ? `Switch to ${key === 'plan' ? 'Plan' : key === 'pro' ? 'Pro' : 'Student'}` : `Start ${key === 'plan' ? 'Plan' : key === 'pro' ? 'Pro' : 'Student'}`;
           return (
-            <article key={p.key} className={`card p-7 relative ${p.recommended ? 'border-2 border-pine-700' : ''}`}>
-              {p.recommended && <span className="absolute -top-3 left-6 chip bg-pine-900 text-white">Best for you</span>}
-              <h2 className="font-display text-2xl">{p.name}</h2>
-              <p className="text-sm text-ink-soft">{f.tag}</p>
-              <p className="mt-4 font-display text-4xl tabular-nums">{inr(price)}<span className="text-base text-ink-faint">/{cycle === 'annual' ? 'year' : 'month'}</span></p>
-              {price < list && <p className="text-xs text-pine-700 font-semibold">Employee price (usual {inr(list)})</p>}
-              {cycle === 'annual' && <p className="text-xs text-ink-faint">≈ {inr(Math.round(price / 12 / 100) * 100)} a month</p>}
-              <ul className="mt-5 space-y-2 text-sm">
-                {f.feats.map((x) => <li key={x} className="flex gap-2"><span className="text-pine-700">✓</span>{x}</li>)}
-              </ul>
-              {current ? (
-                <p className="mt-6 text-sm font-bold text-pine-700">Your current plan ✓</p>
-              ) : (
-                <button onClick={() => subscribe(p.key)} disabled={!!busy} className={`mt-6 w-full ${p.recommended ? 'btn-primary' : 'btn-secondary'}`}>
-                  {busy === p.key ? 'Starting…' : active ? `Switch to ${p.name}` : `Start ${p.name}`}
-                </button>
-              )}
-            </article>
+            <button onClick={() => subscribe(key)} disabled={!!busy}
+              className={`w-full rounded-full px-6 py-3 text-sm font-bold transition-colors ${hl ? 'bg-mint-500 text-pine-950 hover:bg-mint-400' : 'bg-pine-900 text-white hover:bg-pine-800'}`}>
+              {label}
+            </button>
           );
-        })}
-      </div>
+        }}
+        studentSlot={studentVerified ? (
+          <p className="mt-4 text-sm text-pine-800">✓ Verified with {data.student.email}{data.student.until ? ` until ${new Date(data.student.until).toLocaleDateString('en-IN')}` : ''}.</p>
+        ) : (
+          <div className="mt-5">
+            <p className="text-sm font-semibold">Verify your college email to unlock this price</p>
+            {!sSent ? (
+              <form onSubmit={sendStudent} className="mt-2 flex gap-2 flex-wrap">
+                <input className="input flex-1 min-w-[220px]" type="email" required placeholder="you@college.ac.in" value={sEmail} onChange={(e) => setSEmail(e.target.value)} />
+                <button className="btn-secondary" disabled={sBusy}>{sBusy ? 'Sending…' : 'Send code'}</button>
+              </form>
+            ) : (
+              <form onSubmit={verifyStudent} className="mt-2 flex gap-2 flex-wrap">
+                <input className="input w-40 tracking-widest" inputMode="numeric" maxLength={6} placeholder="6-digit code" value={sOtp} onChange={(e) => setSOtp(e.target.value.replace(/\D/g, ''))} />
+                <button className="btn-primary" disabled={sBusy || sOtp.length !== 6}>{sBusy ? 'Checking…' : 'Verify'}</button>
+                <button type="button" onClick={() => { setSSent(false); setSOtp(''); }} className="text-xs underline text-ink-faint">Use another email</button>
+              </form>
+            )}
+            {sMsg && <p className="text-sm text-ink-soft mt-2">{sMsg}</p>}
+          </div>
+        )}
+      />
       {msg && <p className="text-sm text-signal-red">{msg}</p>}
 
       {/* Employer package */}
