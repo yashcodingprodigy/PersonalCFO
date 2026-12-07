@@ -76,7 +76,7 @@ if (config.env === 'production') {
 // with the voice assistant; Student needs a verified college email. Enterprise is a per-seat quote (not listed here).
 // Prices are GST-inclusive, in paise. Limits are per calendar month (Infinity = no cap).
 export const PLANS = {
-  plan: { name: 'Plan', monthly: 24900, annual: 199900, voice: false, qaLimit: 60, docLimit: 10, voiceLimit: 0, goalLimit: Infinity, studentOnly: false },
+  plan: { name: 'Plan', monthly: 24900, annual: 199900, voice: false, qaLimit: 60, docLimit: 20, voiceLimit: 0, goalLimit: Infinity, studentOnly: false },
   pro: { name: 'Pro', monthly: 39900, annual: 349900, voice: true, qaLimit: 1000, docLimit: 100, voiceLimit: 200, goalLimit: Infinity, studentOnly: false },
   student: { name: 'Student', monthly: 10000, annual: 79900, voice: false, qaLimit: 40, docLimit: 5, voiceLimit: 0, goalLimit: 5, studentOnly: true },
 } as const;

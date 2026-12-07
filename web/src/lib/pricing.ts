@@ -36,7 +36,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'Investing guidance by fund category · portfolio X-ray',
         'Weekly check-in, Money Quest and smart alerts',
         'Ask Neo by chat: 60 questions a month (English & हिंदी)',
-        '10 AI document reads a month (payslips, Form 16, policies)',
+        '20 AI document reads a month (payslips, Form 16, policies)',
       ],
     },
     pro: {
@@ -78,7 +78,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'फ़ंड कैटेगरी के हिसाब से निवेश गाइडेंस · पोर्टफ़ोलियो X-ray',
         'वीकली चेक-इन, मनी क्वेस्ट और स्मार्ट अलर्ट',
         'चैट में Neo से हर महीने 60 सवाल (English और हिंदी)',
-        'हर महीने 10 AI डॉक्यूमेंट रीड (पे-स्लिप, Form 16, पॉलिसी)',
+        'हर महीने 20 AI डॉक्यूमेंट रीड (पे-स्लिप, Form 16, पॉलिसी)',
       ],
     },
     pro: {

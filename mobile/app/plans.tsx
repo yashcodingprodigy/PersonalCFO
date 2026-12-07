@@ -18,7 +18,7 @@ const PLANS = [
     'Investing guidance by fund category · portfolio X-ray',
     'Weekly check-in, Money Quest and smart alerts',
     'Ask Neo by chat: 60 questions a month (English & हिंदी)',
-    '10 AI document reads a month',
+    '20 AI document reads a month',
   ] },
   { key: 'pro', name: 'Pro', tag: 'Talk to Neo like a money friend on call', feats: [
     'Everything in Plan',

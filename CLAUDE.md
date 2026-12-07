@@ -10,7 +10,7 @@ analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-83). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-84). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -89,7 +89,7 @@ psychology — **Free ₹0** (anchor: Money Health Score + a taste), **Starter �
 Plan keys stay `starter`/`cfo` (DB CHECK still lists `family` for back-compat; migrate any existing rows
 with `UPDATE users SET plan='cfo' WHERE plan='family';` since `PLANS['family']` no longer exists).
 **Dec 2026 (D-80) — CURRENT PRICING, supersedes D-73's prices:** `config.PLANS` = `plan` ₹249/mo · ₹1,999/yr (no voice;
-60 Ask Neo questions + 10 AI doc reads/month), `pro` ₹399/mo · ₹3,499/yr (voice assistant EN/HI up to 200 replies, 1,000
+60 Ask Neo questions + 20 AI doc reads/month — raised from 10 on 7 Dec 2026), `pro` ₹399/mo · ₹3,499/yr (voice assistant EN/HI up to 200 replies, 1,000
 questions, 100 doc reads), `student` ₹100/mo · ₹799/yr (college-email OTP via `/billing/student-email/send|verify`,
 `users.student_email/student_verified_until`, 1 yr; 40 questions, 5 doc reads, 5 dreams). Enterprise = per-seat quote
 (mailto). Old keys auto-migrate (starter→plan, cfo/family→pro; `asPlanKey()`). Limits: `services/entitlements.ts`

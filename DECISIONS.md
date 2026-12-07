@@ -561,6 +561,12 @@ the shared `Loading` component.
 **Why:** Yash wanted a reusable logo animation. Vector keeps the locked geometry/colours exact at any size and in every
 tool; AI video (Higgsfield) redraws frames and would distort the mark — kept for scenes around the logo instead.
 
+### D-84 — Plan gets 20 AI document reads a month (was 10) (7 Dec 2026)
+**Decision:** `PLANS.plan.docLimit` 10 → 20. Pro stays 100, Student stays 5. Pricing copy updated (web EN/HI, mobile Plans).
+**Why:** a normal month can mean a payslip, a bank and card statement, rent receipts, an insurance policy, loan/interest
+certificates and tax-saving proofs — 10 ran out too fast and pushed users to the plain parser. Tables (statements,
+holdings, capital gains) never use AI reads, so 20 covers a typical month; one read = one Claude call on ≤24k chars of text.
+
 ---
 
 ## E. Reversals / revisits log
