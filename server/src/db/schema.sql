@@ -598,6 +598,28 @@ CREATE TABLE IF NOT EXISTS usage_counters (
 -- Student plan: a verified college email, valid for one year.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS student_email VARCHAR(160);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS student_verified_until TIMESTAMPTZ;
+-- ── Money Quest rewards (D-85): a scratch card for every level cleared ─────────
+-- Extra AI reads/chats won from a card are stored as a monthly bonus on the counter.
+ALTER TABLE usage_counters ADD COLUMN IF NOT EXISTS bonus INTEGER NOT NULL DEFAULT 0;
+-- "Pro for 7 days" perk.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pro_perk_until TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS rewards (
+  reward_id   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  level       INTEGER NOT NULL,                       -- Money Quest level that earned it
+  tier        VARCHAR(10) NOT NULL DEFAULT 'level',   -- 'level' | 'golden' (end of a world)
+  kind        VARCHAR(20) NOT NULL,                   -- ai_reads | ai_chats | pro_week | badge | coupon
+  title       VARCHAR(120) NOT NULL,
+  body        VARCHAR(300) NOT NULL DEFAULT '',
+  value       JSONB NOT NULL DEFAULT '{}'::jsonb,      -- { amount, brand, code, sample, badge, emoji, color }
+  status      VARCHAR(12) NOT NULL DEFAULT 'new',     -- new (unscratched) | revealed | used
+  expires_at  TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  scratched_at TIMESTAMPTZ,
+  used_at     TIMESTAMPTZ,
+  UNIQUE (user_id, level)
+);
+CREATE INDEX IF NOT EXISTS rewards_user_idx ON rewards (user_id, created_at DESC);
 -- ── Security: lock tables away from Supabase's public API (Oct 2026) ──────
 -- Supabase exposes the `public` schema over its REST API to the `anon` /
 -- `authenticated` roles. NeoDreams never uses that API (the Express server talks

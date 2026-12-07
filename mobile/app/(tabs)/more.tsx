@@ -13,6 +13,7 @@ const GROUPS: { title: string; items: { icon: IconName; title: string; sub: stri
     { icon: 'pie-chart-outline', title: 'Net worth', sub: 'What you own, what you owe, and where it’s heading', to: '/networth', color: C.pine700 },
     { icon: 'trending-up-outline', title: 'Invest', sub: 'Your mix, fund categories and a portfolio X-ray', to: '/invest', color: C.green },
     { icon: 'checkmark-done-outline', title: 'Action plan', sub: 'Every step, ranked by impact', to: '/actions', color: C.violet },
+    { icon: 'gift-outline', title: 'Rewards', sub: 'Scratch cards and badges from Money Quest', to: '/rewards', color: C.gold },
     { icon: 'newspaper-outline', title: 'Markets & news', sub: 'What’s happening, explained simply', to: '/markets', color: C.ocean },
   ] },
   { title: 'Protect', items: [

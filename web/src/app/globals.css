@@ -342,3 +342,17 @@ p, li { text-wrap: pretty; }
   animation: pw-shimmer 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .pw-skeleton-dark { animation: none; } }
+
+/* ── Money Quest + scratch cards (D-85) ─────────────────────────────── */
+.nd-stars { background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 20%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 85% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 60% 55%, #fff 50%, transparent 51%); }
+.nd-foil { background: linear-gradient(135deg, #2FBC9B 0%, #16544B 45%, #4ECCAE 55%, #0B2F2A 100%); }
+.nd-foil-gold { background: linear-gradient(135deg, #F7D774 0%, #E0A23B 45%, #FBE7A1 55%, #C08A1E 100%); }
+.nd-foil-shine { background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); background-size: 250% 100%; animation: nd-shine 2.8s ease-in-out infinite; }
+@keyframes nd-shine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@keyframes nd-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+.nd-bob { display: inline-block; animation: nd-bob 1.6s cubic-bezier(.32,.72,0,1) infinite; }
+@keyframes nd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.nd-float { animation: nd-float 5s ease-in-out infinite; }
+@keyframes nd-ping { 0% { box-shadow: 0 0 0 0 rgba(47,188,155,.55); } 100% { box-shadow: 0 0 0 22px rgba(47,188,155,0); } }
+.nd-ping { animation: nd-ping 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nd-foil-shine, .nd-bob, .nd-float, .nd-ping { animation: none !important; } }

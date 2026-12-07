@@ -64,6 +64,7 @@ function Gate() {
           <Stack.Screen name="ca/[id]" options={{ title: 'CA' }} />
           <Stack.Screen name="reports" options={{ title: lang === 'hi' ? 'रिपोर्ट' : 'Reports' }} />
           <Stack.Screen name="plans" options={{ title: lang === 'hi' ? 'प्लान' : 'Plans' }} />
+          <Stack.Screen name="rewards" options={{ title: lang === 'hi' ? 'इनाम' : 'Rewards' }} />
           <Stack.Screen name="settings" options={{ title: lang === 'hi' ? 'सेटिंग्स' : 'Settings' }} />
         </Stack.Protected>
         <Stack.Screen name="legal/[doc]" options={{ title: '' }} />

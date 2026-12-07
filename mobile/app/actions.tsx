@@ -8,6 +8,7 @@ import { C, FONT, SP } from '@/lib/theme';
 import { Button, Card, Chip, Empty, ErrorBox, Label, Loading, MoneyInput, Num, Screen, Segmented, Select, Small, Soft, Txt, Icon, Gap } from '@/components/ui';
 import { ScoreCard } from '@/components/brain';
 import { LevelMap, buildLevels } from '@/components/LevelMap';
+import { ScratchCardModal, Reward } from '@/components/ScratchCard';
 
 const TYPES: Record<string, { v: string; label: string }[]> = {
   investment: [{ v: 'index_fund', label: 'Index fund' }, { v: 'mutual_fund', label: 'Mutual fund' }, { v: 'stocks', label: 'Stocks' }, { v: 'nps', label: 'NPS' }, { v: 'ppf', label: 'PPF' }, { v: 'gold', label: 'Gold (SGB / ETF)' }, { v: 'fd', label: 'Fixed deposit' }],
@@ -21,6 +22,9 @@ export default function Actions() {
   const list = useApi<any>('/actions');
   const stats = useApi<any>('/actions/stats/summary');
   const score = useApi<any>('/score');
+  const rw = useApi<any>('/rewards');
+  const [scratch, setScratch] = useState<Reward | null>(null);
+  const rewards: Reward[] = rw.data?.rewards || [];
   const [status, setStatus] = useState<'open' | 'done' | 'all'>('open');
   const [pri, setPri] = useState<'all' | 'high' | 'medium' | 'low'>('all');
   const [open, setOpen] = useState<string | null>(null);
@@ -38,11 +42,14 @@ export default function Actions() {
   async function complete(a: any, body: any) {
     setBusy(true);
     try {
-      await post(`/actions/${a.action_id}/complete`, body); setConfirm(null);
+      const res: any = await post(`/actions/${a.action_id}/complete`, body); setConfirm(null);
       const next = buildLevels(all.map((x) => (x.action_id === a.action_id ? { ...x, status: 'done', completed_at: new Date().toISOString() } : x)));
       const cur = next.find((l) => !l.done);
-      setMsg(`★ Level up! You're on Level ${cur ? cur.n : next.length} — your profile and score are updated.`); setTimeout(() => setMsg(''), 4000);
-      list.reload(); stats.reload();
+      setMsg(`★ Level up! You're on Level ${cur ? cur.n : next.length} — and you won a scratch card 🎟️`); setTimeout(() => setMsg(''), 4000);
+      list.reload(); stats.reload(); rw.reload();
+      // A cleared level earns a scratch card (D-85).
+      const won: Reward[] = res?.rewards_new || [];
+      if (won.length) setTimeout(() => setScratch(won[won.length - 1]), 900);
     }
     catch (e: any) { setMsg(e.message); } finally { setBusy(false); }
   }
@@ -57,7 +64,7 @@ export default function Actions() {
         </View>
       )}
       <Gap h={SP.lg} />
-      {all.length ? <LevelMap actions={all} onPick={(id) => {
+      {all.length ? <LevelMap actions={all} rewards={rewards} onOpenReward={setScratch} onPick={(id) => {
         const a = all.find((x) => x.action_id === id);
         if (a?.status === 'done' && status === 'open') setStatus('all');
         setPri('all'); setOpen(id);
@@ -121,6 +128,7 @@ export default function Actions() {
           );
         })}
       </View>
+      <ScratchCardModal reward={scratch} onClose={() => { setScratch(null); rw.reload(); }} />
     </Screen>
   );
 }

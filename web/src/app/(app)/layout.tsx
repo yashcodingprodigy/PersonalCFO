@@ -20,6 +20,7 @@ const NAV = [
   { href: '/ask', label: 'Ask Neo', icon: ASK_ICON, accent: true },
   { href: '/alerts', label: 'Alerts', icon: 'M12 2a6 6 0 0 0-6 6v3.6L4 14v2h16v-2l-2-2.4V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z' },
   { href: '/actions', label: 'Actions', icon: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z' },
+  { href: '/rewards', label: 'Rewards', icon: 'M20 6h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 6H4v5h1v10h14V11h1V6Zm-6-1a1 1 0 1 1 1 1h-1V5ZM9 4a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2Zm-3 4h5v2H6V8Zm1 4h4v7H7v-7Zm6 7v-7h4v7h-4Zm5-9h-5V8h5v2Z' },
   { href: '/goals', label: 'Dreams', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z' },
   { href: '/networth', label: 'Net worth', icon: 'M4 19h16v2H4v-2Zm2-4 4-6 4 3 5-7 1.5 1.2L15 14l-4-3-3.5 5H6Z' },
   { href: '/invest', label: 'Invest', icon: 'M3 13h2v7H3v-7Zm4-4h2v11H7V9Zm4-5h2v16h-2V4Zm4 8h2v8h-2v-8Z' },

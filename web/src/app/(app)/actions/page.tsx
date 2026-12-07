@@ -5,6 +5,7 @@ import { get, patch, post } from '@/lib/api';
 import { rupeesToPaise, groupDigits } from '@/lib/format';
 import { LoadingScreen } from '@/components/Skeleton';
 import { LevelMap, buildLevels } from '@/components/actions/LevelMap';
+import { ScratchCardModal, Reward } from '@/components/rewards/ScratchCard';
 
 // Sarcastic captions that rotate while the action plan loads.
 const LOADING_QUIPS = [
@@ -61,6 +62,9 @@ export default function ActionsPage() {
   const [loading, setLoading] = useState(true);
   const [celebrate, setCelebrate] = useState(0);
   const [levelUp, setLevelUp] = useState<number | null>(null);
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [scratch, setScratch] = useState<Reward | null>(null);
+  const loadRewards = () => get('/rewards').then((r: any) => setRewards(r.rewards || [])).catch(() => {});
 
   // confirmation flow state
   const [confirm, setConfirm] = useState<{ id: string; step: 'ask' | 'details' } | null>(null);
@@ -72,7 +76,7 @@ export default function ActionsPage() {
     const [a, s] = await Promise.all([get('/actions'), get('/actions/stats/summary')]);
     setActions(a); setStats(s);
   }
-  useEffect(() => { load().catch(() => {}).finally(() => setLoading(false)); }, []);
+  useEffect(() => { load().catch(() => {}).finally(() => setLoading(false)); loadRewards(); }, []);
 
   function flash(m: string) { setToast(m); setTimeout(() => setToast(''), 4000); }
 
@@ -98,6 +102,9 @@ export default function ActionsPage() {
       const nextCur = next.find((l) => !l.done);
       setCelebrate((c) => c + 1); setLevelUp(nextCur ? nextCur.n : next.length);
       setTimeout(() => setLevelUp(null), 3200);
+      // A cleared level earns a scratch card (D-85): show it right after the level-up banner.
+      const won: Reward[] = res.rewards_new || [];
+      if (won.length) { setRewards((prev) => [...won, ...prev.filter((p) => !won.some((w) => w.level === p.level))]); setTimeout(() => setScratch(won[won.length - 1]), 1500); }
       flash(body.invested_amount ? 'Marked done — added to your profile and your score has been updated.' : 'Marked done — your score has been updated.');
       get('/actions/stats/summary').then(setStats).catch(() => {});
     } catch (e: any) { flash(e.message); } finally { setBusy(false); }
@@ -135,7 +142,7 @@ export default function ActionsPage() {
           <div className="pw-levelup rounded-3xl px-8 py-5 text-center text-white shadow-2xl" style={{ background: 'linear-gradient(135deg,#16544B,#2FBC9B)' }}>
             <p className="text-[11px] font-extrabold uppercase tracking-[.3em] text-mint-100">Level up!</p>
             <p className="font-display text-4xl font-bold mt-1">★ Level {levelUp}</p>
-            <p className="text-xs text-white/80 mt-1">Nice — your score just moved.</p>
+            <p className="text-xs text-white/80 mt-1">Nice — your score just moved. 🎟️ You won a scratch card!</p>
           </div>
         </div>
       )}
@@ -279,9 +286,10 @@ export default function ActionsPage() {
       </div>
       </div>
       <div className="order-first lg:order-none">
-        {!loading && <LevelMap actions={actions} onPick={pick} celebrate={celebrate} />}
+        {!loading && <LevelMap actions={actions} onPick={pick} celebrate={celebrate} rewards={rewards} onOpenReward={setScratch} />}
       </div>
       </div>
+      {scratch && <ScratchCardModal reward={scratch} onClose={() => { setScratch(null); loadRewards(); }} onChange={(x) => setRewards((prev) => prev.map((p) => (p.id === x.id ? x : p)))} />}
     </div>
   );
 }

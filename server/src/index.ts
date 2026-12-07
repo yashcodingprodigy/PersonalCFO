@@ -14,6 +14,7 @@ import { goalsRouter } from './routes/goals';
 import { qaRouter } from './routes/qa';
 import { billingRouter, billingWebhookRouter } from './routes/billing';
 import { checkinRouter } from './routes/checkin';
+import { rewardsRouter } from './routes/rewards';
 import { shareRouter, publicRouter } from './routes/share';
 import { requirePaid } from './middleware/auth';
 import { complianceRouter } from './routes/compliance';
@@ -84,7 +85,7 @@ app.get('/v1/events', (req, res) => {
 // Paid from day 1 (D-73): every feature route needs an active plan (402 otherwise). Open: auth, /user/me + profile
 // (onboarding/settings), billing, compliance (export/delete), i18n, public share links. PAYWALL=off disables it.
 app.use(['/v1/score', '/v1/actions', '/v1/goals', '/v1/brain', '/v1/qa', '/v1/reports', '/v1/alerts', '/v1/documents',
-  '/v1/records', '/v1/files', '/v1/voice', '/v1/checkin', '/v1/share', '/v1/aa', '/v1/user/ca', '/v1/user/itr-pack',
+  '/v1/records', '/v1/files', '/v1/voice', '/v1/checkin', '/v1/rewards', '/v1/share', '/v1/aa', '/v1/user/ca', '/v1/user/itr-pack',
   '/v1/networth', '/v1/tax', '/v1/insurance', '/v1/invest', '/v1/market', '/v1/statements', '/v1/holdings',
   '/v1/transactions', '/v1/spend', '/v1/context'], requirePaid);
 // Routes WITHOUT a user token must be mounted before the routers mounted at '/v1' (insights, compliance),
@@ -106,6 +107,7 @@ app.use('/v1/i18n', i18nRouter);     // Hindi translation with shared cache
 app.use('/v1/qa', qaRouter);
 app.use('/v1/billing', billingRouter);
 app.use('/v1/checkin', checkinRouter);   // weekly check-in (D-73)
+app.use('/v1/rewards', rewardsRouter);   // Money Quest scratch cards (D-85)
 app.use('/v1/share', shareRouter);       // WhatsApp plan share (D-73)
 app.use('/v1', complianceRouter);     // /data/export /user/me(DELETE) /consents
 app.use('/v1/aa', aaRouter);

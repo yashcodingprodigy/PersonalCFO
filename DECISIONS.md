@@ -567,6 +567,26 @@ tool; AI video (Higgsfield) redraws frames and would distort the mark — kept f
 certificates and tax-saving proofs — 10 ran out too fast and pushed users to the plain parser. Tables (statements,
 holdings, capital gains) never use AI reads, so 20 covers a typical month; one read = one Claude call on ≤24k chars of text.
 
+### D-85 — Money Quest rewards: a scratch card for every level cleared (7 Dec 2026)
+**Decision:** The Actions level map (D-60) is redesigned as a proper game (themed world scenery, 3D gold-coin levels with
+stars, bouncing "You are here", 🎁 on every level, 🏆 golden card at the end of each world) and now pays out: every level
+cleared (= one finished action) earns a **scratch card**; every 5th level a **golden card + world badge** (Sprout Saver,
+Shield Keeper, Tax Ninja, Wealth Ranger, Peak Climber). Prize is drawn deterministically when earned (`drawReward`, seeded by
+user + level, so no re-rolls) and hidden until scratched. Prizes: **NeoDreams perks only** — +5/10/25 AI document reads,
++15/30 Ask Neo questions (monthly bonus on `usage_counters.bonus`), **Pro for 7 days** (`users.pro_perk_until`, max one Pro
+card a month, only for users who already have access) — plus **sample coupons from made-up brands** (code `DEMO-XXXXXX`,
+labelled "sample · not redeemable") shown only to demo personas or when `REWARD_SAMPLE_COUPONS=on`. Cards expire 30 days
+after they're won. Server: `services/rewards.ts`, `routes/rewards.ts` (`GET /v1/rewards`, `POST /v1/rewards/:id/scratch`,
+`POST /v1/rewards/:id/use`), table `rewards (UNIQUE user_id, level)`; action completion returns `rewards_new`. Web:
+`components/actions/LevelMap.tsx`, `components/rewards/ScratchCard.tsx` (canvas scratch-off, auto-reveal at ~45%, "Reveal"
+button), `/rewards` page + sidebar item. Mobile: `src/components/LevelMap.tsx`, `src/components/ScratchCard.tsx` (SVG mask +
+PanResponder, haptics), `app/rewards.tsx`, More → Rewards. Tests: `test/rewards.test.ts`.
+**Why:** Yash wants Paytm/Zomato-style scratch cards to make finishing money moves addictive. Our own perks cost us little,
+need no brand deals or incorporation, and pull users toward Pro. **Guardrails:** never cash, cashback or anything from a
+financial company (D-76 — no inducements, and an RIA can't take product-linked benefits); cards are free with no stake, so
+not an "online money game" — confirm the promotion terms with the lawyer before real brand coupons (not legal advice).
+Real brand coupons later = we buy/partner for them (marketing cost), loaded through the same `coupon` kind.
+
 ---
 
 ## E. Reversals / revisits log

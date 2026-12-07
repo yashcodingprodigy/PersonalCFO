@@ -3,14 +3,14 @@
 > Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **7 Dec 2026** (Dec: **D-83 logo animation** — `brand/logo/animation/` (Lottie/SVG/MP4/GIF) + web `AnimatedLogo` / mobile `AnimatedBrandMark`; **D-82 logo LOCKED** — rising bars + spark, exact colours/geometry in `brand/BRAND.md` (HARD RULE), one generator `brand/logo/build_logo.py` → all icons + `brandMark.ts`; **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **7 Dec 2026** (Dec: **D-85 Money Quest rewards** — scratch card per level cleared, golden card + badge per world, perks (AI reads/chats, Pro 7 days) + sample coupons for demos, `/rewards`; **D-84** Plan doc reads 20; **D-83 logo animation** — `brand/logo/animation/` (Lottie/SVG/MP4/GIF) + web `AnimatedLogo` / mobile `AnimatedBrandMark`; **D-82 logo LOCKED** — rising bars + spark, exact colours/geometry in `brand/BRAND.md` (HARD RULE), one generator `brand/logo/build_logo.py` → all icons + `brandMark.ts`; **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-84). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-85). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -174,6 +174,12 @@ unread-alerts badge, native biometric lock overlay).
   then open by priority/impact); stars = done, pulsing pin = current level, locked above; 5 levels per world (Sprout
   Valley → Shield Fort → Tax Canyon → Wealth Woods → Freedom Peak); XP bar = score points earned; tap a level → opens that
   action; completing one → confetti + "Level up!" banner. Pure client-side (no API/DB change).
+  **Rewards (D-85):** redesigned as a game map (world scenery, gold-coin levels, 🎁 per level, 🏆 golden card every 5th);
+  each level cleared earns a **scratch card** (`services/rewards.ts` `syncRewards` on action done → `rewards_new`; table
+  `rewards`; `GET /v1/rewards`, `POST /v1/rewards/:id/scratch|use`). Prizes = NeoDreams perks only (+AI reads / +chats as
+  `usage_counters.bonus`, Pro 7 days via `users.pro_perk_until`, ≤1/month) + golden-card badges; **sample coupons** from
+  made-up brands only for demo personas or `REWARD_SAMPLE_COUPONS=on`. Never cash/cashback/financial-company offers.
+  Web `components/rewards/ScratchCard.tsx` + `/rewards`; mobile `src/components/ScratchCard.tsx` + `app/rewards.tsx`.
 - **Net worth** (`networth`) — allocation **donut**, assets/liabilities, growth projection w/ horizon
   toggle, spending breakdown.
 - **Invest** (`invest`) — SEBI-compliant: risk profile, target-mix donut, collapsible fund-category
@@ -569,7 +575,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
 - **Env vars:** Railway → `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`,
   `NODE_ENV=production`, `SMS_PROVIDER`, `BILLING_PROVIDER`, `AA_PROVIDER`, `ANTHROPIC_API_KEY`(opt),
   `CRON_SECRET`, **`ELEVENLABS_API_KEY`+`ELEVENLABS_VOICE_ID`+`ELEVENLABS_VOICE_ID_HI`** (opt — natural voice; HI auto-picked if blank), **`SARVAM_API_KEY`** (+opt `SARVAM_SPEAKER_HI`, `SARVAM_TTS_MODEL`) for native Hindi voice, `ANTHROPIC_MODEL`/`TRANSLATE_MODEL`/`VOICE_MODEL` (opt — leave unset to use the D-56 defaults Sonnet 5.5 / Haiku 5.5 / Haiku 5.5), **`NEWSDATA_API_KEY`** (opt, paid plan) + `RBI_FEED_PERMITTED`/`SEBI_FEED_PERMITTED` (opt, `1` only with written permission), `EMAIL_PROVIDER`(dev/resend)+`RESEND_API_KEY`+`EMAIL_FROM`, `APP_URL`,
-  `FIREBASE_SERVICE_ACCOUNT`(opt — JSON string; enables FCM push delivery), **`PAYWALL`** (`off` disables the D-73 paywall), **`RAZORPAY_WEBHOOK_SECRET`** + `RAZORPAY_PLAN_STARTER_MONTHLY/_ANNUAL`, `RAZORPAY_PLAN_CFO_MONTHLY/_ANNUAL` (live billing),
+  `FIREBASE_SERVICE_ACCOUNT`(opt — JSON string; enables FCM push delivery), **`PAYWALL`** (`off` disables the D-73 paywall), `REWARD_SAMPLE_COUPONS` (opt, `on` shows sample coupons to everyone; default demo personas only), **`RAZORPAY_WEBHOOK_SECRET`** + `RAZORPAY_PLAN_STARTER_MONTHLY/_ANNUAL`, `RAZORPAY_PLAN_CFO_MONTHLY/_ANNUAL` (live billing),
   **`SUPABASE_URL`+`SUPABASE_SERVICE_KEY`+`SUPABASE_BUCKET`** (opt — enables CA document sharing; use the
   new `sb_secret_` key; create a **private** bucket `ca-documents`).
   Vercel → `NEXT_PUBLIC_API_URL` (+ `NEXT_PUBLIC_PUSH_ENABLED=1` only for mobile builds once Firebase ready).

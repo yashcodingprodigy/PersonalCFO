@@ -1,4 +1,5 @@
 import { track, trackFirst } from '../services/analytics';
+import { syncRewards } from '../services/rewards';
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, one } from '../db';
@@ -106,7 +107,8 @@ actionsRouter.patch('/:id/status', async (req: AuthedRequest, res) => {
   }
 
   const updated = await one(`SELECT * FROM actions WHERE action_id = $1`, [req.params.id]);
-  res.json(updated);
+  const rewards_new = status === 'done' ? await syncRewards(req.userId!).catch(() => []) : [];
+  res.json({ ...updated, rewards_new });
 });
 
 // POST /actions/:id/complete — confirm done and (optionally) record what the
@@ -166,7 +168,9 @@ actionsRouter.post('/:id/complete', async (req: AuthedRequest, res) => {
   const result = await recalculateAndStoreScore(req.userId!, 'action_complete');
 
   const updated = await one(`SELECT * FROM actions WHERE action_id = $1`, [req.params.id]);
-  res.json({ action: updated, score: result?.score ?? null });
+  // A cleared level earns a scratch card (D-85).
+  const rewards_new = await syncRewards(req.userId!).catch(() => []);
+  res.json({ action: updated, score: result?.score ?? null, rewards_new });
 });
 
 // GET /actions/stats/summary — streak + completion stats
