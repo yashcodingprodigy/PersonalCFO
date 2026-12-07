@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { C, FONT, SP } from '@/lib/theme';
 import { useLang } from '@/lib/i18n';
 import { Button, Orb, Txt, Tiny } from '@/components/ui';
+import { BrandLockup } from '@/components/BrandMark';
 
 const COPY = {
   en: {
@@ -31,7 +32,7 @@ export default function Welcome() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ padding: SP.xl, paddingBottom: 40, flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 22 }}>Neo<Txt noTr style={{ color: C.mint400, fontStyle: 'italic', fontFamily: FONT.display, fontSize: 22 }}>Dreams</Txt></Txt>
+          <BrandLockup size={20} dark />
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, padding: 3 }}>
             {(['en', 'hi'] as const).map((l) => (
               <Pressable key={l} onPress={() => setLang(l)} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: lang === l ? C.white : 'transparent' }}>

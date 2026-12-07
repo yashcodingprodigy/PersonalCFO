@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { query, one } from '../db';
 import { config } from '../config';
 import { sendOtpSms } from '../adapters/sms';
-import { sendEmail } from '../adapters/email';
+import { sendEmail, emailHeader } from '../adapters/email';
 import { rateLimit } from '../middleware/rateLimit';
 import { requireAuth, AuthedRequest } from '../middleware/auth';
 import { PERSONAS } from '../db/personas.data';
@@ -125,7 +125,7 @@ const emailSchema = z.object({ email: z.string().trim().toLowerCase().email().ma
 function otpEmailHtml(code: string) {
   return `<!doctype html><html><body style="margin:0;background:#F7F5F0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
   <div style="max-width:480px;margin:0 auto;padding:28px;">
-    <div style="font-size:20px;font-weight:800;color:#0B2F2A;">Neo<span style="font-style:italic;color:#2FBC9B">Dreams</span></div>
+    ${emailHeader()}
     <div style="background:#fff;border-radius:14px;padding:24px;margin-top:16px;">
       <div style="color:#48544F;font-size:14px;">Your login code is</div>
       <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#1A2421;margin:10px 0;">${code}</div>

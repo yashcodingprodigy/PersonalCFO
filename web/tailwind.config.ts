@@ -61,6 +61,14 @@ const config: Config = {
       borderRadius: {
         xl2: '1.25rem',
       },
+      // brand/BRAND.md §7 — every `transition` uses the iOS curve and a short duration by default.
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        ios: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      },
+      transitionDuration: {
+        DEFAULT: '200ms',
+      },
     },
   },
   plugins: [],

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1584" height="396" viewBox="0 0 1584 396">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050F0D"/><stop offset=".6" stop-color="#0A211D"/><stop offset="1" stop-color="#0E322C"/></linearGradient>
+<radialGradient id="g1" cx="1330" cy="200" r="480" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2FBC9B" stop-opacity=".22"/><stop offset="1" stop-color="#2FBC9B" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx="700" cy="-40" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2FBC9B" stop-opacity=".12"/><stop offset="1" stop-color="#2FBC9B" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern>
+</defs>
+<rect width="1584" height="396" fill="url(#bg)"/>
+<rect width="1584" height="396" fill="url(#grid)"/>
+<rect width="1584" height="396" fill="url(#g1)"/><rect width="1584" height="396" fill="url(#g2)"/>
+<!-- left decorative: rising line chart -->
+<path d="M40 330 L120 300 L190 312 L260 250 L330 262 L410 190" fill="none" stroke="#4ECCAE" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="410" cy="190" r="6" fill="#4ECCAE" fill-opacity=".8"/>
+<text x="580" y="100" font-family="PWManrope700" font-size="15" fill="#4ECCAE" letter-spacing="3">FOUNDER · BUILDER</text>
+<text x="577" y="170" font-family="PWManrope800" font-size="47" fill="#fff" letter-spacing="-1.4">Building tech that turns</text>
+<text x="577" y="232" font-family="PWFrauncesItalic500" font-size="53" fill="#4ECCAE" letter-spacing="-.6">money worries into plans.</text>
+<g transform="translate(580,286)"><rect width="82" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#4ECCAE" stroke-opacity=".35"/><text x="41" y="22" text-anchor="middle" font-family="PWManrope600" font-size="14.5" fill="#DFF5EE">Fintech</text></g><g transform="translate(672,286)"><rect width="151" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#4ECCAE" stroke-opacity=".35"/><text x="76" y="22" text-anchor="middle" font-family="PWManrope600" font-size="14.5" fill="#DFF5EE">Entrepreneurship</text></g><g transform="translate(833,286)"><rect width="43" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#4ECCAE" stroke-opacity=".35"/><text x="22" y="22" text-anchor="middle" font-family="PWManrope600" font-size="14.5" fill="#DFF5EE">AI</text></g><g transform="translate(886,286)"><rect width="146" height="34" rx="17" fill="#ffffff" fill-opacity=".06" stroke="#4ECCAE" stroke-opacity=".35"/><text x="73" y="22" text-anchor="middle" font-family="PWManrope600" font-size="14.5" fill="#DFF5EE">Personal finance</text></g>
+<!-- right accent -->
+<path d="M1150 340 C 1260 330, 1300 280, 1360 240 S 1460 150, 1540 70" fill="none" stroke="#4ECCAE" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+<circle cx="1540" cy="70" r="7" fill="#4ECCAE" fill-opacity=".85"/><circle cx="1540" cy="70" r="16" fill="none" stroke="#4ECCAE" stroke-opacity=".3" stroke-width="2"/>
+</svg>

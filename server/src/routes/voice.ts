@@ -114,7 +114,7 @@ async function sarvamTts(text: string): Promise<Buffer | null> {
       headers: { 'api-subscription-key': config.sarvamKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: text.slice(0, 2400), language_code: v.language_code, model: v.model, speaker: v.speaker,
-        pace: 1.05, temperature: 0.7, speech_sample_rate: 24000, output_audio_codec: 'mp3',
+        pace: v.kind === 'en' ? 1.0 : 1.05, temperature: 0.7, speech_sample_rate: 24000, output_audio_codec: 'mp3',
       }),
     });
     if (!r.ok) { console.error('[voice] sarvam tts failed', r.status, v, (await r.text().catch(() => '')).slice(0, 300)); return null; }

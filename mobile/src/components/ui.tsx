@@ -62,7 +62,7 @@ export function Card({ children, style, onPress, tone = 'white', accessibilityLa
   if (!onPress) return <View style={s}>{children}</View>;
   return (
     <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [s, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }]}>
+      style={({ pressed }) => [s, pressed && { opacity: 0.92, transform: [{ scale: 0.98 }] }]}>
       {children}
     </Pressable>
   );
@@ -84,7 +84,7 @@ export function Button({ title, onPress, kind = 'primary', loading, disabled, ic
   return (
     <Pressable disabled={off} accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }}
       onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress?.(); }}
-      style={({ pressed }) => [styles.btn, small && styles.btnSmall, { backgroundColor: k.bg, borderColor: k.border, opacity: off ? 0.5 : pressed ? 0.85 : 1 }, style]}>
+      style={({ pressed }) => [styles.btn, small && styles.btnSmall, { backgroundColor: k.bg, borderColor: k.border, opacity: off ? 0.5 : pressed ? 0.9 : 1, transform: [{ scale: pressed && !off ? 0.97 : 1 }] }, style]}>
       {loading ? <ActivityIndicator color={k.fg} /> : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {icon && <Icon name={icon} size={small ? 16 : 18} color={k.fg} />}
@@ -372,17 +372,17 @@ export function Check({ checked, onChange, children }: { checked: boolean; onCha
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: R.lg, padding: SP.lg, ...shadow },
-  btn: { minHeight: 50, borderRadius: R.pill, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  card: { borderRadius: R.lg, borderCurve: 'continuous', padding: SP.lg, ...shadow },
+  btn: { minHeight: 50, borderRadius: R.pill, borderCurve: 'continuous', paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   btnSmall: { minHeight: 40, paddingHorizontal: 14 },
   fieldLabel: { fontSize: 14, fontWeight: '600', color: C.inkSoft, marginBottom: 6 },
-  input: { minHeight: 50, borderRadius: R.md, borderWidth: 1, borderColor: C.paper200, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 16, color: C.ink },
+  input: { minHeight: 50, borderRadius: R.md, borderCurve: 'continuous', borderWidth: 1, borderColor: C.paper200, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 16, color: C.ink },
   rupee: { minHeight: 50, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: C.paper100, borderWidth: 1, borderRightWidth: 0, borderColor: C.paper200, borderTopLeftRadius: R.md, borderBottomLeftRadius: R.md },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,33,29,0.35)' },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.paper, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 8 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.paper, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderCurve: 'continuous', paddingTop: 8 },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.paper200, marginBottom: 10 },
   option: { minHeight: 50, paddingHorizontal: SP.lg, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.paper200 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.paper200 },
-  rowIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 36, height: 36, borderRadius: 10, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });

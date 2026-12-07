@@ -3,6 +3,15 @@ import { config } from '../config';
 // Email adapter. "dev" logs the email to the server console (visible in
 // Railway logs). "resend" sends via the Resend API (needs RESEND_API_KEY and a
 // verified sending domain, e.g. noreply@neodreams.in).
+/** Email header (brand rule D-82): the exact logo PNG from the website + the wordmark in brand colours. */
+export function emailHeader(): string {
+  const base = config.appUrl.replace(/\/$/, '');
+  return `<table cellpadding="0" cellspacing="0" style="margin-bottom:6px;"><tr>
+    <td style="vertical-align:middle;padding-right:10px;"><img src="${base}/brand/neodreams-mark-96.png" width="36" height="36" alt="NeoDreams" style="display:block;border:0;"></td>
+    <td style="vertical-align:middle;font-size:20px;font-weight:800;color:#0B2F2A;letter-spacing:-0.4px;">Neo<span style="font-family:Georgia,serif;font-style:italic;font-weight:500;">Dreams</span></td>
+  </tr></table>`;
+}
+
 export async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
   if (config.emailProvider === 'resend' && config.resendApiKey) {
     try {
@@ -38,7 +47,7 @@ export function renderDigestEmail(opts: {
 
   return `<!doctype html><html><body style="margin:0;background:#F7F5F0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:24px;">
-    <div style="font-size:20px;font-weight:800;color:#0B2F2A;margin-bottom:4px;">Neo<span style="font-style:italic">Dreams</span></div>
+    ${emailHeader()}
     <div style="color:#7C8782;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">${opts.month} · your money this month</div>
     <div style="background:#fff;border-radius:14px;padding:20px;margin-top:14px;box-shadow:0 1px 2px rgba(26,36,33,.05);">
       <table width="100%"><tr>

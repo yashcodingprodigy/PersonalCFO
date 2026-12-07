@@ -30,7 +30,7 @@ export const config = {
   // Voice (D-81): Sarvam for English, Hindi and Hinglish — one voice (Simran) across languages so Neo sounds like
   // the same person when the user switches language. Bulbul v4 Flash: <250 ms to first audio, ₹20 / 10k chars.
   sarvamTtsModel: process.env.SARVAM_TTS_MODEL || 'bulbul:v4-flash',
-  sarvamSpeakerEn: process.env.SARVAM_SPEAKER_EN || 'simran_en_conversation',
+  sarvamSpeakerEn: process.env.SARVAM_SPEAKER_EN || 'simran_enhi_companion',   // warmer than simran_en_conversation (which sounded sharp)
   sarvamSpeakerHi: process.env.SARVAM_SPEAKER_HI || 'simran_hi_conversation',
   sarvamSpeakerMix: process.env.SARVAM_SPEAKER_MIX || 'simran_enhi_companion',
   sarvamSttModel: process.env.SARVAM_STT_MODEL || 'saaras:v4',

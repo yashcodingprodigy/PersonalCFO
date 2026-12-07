@@ -1,13 +1,17 @@
 # NeoDreams logo — "Rising bars + spark"
 
+> **LOCKED brand rule (D-82).** Exact colours, geometry and do/don't list: `brand/BRAND.md`. Rebuild everything
+> (logo files, web + mobile icons, code constants) with `python3 brand/logo/build_logo.py .` from the project root.
+
 Three rising bars (money growing) with a four-point spark above the tallest one (the dream it reaches for).
-Overview of everything: `neodreams-logo-sheet.png`. Rebuild all files with `python3 build_logo.py`.
+Overview of everything: `neodreams-logo-sheet.png`. 
 
 ## Construction (100 × 100 grid)
-- **Bars:** 14 wide, 7.5 apart, corner radius 4, all sitting on a baseline at y = 84.
-  Heights 24 / 36 / 48 (x = 21.5, 43, 64.5).
-- **Spark:** four-point star, 17 wide, centred over the tall bar, 4.5 above its top (y 14.5 → 31.5).
-- **Colour version:** bars at 50% / 78% / 100% opacity of mint; spark in full mint.
+- **Bars:** 14 wide, 7.5 apart, corner radius 4 (continuous curvature), all on a baseline at y = 83.
+  Heights 24 / 36 / 48 (x = 20, 41.5, 63) — optically centred (1.5 left, 1 up).
+- **Spark:** four-point star, 17 wide, centred over the tall bar, 4.5 above its top (y 13.5 → 30.5).
+- **Tile:** corner radius 22.37 % with 60 % smoothing (the iOS app-icon "squircle"), not a plain rounded square.
+- **Colour version:** solid hex bars #2C7E6C / #3FA991 / #4ECCAE on the tile; spark #4ECCAE.
 - **One-colour version:** every shape at 100% (this is the one to file as the device mark).
 - **Small sizes:** below 32 px the spark is dropped and the bars are enlarged to fill the tile (`favicon*`).
 

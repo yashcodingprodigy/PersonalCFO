@@ -3,14 +3,14 @@
 > Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **7 Dec 2026** (Dec: **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **7 Dec 2026** (Dec: **D-82 logo LOCKED** — rising bars + spark, exact colours/geometry in `brand/BRAND.md` (HARD RULE), one generator `brand/logo/build_logo.py` → all icons + `brandMark.ts`; **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-81). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-82). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -53,6 +53,12 @@ image/PDF exports are in `archive/old-brand/`),
 `NeoDreams-Insurance-Partnership-Brief.md`. **Defensibility framing (from research):** PFM apps die from
 *tracking, not acting* — NeoDreams' guidance/action layer + moving score is the antidote; monetisation was once framed as
 distribution (insurance + MF commission) — **superseded Dec 2026 by D-76: subscription-only revenue, no commissions ever** (we will be a SEBI RIA giving personalised advice).
+
+> **BRAND RULE (D-82, hard): the logo and its colours are locked.** Read `brand/BRAND.md` before touching anything with the
+> logo. Draw it only via `web/src/components/Logo.tsx` / `mobile/src/components/BrandMark.tsx` (from the generated
+> `brandMark.ts`) or the files in `brand/logo/`. Never redraw, recolour, fade or restyle it. To change it: edit
+> `brand/logo/build_logo.py`, re-run it, log a new decision. Tile #0B2F2A · bars #2C7E6C/#3FA991/#4ECCAE · spark #4ECCAE.
+> New screens follow BRAND.md §7 (continuous corners, iOS easing, press scale, 44 pt targets, tinted shadows).
 
 ---
 
@@ -387,7 +393,7 @@ unread-alerts badge, native biometric lock overlay).
   `POST /brain/capture`, `POST /brain/tick`.
 - **Voice (D-81, Dec 2026 — supersedes the D-44 provider order below):** Sarvam for all languages when `SARVAM_API_KEY` is set.
   TTS Bulbul `SARVAM_TTS_MODEL` (default `bulbul:v4-flash`), one voice per language from `sarvamVoiceFor(text)`:
-  `SARVAM_SPEAKER_EN` (default `simran_en_conversation`), `SARVAM_SPEAKER_HI` (`simran_hi_conversation`), `SARVAM_SPEAKER_MIX`
+  `SARVAM_SPEAKER_EN` (default `simran_enhi_companion` — the English-only persona sounded sharp; pace 1.0 for English), `SARVAM_SPEAKER_HI` (`simran_hi_conversation`), `SARVAM_SPEAKER_MIX`
   (`simran_enhi_companion`, used when a Devanagari reply has English words); a v3 name like `ritu` auto-switches the call to
   `bulbul:v3`. STT Saaras `SARVAM_STT_MODEL` (default `saaras:v4`) with `mode=codemix` + `STT_KEYTERMS`, then plain/older
   fallbacks. ElevenLabs = fallback only. Voice replies mirror the user's language per turn incl. Hinglish (`replyStyle` →
@@ -465,7 +471,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   on login/logout), `lib/caApi.ts` (**CA-side client**, separate `neodreams_ca_*` tokens), `lib/format.ts`
   (`inr`, `inrRange`, `inrApprox`), `lib/india.ts`, `lib/statementParse.ts` (client CSV/XLSX/PDF parse +
   `parseHoldingsFile`), `lib/native.ts`.
-- `components/kit.tsx` (shared UI), `Logo.tsx` (Wordmark "Pay*Watch*", `plus` badge), `ScoreGauge`,
+- `components/kit.tsx` (shared UI), `Logo.tsx` (`LogoMark` + `Wordmark` "Neo*Dreams*", `plus` badge — drawn from `lib/brandMark.ts`, D-82), `ScoreGauge`,
   `UpgradeBanner`, `AuthRedirect`, `Walkthrough.tsx` (first-run tour), **`PortfolioXray.tsx`** (holdings
   upload + look-through, used inside Invest), **`CaThread.tsx`** (shared messaging + documents panel for
   both CA & user sides; `fileToBase64`).
@@ -481,7 +487,7 @@ aggregates for the shared catalog), and the **CA portal**: `cas`,
   NeoDreams FV, illustrative/compliant), animated stat counters, gradient pricing + CTA. Brand gradient/motion
   tokens live in `globals.css`: `.pw-aurora .pw-glass .pw-gradient-text .pw-shimmer-cta .pw-blob .pw-float2
   .pw-reveal` (all respect `prefers-reduced-motion`; `.pw-reveal` force-shows). Logo = `Logo.tsx`
-  (`LogoMark` ascending ledger bars + `Wordmark` "Neo·Dreams"). Copy stays in the education/organisation lane.
+  (`LogoMark` rising bars + spark, D-82 + `Wordmark` "Neo·Dreams"). Copy stays in the education/organisation lane.
 - **Loading / motion system** (engagement): `components/Skeleton.tsx` = `Skeleton/SkeletonCard/SkeletonList/
   PageSkeleton` + `WittyLoader` + **`LoadingScreen`** (big centred animated gauge + rotating sarcastic caption
   that crossfades away when `loading` flips false — used inside a `relative min-h-[60vh]` wrapper with content

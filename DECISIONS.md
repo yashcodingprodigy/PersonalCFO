@@ -518,7 +518,7 @@ Mobile shows plan features and usage but no prices or buy links (store rules).
 
 ### D-81 — Voice on Sarvam for English, Hindi and Hinglish; faster, interruptible conversation (7 Dec 2026)
 **Decision:** Sarvam is now the voice for all three languages. TTS = **Bulbul v4 Flash** (<250 ms to first audio,
-₹20/10k chars) with ONE speaker across languages — Simran: `simran_en_conversation` (English), `simran_hi_conversation`
+₹20/10k chars) with ONE speaker across languages — Simran: `simran_enhi_companion` for English too (the `simran_en_conversation` persona sounded sharp), `simran_hi_conversation`
 (Hindi), `simran_enhi_companion` (Hinglish) — picked per reply from the text (`routes/voice.ts sarvamVoiceFor`). STT =
 **Saaras v4**, `language_code=unknown`, `mode=codemix` (Hindi in Devanagari, English words in English) + 42 finance keyterms
 (NeoDreams, SIP, EMI, ITR, 80C, lakh…) for accents; falls back to plain mode / older models. ElevenLabs is only a fallback
@@ -534,10 +534,27 @@ Bulbul v4 is built for Indian English and code-mixing; Saaras is trained on Indi
 ≈ ₹0.7 (was ₹2.7) → Pro yearly contribution ₹1,653 (56%) → ₹2,013 (68%) in the model (Inputs!C38 = 0.75).
 Not yet done (next step if needed): full streaming (LLM tokens → TTS WebSocket) and mobile barge-in.
 
+### D-82 — Logo locked: rising bars + spark, one generator, exact colours everywhere (7 Dec 2026)
+**Decision:** The NeoDreams logo is three rising bars with a four-point spark above the tallest (option "C"), refined with
+premium details: continuous-curvature ("squircle", 60 % smoothing) corners on the tile (22.37 % radius, the iOS icon
+shape) and bars, optical centring (mark 1.5 left / 1 up), and **solid hex colours** (no opacity) — bars #2C7E6C / #3FA991 /
+#4ECCAE + spark #4ECCAE on the pine #0B2F2A tile. It is a **hard brand rule**: `brand/BRAND.md`. One generator
+(`brand/logo/build_logo.py`) writes every logo file, the web favicon/apple/PWA icons (+ maskable), mobile icon/adaptive/
+mono/notification/splash, the email logo, the LinkedIn picture, and the code constants `web|mobile src/lib/brandMark.ts`
+(`BRAND_MARK`). The apps draw the logo only through `Logo.tsx` (web) and `BrandMark.tsx` (mobile). Emails use one
+`emailHeader()`. The PWA manifest pointed at icons outside `public/` (broken) → fixed, and the web app gained a real favicon.
+**Why:** Yash wants the logo locked and identical on every surface now and in future, with the "hidden" premium design
+details. Solid hex (not opacity) keeps colours identical on any background; one generator means no hand-drawn copies drift.
+Rejected: N-of-bars monogram (C1) — looked worse once refined. Trademark: plain bars are a weak device mark alone → file
+the word mark first, then the exact one-colour mark (attorney search first; not legal advice).
+**Also (interface feel):** BRAND.md §7 sets the UI rules (continuous corners, iOS easing, press scale, 44 pt targets, tinted
+shadows, balanced headings); applied globally in `globals.css`/`tailwind.config.ts` (web) and `ui.tsx` (mobile).
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-82 replaces the old "ledger bars" logo (PayWatch era) with the locked bars + spark mark.
 - **Dec 2026:** D-81 replaces D-44's ElevenLabs-first voice with Sarvam for every language (ElevenLabs = fallback only).
 - **Dec 2026:** D-80 supersedes D-73's prices and plan keys (Starter/CFO → Plan/Pro/Student) and puts D-77's pricing v2 live.
 - **Dec 2026:** D-79 sets the funding stance (no raise at investor day; optional iSAFE ≤₹60L/≤15%); refines D-77's "pre-seed ~mid-2027" note.

@@ -6,10 +6,25 @@
   color-scheme: light;
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
+  /* Motion (brand/BRAND.md §7): iOS sheet curve for anything that moves; gentle out-curve for fades. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
   @apply bg-paper text-ink antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Typography details: balanced headings (no lonely last word), no orphans in paragraphs. */
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+/* Continuous ("squircle") corners where the browser supports it — the same curve family as the logo tile.
+   Older browsers simply keep normal rounded corners. */
+@supports (corner-shape: superellipse(1.4)) {
+  .card, .input, .rounded-xl2, .rounded-2xl, .rounded-3xl { corner-shape: superellipse(1.4); }
 }
 
 ::selection {
@@ -22,11 +37,11 @@ body {
   }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-pine-900 text-white px-6 py-3 text-sm font-semibold
-      hover:bg-pine-800 active:bg-pine-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+      hover:bg-pine-800 active:bg-pine-950 active:scale-[0.97] transition disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 min-h-[44px];
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-pine-900/20 text-pine-900 px-6 py-3 text-sm font-semibold
-      hover:bg-pine-900/5 transition-colors disabled:opacity-50;
+      hover:bg-pine-900/5 active:scale-[0.97] transition disabled:opacity-50 disabled:active:scale-100 min-h-[44px];
   }
   .input {
     @apply w-full rounded-lg border border-paper-200 bg-paper-50 px-4 py-3 text-sm outline-none

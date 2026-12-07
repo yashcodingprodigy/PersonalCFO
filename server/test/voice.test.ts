@@ -4,7 +4,7 @@ import { isCodeMixed, replyStyle, detectReplyLang, devanagariShare } from '../sr
 import { sarvamVoiceFor, STT_KEYTERMS } from '../src/routes/voice';
 let passed = 0, failed = 0;
 const check = (n: string, f: () => void) => { try { f(); passed++; console.log(`  ✓ ${n}`); } catch (e: any) { failed++; console.log(`  ✗ ${n}\n      ${e.message}`); } };
-const S = { en: 'simran_en_conversation', hi: 'simran_hi_conversation', mix: 'simran_enhi_companion' };
+const S = { en: 'simran_enhi_companion', hi: 'simran_hi_conversation', mix: 'simran_enhi_companion' };
 
 console.log('\nVOICE (D-81)');
 check('Hinglish speech (codemix transcript) is detected as mixed', () => {
