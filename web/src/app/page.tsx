@@ -9,7 +9,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { Wordmark, LogoMark } from '@/components/Logo';
+import { Wordmark } from '@/components/Logo';
 import { AuthRedirect } from '@/components/AuthRedirect';
 import { useLang } from '@/lib/i18n';
 import { getTokens } from '@/lib/api';
@@ -230,8 +230,8 @@ export default function Landing() {
 
       {/* Nav */}
       <header className={`fixed top-0 inset-x-0 z-50 transition-all ${scrolled ? 'bg-pine-950/80 backdrop-blur-md border-b border-white/10' : ''}`}>
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="NeoDreams home" className="transition-opacity hover:opacity-80"><Wordmark dark /></Link>
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          <Link href="/" aria-label="NeoDreams home" className="flex items-center transition-opacity hover:opacity-80"><Wordmark dark height={38} /></Link>
           <nav className="flex items-center gap-5 text-sm text-white/70">
             <a href="#how" className="hover:text-white transition-colors hidden md:block">{c.nav.how}</a>
             <a href="#background" className="hover:text-white transition-colors hidden md:block">{c.nav.bg}</a>
@@ -251,7 +251,7 @@ export default function Landing() {
         <div className="absolute inset-0 pointer-events-none" aria-hidden
           style={{ background: 'radial-gradient(55% 55% at 78% 45%, rgba(47,188,155,.22), transparent 70%), radial-gradient(40% 40% at 8% 95%, rgba(70,201,224,.16), transparent 70%)' }} />
         <div className="relative max-w-7xl mx-auto grid lg:grid-cols-[1.05fr_1fr] items-center min-h-[100svh]">
-          <div className="px-6 pt-2 lg:pt-24 pb-16 lg:pb-24 z-10 pw-fade-up">
+          <div className="px-6 pt-28 lg:pt-24 pb-16 lg:pb-24 z-10 pw-fade-up">
             <p className="text-[11px] font-bold uppercase tracking-[.28em] text-mint-300">{c.kicker}</p>
             <h1 className="font-display text-5xl sm:text-6xl xl:text-7xl leading-[1.02] mt-5 pw-hero-glow">
               {c.h1a}<br /><span className="pw-gradient-text">{c.h1b}</span>
@@ -441,7 +441,7 @@ export default function Landing() {
       <footer className="bg-pine-950 text-white/50 text-xs border-t border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8">
           <div>
-            <Link href="/" aria-label="NeoDreams home"><LogoMark size={28} /></Link>
+            <Link href="/" aria-label="NeoDreams home" className="inline-flex"><Wordmark dark height={34} /></Link>
             <p className="mt-4 max-w-md leading-relaxed">NeoDreams · {c.footer}</p>
           </div>
           <div className="flex gap-12 md:justify-end">

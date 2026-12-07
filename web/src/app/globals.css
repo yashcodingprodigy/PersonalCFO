@@ -290,3 +290,23 @@ p, li { text-wrap: pretty; }
 @keyframes pw-levelup { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .pw-levelup { animation: pw-levelup .5s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .pw-quest-pin, .pw-quest-cur, .pw-confetti, .pw-levelup { animation: none !important; } }
+
+/* ── Login (Dec 2026) ─────────────────────────────────────────────── */
+@keyframes pw-login-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.pw-login-in { animation: pw-login-in .55s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.pw-login-card { animation: pw-login-in .7s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes pw-login-word { 0% { opacity: 0; transform: translateY(60%); filter: blur(4px); } 100% { opacity: 1; transform: none; filter: none; } }
+.pw-login-word { animation: pw-login-word .5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes pw-login-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.pw-login-pop { animation: pw-login-pop .35s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes pw-login-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.pw-login-shake { animation: pw-login-shake .42s ease-in-out both; }
+@keyframes pw-login-caret { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+.pw-login-caret { animation: pw-login-caret 1s steps(1) infinite; }
+@keyframes pw-login-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pw-login-grow { transform-origin: left; animation: pw-login-grow 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes pw-login-load { from { width: 0; } to { width: 100%; } }
+.pw-login-load { animation: pw-login-load 1s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pw-login-in, .pw-login-card, .pw-login-word, .pw-login-pop, .pw-login-shake, .pw-login-grow, .pw-login-caret { animation: none !important; }
+}

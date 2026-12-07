@@ -45,7 +45,9 @@ Mint 300 #83DEC7 · Mint 100 #DFF5EE · Paper #F7F5F0 / #FAF8F3 · Ink #1A2421.
 - **Neo** = Manrope ExtraBold (800), tracking −2 %. **Dreams** = Fraunces Italic (500), 1.04× size.
 - Always written **NeoDreams** (capital D). Lower case only in code ids and URLs.
 - On light: both words Pine #0B2F2A. On dark: Neo white, Dreams Mint #4ECCAE.
-- Lockup: mark height = 1.5× text size; gap = 0.5× text size. Files use outlined text (no font needed).
+- Lockup: ALWAYS the generated outlined lockup (`BRAND_MARK.lockup`, `neodreams-lockup-*.svg`): tile 100 tall, text 46 px
+  on a baseline at 66, starting 22 after the tile (viewBox 380 × 100). Never set the wordmark in live CSS fonts next to the
+  mark — it renders differently per browser. Web `<Wordmark height={…} />`, mobile `<BrandLockup height={…} />`.
 
 ## 5. Never
 - Redraw, trace, or rebuild the mark by hand · change any colour · use opacity on the bars · add shadows, glows,

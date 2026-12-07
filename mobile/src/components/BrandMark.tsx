@@ -4,8 +4,6 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import { BRAND_MARK as B } from '@/lib/brandMark';
-import { FONT } from '@/lib/theme';
-import { Txt } from './ui';
 
 /** The mark on its pine tile. `dark` = sitting on a pine background → 12% white hairline. Spark dropped only below 20 px. */
 export function BrandMark({ size = 32, dark = false }: { size?: number; dark?: boolean }) {
@@ -23,14 +21,19 @@ export function BrandMark({ size = 32, dark = false }: { size?: number; dark?: b
   );
 }
 
-/** Mark + "Neo" (bold) + "Dreams" (display italic, 1.04×). Mark = 1.5× text, gap = 0.5× text. */
-export function BrandLockup({ size = 20, dark = false }: { size?: number; dark?: boolean }) {
+/** The generated outlined lockup (same as brand/logo/neodreams-lockup-*.svg). `height` = tile height in pt. */
+export function BrandLockup({ height = 32, dark = false }: { height?: number; dark?: boolean }) {
+  const L = B.lockup;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: size * 0.5 }} accessible accessibilityLabel="NeoDreams">
-      <BrandMark size={Math.round(size * 1.5)} dark={dark} />
-      <Txt noTr style={{ fontSize: size, fontWeight: '800', letterSpacing: -0.4, color: dark ? '#FFFFFF' : B.colors.pine }}>
-        Neo<Txt noTr style={{ fontFamily: FONT.display, fontStyle: 'italic', fontSize: size * 1.04, color: dark ? B.colors.mint : B.colors.pine }}>Dreams</Txt>
-      </Txt>
+    <View accessible accessibilityRole="image" accessibilityLabel="NeoDreams">
+      <Svg width={(height * L.width) / L.height} height={height} viewBox={`0 0 ${L.width} ${L.height}`}>
+        <Path d={B.tile} fill={B.colors.pine} />
+        {B.bars.map((d, i) => <Path key={i} d={d} fill={B.ramp.dark[i]} />)}
+        <Path d={B.sparkPath} fill={B.spark.dark} />
+        {dark && <Path d={B.tile} fill="none" stroke="#FFFFFF" strokeOpacity={0.12} strokeWidth={2} />}
+        <Path d={L.neo} fill={dark ? '#FFFFFF' : B.colors.pine} />
+        <Path d={L.dreams} fill={dark ? B.colors.mint : B.colors.pine} />
+      </Svg>
     </View>
   );
 }

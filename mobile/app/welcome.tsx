@@ -32,7 +32,7 @@ export default function Welcome() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ padding: SP.xl, paddingBottom: 40, flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <BrandLockup size={20} dark />
+          <BrandLockup height={32} dark />
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, padding: 3 }}>
             {(['en', 'hi'] as const).map((l) => (
               <Pressable key={l} onPress={() => setLang(l)} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: lang === l ? C.white : 'transparent' }}>

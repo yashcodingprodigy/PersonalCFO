@@ -28,19 +28,25 @@ export function LogoMark({ size = 32, dark = false, variant = 'tile', title }: {
 }
 
 /**
- * UI lockup: mark + "Neo" (Manrope 800) + "Dreams" (Fraunces italic 500, 1.04× size).
- * Mark = 1.5× the text size; gap = 0.5× the text size. On dark backgrounds "Neo" is white and "Dreams" is mint #4ECCAE.
+ * The lockup = the generated, outlined lockup (same geometry as brand/logo/neodreams-lockup-*.svg): tile + "Neo"
+ * (Manrope 800) + "Dreams" (Fraunces italic). Never retype the wordmark in CSS fonts next to the mark.
+ * On dark: "Neo" white, "Dreams" mint #4ECCAE, tile hairline. On light: both pine #0B2F2A.
  */
-export function Wordmark({ dark = false, size = 'md', plus = false }: { dark?: boolean; size?: 'sm' | 'md' | 'lg'; plus?: boolean }) {
-  const px = size === 'lg' ? 24 : size === 'sm' ? 16 : 18;
+export function Wordmark({ dark = false, size = 'md', plus = false, height }: { dark?: boolean; size?: 'sm' | 'md' | 'lg'; plus?: boolean; height?: number }) {
+  const h = height ?? (size === 'lg' ? 44 : size === 'sm' ? 30 : 36);
+  const L = B.lockup;
+  const w = (h * L.width) / L.height;
   return (
-    <span className="inline-flex items-center" style={{ gap: px * 0.5, fontSize: px, lineHeight: 1 }}>
-      <LogoMark size={Math.round(px * 1.5)} dark={dark} />
-      <span className="inline-flex items-baseline" style={{ color: dark ? '#FFFFFF' : B.colors.pine }}>
-        <span className="font-sans" style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>Neo</span>
-        <span className="font-display italic" style={{ fontWeight: 500, fontSize: '1.04em', marginLeft: '0.04em', color: dark ? B.colors.mint : B.colors.pine }}>Dreams</span>
-        {plus && <span className="ml-1.5 self-center rounded bg-mint-500 text-pine-950 text-[10px] font-extrabold leading-none px-1.5 py-0.5 not-italic">PLUS</span>}
-      </span>
+    <span className="inline-flex items-center gap-2" style={{ lineHeight: 0 }}>
+      <svg width={w} height={h} viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label="NeoDreams" shapeRendering="geometricPrecision" style={{ display: 'block', flexShrink: 0 }}>
+        <path d={B.tile} fill={B.colors.pine} />
+        {B.bars.map((d, i) => <path key={i} d={d} fill={B.ramp.dark[i]} />)}
+        <path d={B.sparkPath} fill={B.spark.dark} />
+        {dark && <path d={B.tile} fill="none" stroke="#FFFFFF" strokeOpacity={0.12} strokeWidth={h < 48 ? 2 : 1} />}
+        <path d={L.neo} fill={dark ? '#FFFFFF' : B.colors.pine} />
+        <path d={L.dreams} fill={dark ? B.colors.mint : B.colors.pine} />
+      </svg>
+      {plus && <span className="rounded bg-mint-500 text-pine-950 text-[10px] font-extrabold leading-none px-1.5 py-1">PLUS</span>}
     </span>
   );
 }
