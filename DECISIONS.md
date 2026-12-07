@@ -4,7 +4,7 @@
 > and business — each with the reasoning and the main alternative we rejected. Read this before
 > re-litigating a settled choice. **Append new decisions as they're made; don't delete history —
 > if a decision is reversed, add a new dated entry noting what changed and why.**
-> Format: **D-##  Decision** — Why · *Rejected: alternative (reason)*. Last updated: 21 Nov 2026 (D-01…D-69).
+> Format: **D-##  Decision** — Why · *Rejected: alternative (reason)*. Last updated: 8 Dec 2026 (D-01…D-89).
 
 ---
 
@@ -614,11 +614,40 @@ The **daily job** is scheduled by a GitHub Action (`.github/workflows/daily-cron
 and needs only one secret — simpler than a second Railway service with a cron schedule. (GitHub may run scheduled jobs a
 few minutes late; if the repo goes 60 days without activity GitHub pauses schedules — re-enable from the Actions tab.)
 When users grow into the thousands, `/cron/run` should move to a background queue instead of one long request.
+**Update (7 Dec):** "Keep me signed in on this device for 30 days" (ticked by default) stores the key in `localStorage` with
+an expiry; unticked = this tab only (`sessionStorage`). The saved key is re-checked with `/cron/ping` on load, so changing
+`CRON_SECRET` logs every device out. A hidden username field + `autocomplete="current-password"` lets Chrome / iCloud
+Keychain save the key. "Lock" clears it. Only for Yash's own devices.
+
+### D-88 — Admin access for staff: never share the master key; per-person accounts later (8 Dec 2026)
+**Decision:** `CRON_SECRET` stays a machine key (GitHub Action) + Yash only. Interns/employees will **not** be given it.
+When someone else needs admin, build **per-person admin accounts**: email-OTP login (reuse the user OTP pipeline), an
+`admin_users` table (email, role, added_by, active), roles **owner** (everything) / **editor** (market figures + news
+refresh) / **viewer** (funnel only), an **admin audit log** (who did what, when), and a "Team" section on `/admin` to add or
+remove people. `CRON_SECRET` then moves to the GitHub Action only. **Deferred** until the first staff member needs access.
+**Why:** this is the standard industry practice (individual logins, least privilege, audit trail, one-click removal). A
+shared key can't tell who did what, can't be revoked for one person without breaking the daily job, and opens everything.
+If the key is ever shared, rotate it in Railway → Variables and GitHub → Settings → Secrets.
+
+### D-89 — Ask Neo knowledge base syncs itself on every deploy + app-help docs (8 Dec 2026)
+**Decision:** The global RAG knowledge base moved from `db/seed.ts` into **`server/src/db/knowledge.ts`** (`KB`, now 52 docs)
+and the server syncs it on every start (`seedGlobalKnowledge(KB)` after `listen`, incremental + idempotent; `KB_AUTOSEED=off`
+disables). `npm run seed` still works. Added 5 **`app_help`** docs so Neo can answer questions about the product itself:
+plans/prices/monthly limits (D-80/D-84), what an AI document read is, Money Quest rewards (D-85), how Markets refreshes
+(D-86), weekly check-in + WhatsApp share (D-73). Retrieval (`rag.retrieve`) now falls back to an **any-word** match
+(`plainto_tsquery` with `&`→`|`, ranked) when no doc contains every word of a long, chatty question.
+**Why:** Yash shouldn't have to run a Terminal command to update what Neo knows — editing the list and pushing is enough.
+Strict all-words matching missed most natural questions ("how do these scratch cards work?"). **Rule:** when prices,
+limits, rewards or flows change, update the matching `app_help` doc in `knowledge.ts` in the same change.
 
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-89 replaces "run `npm run seed` to update the knowledge base" — the server syncs `db/knowledge.ts` on every deploy.
+- **Dec 2026:** D-87 replaces the Railway-cron plan for `/v1/cron/run` with a GitHub Action; D-86 replaces D-54's "edit `marketFacts.ts` and push after each CPI/RBI release" with the admin form / `POST /v1/cron/market-facts`.
+- **Dec 2026:** D-85 turns D-60's client-only Money Quest into a server-backed rewards system (scratch cards, perks).
+- **Dec 2026:** D-84 raises D-80's Plan document-read cap from 10 to 20.
 - **Dec 2026:** D-82 replaces the old "ledger bars" logo (PayWatch era) with the locked bars + spark mark.
 - **Dec 2026:** D-81 replaces D-44's ElevenLabs-first voice with Sarvam for every language (ElevenLabs = fallback only).
 - **Dec 2026:** D-80 supersedes D-73's prices and plan keys (Starter/CFO → Plan/Pro/Student) and puts D-77's pricing v2 live.

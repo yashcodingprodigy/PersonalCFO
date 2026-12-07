@@ -45,7 +45,7 @@ A chat where you can ask anything about *your* money — "Should I prepay my loa
 A little inbox where the app pokes you about things — a tax deadline coming up, a bill due, you spent more than usual, or "nice job, your score went up." So you don't have to remember everything.
 
 ### Actions
-Your to-do list for money, sorted by what helps most. Each item is specific and has a rupee amount — like "build your emergency fund: add ₹1.3L" or "pay down your credit card." Tick one off and your score goes up. That little reward loop is the whole point.
+Your to-do list for money, sorted by what helps most. Each item is specific and has a rupee amount — like "build your emergency fund: add ₹1.3L" or "pay down your credit card." Tick one off and your score goes up. That little reward loop is the whole point. Since December it's also a game: each finished move clears a level on the Money Quest map and wins a scratch card with a NeoDreams perk (extra AI reads or questions, or a free week of Pro).
 
 ### Net worth
 Everything you own minus everything you owe = your net worth. The page shows what it's made of (a pie chart: how much is stocks, savings, property, gold), and a future projection of where it's heading.
@@ -78,7 +78,7 @@ Set targets (a house, a car, retirement) and it tells you how much to save each 
 Generates documents you can save or hand to a CA — net-worth statement, tax pack, rent receipts.
 
 ### Plans
-The paid versions. Free-ish "Starter" gets you the basics; "CFO" and "Family" unlock unlimited questions, the full tax engine, and more.
+The paid versions (Dec 2026). **Plan** (₹249 a month or ₹1,999 a year) has everything for everyday use; **Pro** (₹399 / ₹3,499) adds talking to Neo by voice in English or Hindi and much higher limits; **Student** (₹100 / ₹799) is a cheaper start with a college email. There's no free version, but there's a 30-day money-back guarantee.
 
 ### Settings
 Where you edit all your details — income, savings, loans, insurance, and your risk comfort level. This is the source of truth that feeds every calculation.

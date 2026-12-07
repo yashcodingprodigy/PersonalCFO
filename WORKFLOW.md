@@ -3,8 +3,8 @@
 > Companion to `CLAUDE.md`. CLAUDE.md = *what* NeoDreams is and *why* (context + memory).
 > This file = *how it runs end-to-end*: request/response flow, function calls, API calls,
 > data flow, and per-feature pipelines. **Keep updating this whenever a flow changes or a
-> feature is added.** Last updated: Aug 2026 (initial full pass; SSE realtime, vault,
-> encryption, web↔mobile sync reality captured).
+> feature is added.** Last updated: 8 Dec 2026 (§8c: pricing limits, Sarvam voice, logo/loading, rewards, daily Markets,
+> admin + daily job, knowledge-base sync). Older lines that a newer flow replaced are marked *(superseded)*.
 
 ---
 
@@ -144,7 +144,7 @@ Multiple encrypted files per slot → `POST /v1/documents/:id/file` (AES-256-GCM
 `GET /v1/alerts` → generators (urgent/warning/info/good) over `monitor.gatherSignals`. Mark read/dismiss. Cron (`/v1/cron/run`, `x-cron-key`) regenerates for all users + emails (Resend) + pushes (FCM) digests once (`emailed_at`).
 
 ### Ask Neo (`(app)/ask` → `services/cfo-ai.ts`, `services/rag.ts`)
-`POST /v1/qa` → `cfo-ai`: `checkScope()` topical guard → RAG (`rag.ts`, Postgres FTS over 47-doc KB + user context: active goals + uploaded insurance policies with exact dates) → Claude (`claude-sonnet-4`) or rules fallback. Can create goals from chat (`parseGoalIntent()`).
+`POST /v1/qa` → `cfo-ai`: `checkScope()` topical guard → RAG (`rag.ts`, Postgres FTS over the `db/knowledge.ts` KB — all words first, any-word fallback (D-89) — + user context: active goals + uploaded insurance policies with exact dates) → Claude (`ANTHROPIC_MODEL`, default Sonnet 5.5; voice = Haiku 5.5) or rules fallback. `useQuota('chat')` first (plan cap + reward bonus; over → upgrade message). Can create goals from chat (`parseGoalIntent()`).
 
 ### Your CA / CA portal (`(app)/advisor` + `/ca/*` → `services/caLink.ts`, `services/caShare.ts`)
 Handshake: each side has a `connect_code` (`PW-…`/`CA-…`) → enter other's code → `ca_client_links` pending → other approves → active (auto-activates if both requested). Active: `ca_messages` (encrypted) + `ca_documents` (encrypted, Supabase, signed URLs). SSE (`/v1/events`) pushes instant refresh on message/handshake. CA read-only client view computes score/net-worth/full ITR (`fullFiling`) live + downloadable summary. **Private tool, never a marketplace (ICAI).**
@@ -154,7 +154,7 @@ Handshake: each side has a `connect_code` (`PW-…`/`CA-…`) → enter other's 
 Profile + doc types held (monthly_records + vault) → `prepareFiling` (recommended regime) → headline, saving (vs other regime + vs zero deductions), waterfall steps, `salaryTaxBreakdown` slabs, `breakEvenExtraDeductions` (binary search), top `taxReductionPlan` moves, confidence from Form 16 / 26AS-AIS / payslip / interest cert, `ca` = `fullFiling`. Response also carries `caLinkId` for the pack buttons.
 
 ### Billing (`(app)/plans` → `routes/billing.ts`, `adapters/billing.ts`)
-`GET /v1/billing/plans` → `config.PLANS` (Free anchor + Starter ₹199 [regular ₹349] + CFO ₹499 [regular ₹799]; `regular_price` powers struck price). `POST /v1/billing/subscribe` { plan, cycle } → sandbox/Razorpay → welcome modal. GST invoices listed.
+*(superseded by D-80 — see §8c)* `GET /v1/billing/plans` → `config.PLANS` (Free anchor + Starter ₹199 [regular ₹349] + CFO ₹499 [regular ₹799]; `regular_price` powers struck price). `POST /v1/billing/subscribe` { plan, cycle } → sandbox/Razorpay → welcome modal. GST invoices listed.
 
 ---
 
@@ -182,7 +182,7 @@ Profile + doc types held (monthly_records + vault) → `prepareFiling` (recommen
 ## 7. Deploy / runtime flow
 - Push to GitHub `main` → Railway (API, `server/`) auto-builds: **Pre-Deploy `npm run migrate:prod`** (idempotent schema) → `node dist/index.js`. Vercel (web, `web/`) rebuilds; `NEXT_PUBLIC_API_URL` baked at build.
 - DB: Supabase Postgres Mumbai via **Session pooler** URI. SSL auto for non-localhost.
-- Cron: Railway cron → `POST /v1/cron/run` (`x-cron-key`).
+- Cron: GitHub Action `.github/workflows/daily-cron.yml` (07:00 IST) → `POST /v1/cron/run` (`x-cron-key`) (D-87). In-process: Markets refresh check every 30 min (D-86) and knowledge-base sync on boot (D-89).
 
 ---
 
@@ -206,8 +206,8 @@ listen again. Hindi: `<Txt>` strings go through `/i18n/translate` in batches and
 **Markets (D-54):** web/mobile `GET /market?lang=` → `getMarketPage` loads profile + open dreams → `MARKET_FACTS`
 (official table) → `buildImpacts(profile, facts, dreams)` (rupee effects) → `fetchNews(lang)` (PIB + any enabled
 licensed sources, 15-min cache) → `personaliseNews` (theme, For-you, why-it-matters) → `{facts, impacts, news,
-sources, …}`. **Monthly chore:** update `server/src/services/marketFacts.ts` after each CPI release (~12th) and RBI
-policy meeting, then push.
+sources, …}`. *(superseded by D-86/D-87)* ~~Monthly chore: edit `marketFacts.ts` and push~~ → now load new figures on **/admin** (or
+`POST /v1/cron/market-facts`) after each CPI release (~12th) and RBI policy meeting; no deploy.
 
 **Dream drafts (D-61):** `/qa` message → load `conversations.pending_dream` → cancel? (`isCancel`, a bare "no" only if we
 just asked to add) → confirm? (`isConfirm`: explicit "add it", or a bare "yes" only after our "Shall I add it?") →
@@ -218,7 +218,7 @@ ask only what's missing, then "Shall I add it to your dreams?" (never claim it s
 carries `proposedAction {kind:'add_dream', confirmText}` → web ChatPanel / VoiceMode / mobile Ask show "Yes, add it" /
 "Change something". Landing/onboarding captures still save directly.
 
-**Voice provider routing (Nov 2026):** TTS `POST /voice/tts` → Hindi: Sarvam Bulbul v3 (`ritu`) if `SARVAM_API_KEY`, else
+**Voice provider routing (Nov 2026)** *(superseded by D-81 — see §8c)*: TTS `POST /voice/tts` → Hindi: Sarvam Bulbul v3 (`ritu`) if `SARVAM_API_KEY`, else
 ElevenLabs (auto-picked Hindi library voice) → English: ElevenLabs Multilingual v2 ("Sarah") → else 503 and the device
 voice; results LRU-cached by text hash. STT `POST /voice/stt` → ElevenLabs Scribe v2 if `ELEVENLABS_API_KEY` → else Sarvam
 saaras:v4 → v3 → saarika:v2.5 (`language_code=unknown`) → else 503 and the client uses the device recogniser
@@ -228,7 +228,7 @@ saaras:v4 → v3 → saarika:v2.5 (`language_code=unknown`) → else 503 and the
 back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile `FlipDeck.tsx`.
 
 **Money Quest (D-60):** Actions page orders actions (done by `completed_at`, then open by priority/impact) → `LevelMap`
-(5 levels per world, stars, current pin, XP = score points) → "Mark done" → confetti + "Level up!" (client-only).
+(5 levels per world, stars, current pin, XP = score points) → "Mark done" → confetti + "Level up!" (client-only; rewards added by D-85 — see §8c).
 
 **Funnel tracking (D-69):** `POST /auth/otp/verify` or `/auth/email/verify` → new user → `trackFirst('signup')`; every login →
 `track('login')` · `POST /goals` and `autopilot.saveDream` (chat/voice/landing capture) → `trackFirst('first_dream')` +
@@ -247,11 +247,43 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 - **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get NeoDreams".
 - **Loan mix:** `runBrain` → for each real plan item `loanMix(goal, item, map)` → category by goal type/name → own share saved by target date + EMI vs take-home.
 
+## 8c. December 2026 flows (D-80 … D-89)
+- **Plans + limits (D-80/D-84):** `GET /billing/plans` → `config.PLANS` (Plan ₹249/mo · ₹1,999/yr · 60 questions · 20 doc reads ·
+  no voice; Pro ₹399/mo · ₹3,499/yr · voice 200 replies · 1,000 questions · 100 doc reads; Student ₹100/mo · ₹799/yr, college
+  email) + `usage`, `annual_saving`, `guarantee_days`. Every metered call → `entitlements.useQuota(user, kind)` → row in
+  `usage_counters (user, YYYY-MM, chat|doc|voice)`; cap = plan limit + `bonus` (rewards) → over cap: `/qa` upgrade reply,
+  `/records|/insurance/ai-extract` → `available:false, error:'plan_limit'` (client falls back to the plain parser), `/voice/*`
+  → 403 `plan_feature` unless Pro (or a Pro-week perk, `users.pro_perk_until`). A failed AI document read is refunded (`refundQuota`).
+- **Voice v2 (D-81):** client records → `POST /voice/stt` (Sarvam Saaras v4 `codemix` + keyterms → fallbacks) → `/qa {mode:'voice'}`
+  (Haiku, `VOICE_STYLE`, `reply_style` en/hi/mix) → client `splitForSpeech` → `POST /voice/tts` per sentence (Sarvam Bulbul
+  v4 Flash, voice by `sarvamVoiceFor`), 2 clips prefetched → plays; web `watchBargeIn` stops playback if the user talks.
+- **Logo + loading (D-82/D-83):** `brand/logo/build_logo.py` → every icon + `brandMark.ts` (web/mobile). Login →
+  `resetGreeting()` → `/dashboard` → `WelcomeSplash` (greeting + `AnimatedLogo` intro → loader) stays until the Overview
+  calls `markOverviewReady()` (data + 3D chunk painted; min 1.6 s, max 7 s). Other pages: deferred `LoadingScreen` gauge.
+- **Rewards (D-85):** "Mark done" (`PATCH /actions/:id` or `POST /actions/:id/complete`) → `rewards.syncRewards(user)` → for each
+  newly cleared level `drawReward(level, seed)` (golden every 5th) → `rewards` row (status new, expires 30 d) → response
+  `rewards_new` → web/mobile open the scratch modal. Scratch → `POST /rewards/:id/scratch` → perk applied
+  (`addQuotaBonus` → `usage_counters.bonus`, or `pro_perk_until` +7 d, ≤1/month) or badge/coupon revealed →
+  `POST /rewards/:id/use` for coupons. `/rewards` page = `GET /rewards` (cards, badges, levels, next golden).
+- **Markets daily (D-86):** boot + every 30 min → `ensureFresh()` → after 06:00 IST and not yet refreshed today →
+  `refreshMarket()` → `fetchNews(en|hi, force)` → insert new links into `market_news` (`first_seen`), prune > 21 d →
+  `market_refresh` row → `loadFacts()` (DB `market_facts` merged over code defaults if as recent). All sources failed →
+  retry after 15 min. Page: `GET /market` → `storedNews` + facts → deck (`fresh` = first seen < 24 h, `stale` = past
+  `nextDue`) + `refreshedAt/nextRefresh/newToday`; clients refetch on focus / hourly.
+- **Admin + daily job (D-87/D-88):** `/admin` → key → `GET /cron/ping` → saved (30 days on this device, or tab only) →
+  forms call `POST /cron/market-facts`, `POST /cron/market`, `POST /cron/run`, `GET /cron/funnel`, `GET /cron/market`
+  (constant-time key check, 60 calls/15 min/IP). GitHub Action 01:30 UTC → `POST /cron/run` → re-plan dreams, alerts,
+  digests (email/push once), Friday check-in reminders, Markets refresh. Staff access later = per-person accounts (D-88).
+- **Knowledge base (D-89):** server start → `seedGlobalKnowledge(KB)` (insert new titles, refresh changed content) →
+  Ask Neo `retrieve()` → all-words match, else any-word ranked match → top 6 docs into the prompt.
+
 ## 9. Future flows (fill in as built)
 - **AIS/26AS JSON import & reconciliation** → new parser → merge into `tax_data` → same recalc loop.
 - **ERI e-filing** → after registration, `/file/self` guide → in-app one-click submit.
-- **AMFI MFD investing** → Invest "start" → BSE StAR MF order (via Cybrilla/FintechPrimitives) instead of "mark started".
-- **Insurance go-live** → swap indicative premium → live quote; application submit → KYC + pay + issue (needs corporate-agent licence / broker partner). *No UI/engine rebuild — only data source + issue/pay step.*
+- ~~AMFI MFD investing~~ (dropped, D-76) → after SEBI RIA: Invest "start" → **direct-plan** order (e.g. BSE StAR MF / execution partner) instead of "mark started"; no commissions.
+- **Insurance (D-76)** → education + needs check + compare → user buys on the insurer's own site (no commission, no in-app sale).
 - **Live bank data (AA/FIU)** → replace statement upload with consented AA pull → same de-dup import.
 - **Automatic data tie-ups (D-71 direction)** → MF Central/RTAs + **broker APIs** (holdings, capital gains, investment reports), ERI (AIS/26AS), payroll/HRMS (payslips, Form 16), insurers/repositories, DigiLocker → each writes into the same `monthly_records` / `documents` / `insurance_policies` / `tax_data` stores → CA requests and the ITR pack fill themselves with no user upload.
-- **Hard paywall** → gate premium endpoints server-side for non-CFO plans.
+- ~~Hard paywall~~ done (D-73 `requirePaid` + D-80 per-plan limits).
+- **Admin team accounts (D-88)** → admin email-OTP login → `admin_users` role check (owner/editor/viewer) on each admin route → `admin_audit` row per action.
+- **Real brand coupons (D-85)** → bought/partnered coupons loaded as `coupon` rewards (marketing cost; lawyer checks promotion terms).

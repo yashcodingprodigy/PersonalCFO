@@ -87,7 +87,7 @@ Each page below follows the same structure: **Purpose → What's on it → The i
 - **The model:** Claude Sonnet 4 (configurable). If no AI key is configured, a deterministic rule-based engine answers from the same profile + knowledge base, so the feature always works.
 - Answers are formatted like a real chat (short paragraphs, the odd bullet, key numbers in bold) and never name a specific product.
 
-**Plan note:** Starter plan = a few questions/month; CFO/Family = unlimited, with human-reviewed answers on the paid tier.
+**Plan note (Dec 2026, D-80):** Plan = 60 questions a month, Pro = 1,000 + voice in English/Hindi, Student = 40. Scratch-card rewards can add extra questions.
 
 ---
 
@@ -110,6 +110,8 @@ Each page below follows the same structure: **Purpose → What's on it → The i
 **What's on it:** a filterable/sortable list of action cards (filter by status/priority, sort by impact). Each card has a **priority badge**, a plain explanation, the rupee impact, and a **"Mark done"** flow that asks "how much / into what", writes the answer back into your profile, and **recalculates your score** on the spot.
 
 **The information & its use:** this is where the score becomes action. Tick one off and watch the gauge move — that feedback loop is the core habit.
+
+**Money Quest + rewards (Dec 2026, D-60/D-85):** next to the list is a game map — five worlds (Sprout Valley → Shield Fort → Tax Canyon → Wealth Woods → Freedom Peak), five levels each, one level per finished action. Every level cleared wins a **scratch card**; every 5th level wins a **golden card + world badge**. Prizes are NeoDreams perks only — extra AI document reads, extra Ask Neo questions, or Pro free for 7 days (max one a month); cards expire after 30 days. Demo accounts also see clearly-labelled **sample coupons** from made-up brands. Never cash, cashback or offers from financial companies. All cards and badges live on **/rewards**.
 
 **The figures and how they're calculated:** a rule engine (ACT-001 … ACT-021) evaluates the profile and emits the actions that apply, each with a computed **impact score** used to rank them. Examples of the logic:
 - **Increase term cover** — fires when you have dependents and term cover below 25× annual income. Shows the recommended cover as a rounded range (e.g. "around ₹10–11 Cr"), not a fake-precise figure.
@@ -160,7 +162,7 @@ Each rupee figure is derived from your actual inputs (income, balances, limits) 
 
 **Purpose:** stay informed without being told what to buy.
 
-**What's on it:** educational investment **themes** and **live financial news** (pulled from a keyless news feed that fails gracefully if offline).
+**What's on it (Dec 2026, D-54/D-59/D-86):** a deck of **flip cards** — the front is a fact (RBI repo rate, CPI, food inflation, RBI forecast) or a headline from licensed sources (PIB; others only with a licence/permission), the back says what it means for *your* money and dreams in rupees, with a link to the publisher. The page **refreshes every morning at ~6 am IST**; cards that arrived in the last day carry a **New** badge and come first, and a fact whose next official release is due shows "updating soon" until the new figure is loaded (on /admin). Below the deck: investment themes and basics to learn.
 
 **The information & its use:** context and financial literacy. Deliberately **no stock tips, no buy/sell calls** — consistent with the compliance lane.
 
@@ -310,9 +312,9 @@ Each rupee figure is derived from your actual inputs (income, balances, limits) 
 
 **Purpose:** subscription tiers and upgrade.
 
-**What's on it:** three plans — **Starter (₹299)**, **CFO (₹699, most popular)**, **Family (₹1,199)** — with feature lists, a soft paywall ("upgrade" banners on premium features), and a **"Welcome to NeoDreams Plus"** modal after subscribing. Paid users get a **"Plus" badge** on the logo and the upgrade prompts disappear.
+**What's on it (Dec 2026, D-80):** paid from day 1, no free tier. **Plan ₹249/mo · ₹1,999/yr** (60 Ask Neo questions + 20 AI document reads a month, no voice), **Pro ₹399/mo · ₹3,499/yr** (voice assistant EN/HI, 1,000 questions, 100 doc reads), **Student ₹100/mo · ₹799/yr** (college email; 40 questions, 5 doc reads, 5 dreams), **Enterprise** per-seat quote. Yearly is the default view ("4 months free"), prices include GST, 30-day money-back guarantee, cancel anytime. Usage this month is shown on the page. Employer-sponsored seats and employee discounts come via a verified work email.
 
-**The information & its use:** the value ladder. Starter = get organised (score + a few actions/questions). CFO/Family = the recurring value (unlimited Ask Neo, full tax engine, complete insurance analysis, proactive alerts, document vault, advisor call). Positioning: "a private CFO in your pocket — plus everything your CA needs, ready to hand over."
+**The information & its use:** the value ladder. Plan = the whole money brain for everyday use; Pro = heavy users and voice; Student = a cheaper start for college users. Positioning: "a private CFO in your pocket — plus everything your CA needs, ready to hand over."
 
 ---
 

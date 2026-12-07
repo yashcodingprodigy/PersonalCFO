@@ -2,7 +2,7 @@
 
 > The one place that connects *why* (vision, research, canvases) to *what we do next* (product + weekly plan).
 > Read with `CLAUDE.md` (project context), `WORKFLOW.md` (how the code runs) and `DECISIONS.md` (why we chose).
-> Last updated: 21 Nov 2026 (status in §9; survey findings in §10).
+> Last updated: 8 Dec 2026 (status in §9 + §11; survey findings in §10).
 
 ---
 
@@ -170,3 +170,30 @@ trust and rewards; disagrees on investing rate (sample skew); paying is mixed (w
 (value map → competitor edge → partners → connected BMC), due 10 Dec — https://claude.ai/artifact/6exAgesNxigapxUeUDvGb6.
 **Next:** onboard 20–30 working 22–30 testers from the waitlist; real-money pricing test; re-run the very-disappointed
 question; add the two dream quick-picks; Vighnesh fixes sources + re-exports PDFs; delete gift-card draw contacts after the draw.
+
+## 11. Status check — 8 Dec 2026 (what changed since 21 Nov)
+**Product (all in code, waiting on Yash's pushes):** rebrand to **NeoDreams** + AI **Neo** (D-78) and domain
+**neodreams.in** (6 Dec); **pricing v2 live** — Plan ₹249/mo · ₹1,999/yr, Pro ₹399/mo · ₹3,499/yr (voice), Student
+₹100/mo · ₹799/yr, paid from day 1 with a 30-day money-back guarantee, per-plan limits enforced (D-80; Plan doc reads
+20, D-84); **voice on Sarvam** for English/Hindi/Hinglish, ≈ ₹0.7 per voice reply (D-81); **logo locked** + animation +
+premium UI feel (D-82/D-83); faster-feeling login → greeting splash while the Overview builds; **Money Quest rewards** —
+scratch card per finished move, golden card + badge per world, perks only (D-85); **Markets refresh every morning**
+(D-86); **admin page + daily job** on GitHub Actions (D-87); Neo now knows the app itself (plans, rewards, Markets) and
+its knowledge updates on every deploy (D-89).
+
+**Why these matter for the plan:** survey hooks were dream progress, weekly check-in, alerts and streaks (§10) — rewards
+and a page that changes daily give people a reason to come back between paydays; scratch-card perks also let users feel
+Pro without discounting the price. Revenue stays **subscription only** (D-76): rewards are never cash or partner offers.
+
+**Business:** company name approved (Neodream Technologies Pvt Ltd), incorporation with the family CA; NeoDreams
+trademark to file in the company's name afterwards; **14 Dec investor day = not raising** — demo + research + plan, ask for
+introductions (advisers, employer pilots); optional iSAFE later (D-79). Financial model + Task 9 updated for pricing v2.
+
+**Decided to wait:** per-person admin accounts for staff (D-88) — build when the first intern needs admin; real brand
+coupons (needs incorporation + lawyer check on promotion terms); SEBI RIA before commercial launch (D-72).
+
+**Next 2 weeks (priority order):** (1) push everything, set the GitHub `CRON_SECRET` secret, load the latest CPI/RBI
+figures on /admin; (2) rehearse the investor-day demo on Riya (rewards + Markets + voice); (3) onboard the first 20–30
+working 22–30 testers and watch "% who act on a move in week 1" + rewards scratched; (4) Vighnesh: Task 9 with the new
+pricing; (5) CA: DSC/DIN + incorporation filing.
+

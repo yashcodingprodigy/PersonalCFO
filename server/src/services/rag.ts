@@ -37,7 +37,18 @@ export async function retrieve(userId: string, queryText: string, limit = 6): Pr
       LIMIT $3`,
     [userId, cleaned, limit]
   );
-  return rows.map((r) => ({ ...r, scope: r.user_id ? 'personal' : 'global' }));
+  if (rows.length) return rows.map((r) => ({ ...r, scope: r.user_id ? 'personal' : 'global' }));
+  // Nothing matched every word (a long, chatty question) → match ANY of the words, best overlap first.
+  const loose = await query<RetrievedDoc & { user_id: string | null }>(
+    `WITH q AS (SELECT NULLIF(replace(plainto_tsquery('english', $2)::text, '&', '|'), '')::tsquery AS tq)
+     SELECT doc_id, kind, title, content, source_tag, user_id, ts_rank(tsv, q.tq) AS rank
+       FROM rag_documents, q
+      WHERE q.tq IS NOT NULL AND (user_id IS NULL OR user_id = $1) AND tsv @@ q.tq
+      ORDER BY rank DESC
+      LIMIT $3`,
+    [userId, cleaned, limit]
+  ).catch(() => []);
+  return loose.map((r) => ({ ...r, scope: r.user_id ? 'personal' : 'global' }));
 }
 
 // Write a memory into the user's private store. Used by:

@@ -32,6 +32,10 @@ persona's Money Health Score as it seeds.
 
 ## The personas
 
+> **Dec 2026:** the Plan column is the seeded label from before pricing v2. Every demo login now gets **Pro** access
+> (D-80: demo personas → Pro), sees sample reward coupons (D-85), and is wiped + re-seeded on each demo login (D-74).
+> Default one-tap demo = **Riya Kapoor** (+919000000016).
+
 | # | Mobile | Name | Age | City | Type | Income | Plan | What it exercises |
 |---|--------|------|-----|------|------|--------|------|-------------------|
 | 1 | +919000000001 | Aarav Sharma | 26 | Bengaluru | Salaried | ₹28L | Starter | High earner, **no dependents** → no term needed, aggressive investing, new-regime tax |

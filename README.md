@@ -21,7 +21,7 @@ NeoDreams/
 | Net worth | Asset/liability breakdown, allocation, liquidity ratio, ₹1 Cr projection |
 | Goals | Inflation-adjusted SIP maths, on-track/at-risk/off-track health |
 | Ask Your CFO | RAG-grounded Q&A: **local retrieval** (Postgres FTS, per-user private store + global knowledge base) + Claude API generation with a deterministic rules-engine fallback. SEBI guardrails block specific-security recommendations at both prompt and pattern level |
-| Billing | Plan tiers per SRS §15 with enforced limits (5 questions/mo, 2 goals on Starter), sandbox Razorpay adapter, sequential GST invoices (18%) |
+| Billing | Plan / Pro / Student (D-80) with per-month limits in `services/entitlements.ts` (questions, AI doc reads, voice replies, dreams), sandbox/live Razorpay adapter, employer seats, sequential GST invoices (18%) |
 | Compliance | Consent ledger, full JSON data export, hard account deletion, AA consent revocation with data deletion, audit log |
 | Reports | Monthly report (SRS §14) — print-ready, browser print = PDF |
 
