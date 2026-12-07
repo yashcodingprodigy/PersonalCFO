@@ -37,7 +37,15 @@ export default function MarketsPage() {
   const [m, setM] = useState<any>(null);
   const [err, setErr] = useState('');
   const [filter, setFilter] = useState<string>('foryou');
-  useEffect(() => { get(`/market?lang=${lang}`).then(setM).catch((e) => setErr(e.message)); }, [lang]);
+  useEffect(() => {
+    const load = () => get(`/market?lang=${lang}`).then(setM).catch((e) => setErr(e.message));
+    load();
+    // Page left open across the morning refresh (or back from another tab after hours) → pull the new cards.
+    const onFocus = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onFocus);
+    const t = setInterval(load, 60 * 60e3);
+    return () => { document.removeEventListener('visibilitychange', onFocus); clearInterval(t); };
+  }, [lang]);
 
   const deck: Pamphlet[] = useMemo(() => (m?.deck || []).map((c: any) => ({ ...c, kicker: c.published ? `${c.kicker} · ${ago(c.published)}` : c.kicker })), [m]);
   const themesPresent = useMemo(() => Array.from(new Set(deck.map((c) => c.theme))), [deck]);
@@ -62,6 +70,11 @@ export default function MarketsPage() {
               {impacts.length ? `${impacts.length} thing${impacts.length > 1 ? 's' : ''} in the money world touch${impacts.length > 1 ? '' : 'es'} your finances right now.` : 'Here’s what’s moving in the money world.'}
             </h1>
             <p className="text-white/70 mt-3 max-w-2xl">We read the official numbers and money news, then work out what they mean for your loans, savings, spending and dreams — in rupees.</p>
+            <p className="mt-3 inline-flex flex-wrap items-center gap-2 text-xs text-white/60">
+              <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-mint-400 animate-pulse" />{m.refreshedAt ? `Updated ${updatedLabel(m.refreshedAt)}` : 'Live'}</span>
+              <span>· refreshes every morning at 6 am</span>
+              {m.newToday > 0 && <span className="rounded-full bg-mint-400 text-pine-950 font-bold px-2 py-0.5">{m.newToday} new today</span>}
+            </p>
             {costly.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {costly.slice(0, 3).map((i) => (
@@ -126,4 +139,13 @@ export default function MarketsPage() {
       )}
     </div>
   );
+}
+
+function updatedLabel(iso: string): string {
+  const d = new Date(iso); const now = new Date();
+  const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return `today, ${time}`;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return `yesterday, ${time}`;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }

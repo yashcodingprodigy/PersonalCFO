@@ -15,6 +15,7 @@ import { qaRouter } from './routes/qa';
 import { billingRouter, billingWebhookRouter } from './routes/billing';
 import { checkinRouter } from './routes/checkin';
 import { rewardsRouter } from './routes/rewards';
+import { startMarketScheduler } from './services/marketRefresh';
 import { shareRouter, publicRouter } from './routes/share';
 import { requirePaid } from './middleware/auth';
 import { complianceRouter } from './routes/compliance';
@@ -127,6 +128,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 app.listen(config.port, () => {
+  startMarketScheduler();   // daily 6 am IST markets refresh (D-86)
   console.log(`NeoDreams API listening on :${config.port} (${config.env})`);
   console.log(`  SMS: ${config.smsProvider} · Billing: ${config.billingProvider} · AA: ${config.aaProvider} · AI: ${config.anthropicApiKey ? 'claude' : 'rules-engine'}`);
 });

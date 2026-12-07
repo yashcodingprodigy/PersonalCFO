@@ -54,9 +54,10 @@ async function getText(url: string, ms = 7000): Promise<string | null> {
 
 // 15-minute cache per source+language, so we never hammer anyone's servers.
 const cache = new Map<string, { at: number; items: RawNews[] }>();
+let forceNext = false;   // set by fetchNews({ force: true }) for the daily refresh
 async function cached(key: string, fn: () => Promise<RawNews[] | null>): Promise<RawNews[] | null> {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < 15 * 60e3) return hit.items;
+  if (!forceNext && hit && Date.now() - hit.at < 15 * 60e3) return hit.items;
   const items = await fn();
   if (items) cache.set(key, { at: Date.now(), items });
   return items ?? hit?.items ?? null;
@@ -91,12 +92,14 @@ const rbi = () => cached('rbi', async () => {
 });
 
 /** All enabled sources, in the user's language where the source offers it. */
-export async function fetchNews(lang: 'en' | 'hi'): Promise<{ items: RawNews[]; failed: string[] }> {
+export async function fetchNews(lang: 'en' | 'hi', opts: { force?: boolean } = {}): Promise<{ items: RawNews[]; failed: string[] }> {
   const on = new Set(newsSources().filter((s) => s.enabled).map((s) => s.id));
+  forceNext = !!opts.force;
   const jobs: [string, Promise<RawNews[] | null>][] = [['pib', pib(lang)]];
   if (on.has('newsdata')) jobs.push(['newsdata', newsdata()]);
   if (on.has('rbi')) jobs.push(['rbi', rbi()]);
   if (on.has('sebi')) jobs.push(['sebi', sebi()]);
+  forceNext = false;   // every cached() call above has already read it (synchronously)
   const res = await Promise.all(jobs.map(([, p]) => p));
   const failed = jobs.filter((_, i) => res[i] === null).map(([id]) => id);
   const items = res.flatMap((r) => r || []);

@@ -25,6 +25,9 @@ export interface Pamphlet {
   backTitle: string;
   backBody: string;
   impacts: { title: string; detail: string; good: boolean | null; href: string; cta: string }[];
+  fresh?: boolean;             // arrived in the last day (news) / new official figure (facts) — D-86
+  stale?: boolean;             // facts: next official figure is due
+  next?: string | null;        // facts: when the next figure is due
 }
 
 // Wrapped-style duotones per theme: [from, to, accent]
@@ -69,7 +72,10 @@ function Card({ p, i, flipped, onFlip }: { p: Pamphlet; i: number; flipped: bool
           <Decor i={i} accent={accent} />
           <div className="relative flex items-center justify-between gap-2">
             <span className="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.18em]" style={{ background: accent, color: from }}>{p.themeLabel}</span>
-            {p.forYou && <span className="rounded-full border border-white/40 px-2 py-0.5 text-[10px] font-bold">For you</span>}
+            <span className="flex items-center gap-1.5">
+              {p.fresh && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow" style={{ color: from }}>New</span>}
+              {p.forYou && <span className="rounded-full border border-white/40 px-2 py-0.5 text-[10px] font-bold">For you</span>}
+            </span>
           </div>
           <p className="relative mt-5 text-[11px] font-bold uppercase tracking-[.22em] text-white/70">{p.kicker}</p>
           {p.big && (
@@ -80,7 +86,7 @@ function Card({ p, i, flipped, onFlip }: { p: Pamphlet; i: number; flipped: bool
           )}
           <h3 className={`relative font-display leading-[1.12] mt-3 ${p.big ? 'text-xl' : 'text-[26px] line-clamp-6'}`} data-no-translate={p.noTranslate ? '' : undefined}>{p.headline}</h3>
           <div className="relative mt-auto pt-4 flex items-end justify-between gap-3">
-            <p className="text-[10px] text-white/70 leading-snug max-w-[60%]">Source: {p.source}</p>
+            <p className="text-[10px] text-white/70 leading-snug max-w-[60%]">Source: {p.source}{p.stale && p.next ? <><br /><span className="text-white/90 font-semibold">{p.next.replace(/^Next[^:]*:\s*/, 'Due: ')} — updating soon</span></> : null}</p>
             <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-white text-[11px] font-extrabold px-3 py-1.5" style={{ color: from }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" /></svg>
               For you

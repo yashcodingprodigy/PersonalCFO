@@ -57,7 +57,8 @@ export function marketBasics(): string[] {
 // ── The personal Markets page ──────────────────────────────────────
 import { query } from '../db';
 import { loadProfileData } from './profile';
-import { MARKET_FACTS, MarketFact } from './marketFacts';
+import { MarketFact, currentFacts } from './marketFacts';
+import { ensureFresh, nextRefreshAt, storedNews } from './marketRefresh';
 import { fetchNews, newsSources, NewsSource } from '../adapters/news';
 import { buildImpacts, personaliseNews, Impact, NewsCard, THEME_LABEL } from './marketImpact';
 
@@ -73,22 +74,33 @@ export interface MarketPage {
   basics: string[];
   disclaimer: string;
   generatedAt: string;
+  refreshedAt: string | null;   // when the daily refresh last pulled every source
+  nextRefresh: string;          // next daily refresh (06:00 IST)
+  newToday: number;             // headlines that arrived in the last 24 h
 }
 
 export async function getMarketPage(userId: string, lang: 'en' | 'hi'): Promise<MarketPage> {
-  const [p, goals, feed] = await Promise.all([
+  // Daily refresh (D-86): make sure today's 6 am pull has happened (waits at most a few seconds), then read the store.
+  const refreshedAt = await Promise.race([ensureFresh(), new Promise<null>((r) => setTimeout(() => r(null), 3500))]).catch(() => null);
+  const [p, goals, stored] = await Promise.all([
     loadProfileData(userId),
     query<any>(`SELECT name, goal_type, target_amount, current_amount FROM goals WHERE user_id = $1`, [userId]).catch(() => [] as any[]),
-    fetchNews(lang),
+    storedNews(lang),
   ]);
+  // Store empty (first run / DB issue) → fall back to a live fetch so the page is never blank.
+  const feed = stored.length ? { items: stored, failed: [] as string[] } : await fetchNews(lang);
+  const facts = currentFacts();
   const dreams = (goals || []).filter((g: any) => Number(g.current_amount) < Number(g.target_amount))
     .map((g: any) => ({ name: String(g.name), goalType: g.goal_type, target: Math.max(0, Number(g.target_amount) - Number(g.current_amount)) }));
   const profile = p || ({ user: { annual_gross_income: 0, monthly_take_home: 0, dependents_count: 0, age: null }, assets: {}, liabilities: {}, insurance: {}, tax_data: {}, monthlyExpenses: null } as any);
-  const impacts = buildImpacts(profile, MARKET_FACTS, dreams);
-  const news = personaliseNews(feed.items, profile);
+  const impacts = buildImpacts(profile, facts, dreams);
+  const dayAgo = Date.now() - 24 * 3600e3;
+  const news = personaliseNews(feed.items, profile).map((n: any) => ({ ...n, isNew: !!n.firstSeen && Date.parse(n.firstSeen) > dayAgo }))
+    // for-you first, then today's arrivals, then newest
+    .sort((a: any, b: any) => (Number(b.forYou) - Number(a.forYou)) || (Number(b.isNew) - Number(a.isNew)) || (Date.parse(b.published || b.firstSeen || 0) || 0) - (Date.parse(a.published || a.firstSeen || 0) || 0));
   return {
-    deck: buildDeck({ facts: MARKET_FACTS, impacts, news, themeLabels: THEME_LABEL }),
-    facts: MARKET_FACTS,
+    deck: buildDeck({ facts, impacts, news, themeLabels: THEME_LABEL }),
+    facts,
     impacts,
     news,
     newsError: feed.items.length === 0 && feed.failed.length > 0,
@@ -99,5 +111,8 @@ export async function getMarketPage(userId: string, lang: 'en' | 'hi'): Promise<
     disclaimer:
       'Education and information only — not investment advice. NeoDreams is not a SEBI-registered Investment Adviser and never recommends specific stocks, funds or companies. Rupee effects are estimates from the details you gave us and simple assumptions shown on each card. Rates and inflation figures are from the official sources listed; news headlines link to their original publisher.',
     generatedAt: new Date().toISOString(),
+    refreshedAt: refreshedAt ? new Date(refreshedAt).toISOString() : null,
+    nextRefresh: nextRefreshAt().toISOString(),
+    newToday: news.filter((n: any) => n.isNew).length,
   };
 }

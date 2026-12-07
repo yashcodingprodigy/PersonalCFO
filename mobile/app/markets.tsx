@@ -1,7 +1,7 @@
 // Markets — what changed (official rates & inflation), what it means for YOUR money (rupee impacts),
 // and money news from licensed / permitted sources with a personal "why it matters". Education only.
-import React, { useMemo, useState } from 'react';
-import { ScrollView, Pressable, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AppState, ScrollView, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useApi } from '@/lib/hooks';
@@ -20,6 +20,14 @@ export default function Markets() {
   const { lang } = useLang();
   const { data: m, loading, error, reload, refreshing } = useApi<any>(`/market?lang=${lang}`);
   const [filter, setFilter] = useState('foryou');
+  // Coming back to the app after the 6 am refresh (or after an hour) → pull the new cards (D-86).
+  useEffect(() => {
+    let last = Date.now();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active' && Date.now() - last > 30 * 60e3) { last = Date.now(); reload(); } });
+    const t = setInterval(() => { last = Date.now(); reload(); }, 60 * 60e3);
+    return () => { sub.remove(); clearInterval(t); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   const deck: any[] = useMemo(() => (m?.deck || []).map((c: any) => ({ ...c, kicker: c.published ? `${c.kicker} · ${ago(c.published, lang)}` : c.kicker })), [m, lang]);
   const themes = useMemo(() => Array.from(new Set(deck.map((c) => c.theme))), [deck]);
   if (loading && !m) return <Screen><Loading label="Reading the official numbers…" /></Screen>;
@@ -35,6 +43,7 @@ export default function Markets() {
         <Tiny style={{ color: C.mint300, letterSpacing: 2, fontWeight: '700' }}>MARKETS, IN YOUR MONEY</Tiny>
         <H2 style={{ color: C.white, marginTop: 6 }}>{impacts.length ? `${impacts.length} change${impacts.length > 1 ? 's' : ''} in the money world touch your finances right now.` : 'Here’s what’s moving in the money world.'}</H2>
         <Small style={{ color: 'rgba(255,255,255,.7)', marginTop: 6 }}>We read the official numbers and money news, then work out what they mean for your loans, savings, spending and dreams.</Small>
+        <Tiny noTr style={{ color: C.mint300, marginTop: 8 }}>{`● ${m.refreshedAt ? `Updated ${updatedLabel(m.refreshedAt)}` : 'Live'} · refreshes every morning at 6 am${m.newToday > 0 ? ` · ${m.newToday} new today` : ''}`}</Tiny>
       </Card>
 
       <Section title="This week in your money" sub="Each card is one piece of news. Tap it to flip and see what it means for you.">
@@ -72,4 +81,14 @@ export default function Markets() {
       <Disclaimer>{m.disclaimer}</Disclaimer>
     </Screen>
   );
+}
+
+function updatedLabel(iso: string): string {
+  const d = new Date(iso); const now = new Date();
+  const hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+  const time = `${((hh + 11) % 12) + 1}:${mm} ${hh < 12 ? 'am' : 'pm'}`;
+  if (d.toDateString() === now.toDateString()) return `today, ${time}`;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return `yesterday, ${time}`;
+  return `${d.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]}`;
 }

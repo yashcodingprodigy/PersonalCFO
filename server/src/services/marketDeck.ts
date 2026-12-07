@@ -8,6 +8,10 @@ export interface Pamphlet {
   kicker: string; published?: string | null; big?: string; delta?: { text: string; up: boolean } | null;
   headline: string; source: string; link?: string; noTranslate?: boolean;
   backTitle: string; backBody: string; impacts: PamphletImpact[];
+  fresh?: boolean;        // arrived / changed in the last day or so → "New" badge (D-86)
+  asOf?: string | null;   // facts: date of the official figure
+  stale?: boolean;        // facts: next official figure is due — "new figure due" note
+  next?: string | null;   // facts: when the next figure is due
 }
 
 const FACT_THEME: Record<string, string> = { repo: 'rates', cpi: 'inflation', food_cpi: 'inflation', cpi_projection: 'inflation' };
@@ -45,6 +49,8 @@ export function buildDeck(m: any): Pamphlet[] {
       kicker: f.label, big: `${f.value}%`, delta: d ? { text: `${Math.abs(d)} pts`, up: d > 0 } : null,
       headline: (FACT_HEADLINE[f.key] || (() => f.label))(f, d == null || d === 0 ? null : d > 0),
       source: f.source, link: f.sourceUrl,
+      asOf: f.asOf || null, stale: !!f.stale, next: f.next || null,
+      fresh: !!f.asOf && Date.now() - Date.parse(f.asOf) < 4 * 24 * 3600e3,
       backTitle: mine.length ? (mine.length > 1 ? `${mine.length} ways this touches your money` : mine[0].title) : 'What this means',
       backBody: FACT_BACK[f.key] || f.note || '',
       impacts: mine.length === 1 ? [{ ...toImp(mine[0]), title: 'Your numbers' }] : mine.map(toImp),
@@ -55,7 +61,7 @@ export function buildDeck(m: any): Pamphlet[] {
     return {
       id: `news-${k}`, kind: 'news', theme: n.theme, themeLabel: n.themeLabel, forYou: !!n.forYou,
       kicker: n.source.split(',')[0], published: n.published || null,
-      headline: n.title, source: n.source, link: n.link,
+      headline: n.title, source: n.source, link: n.link, fresh: !!n.isNew,
       backTitle: n.forYou ? 'Why this matters to you' : 'Good to know',
       backBody: n.whyItMatters,
       impacts: rel ? [toImp(rel)] : [],
@@ -68,7 +74,7 @@ export function buildDeck(m: any): Pamphlet[] {
     backTitle: 'Here’s the maths', backBody: '', impacts: [toImp(i)],
   }));
   // For-you first: facts that touch you, then for-you news, then the rest.
-  const rank = (p: Pamphlet) => (p.forYou ? 0 : 1) * 10 + (p.kind === 'fact' ? 0 : 1);
+  const rank = (p: Pamphlet) => (p.forYou ? 0 : 1) * 10 + (p.kind === 'fact' ? 0 : 2) + (p.fresh ? 0 : 1);
   return [...facts, ...loose, ...news].sort((a, b) => rank(a) - rank(b));
 }
 

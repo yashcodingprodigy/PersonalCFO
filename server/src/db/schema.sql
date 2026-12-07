@@ -620,6 +620,31 @@ CREATE TABLE IF NOT EXISTS rewards (
   UNIQUE (user_id, level)
 );
 CREATE INDEX IF NOT EXISTS rewards_user_idx ON rewards (user_id, created_at DESC);
+-- ── Markets daily refresh (D-86) ─────────────────────────────────────────
+-- Headlines kept for 21 days so the page is fast, survives a source being down, and can mark what's new today.
+CREATE TABLE IF NOT EXISTS market_news (
+  id         BIGSERIAL PRIMARY KEY,
+  link       TEXT NOT NULL UNIQUE,
+  title      TEXT NOT NULL,
+  source     VARCHAR(120) NOT NULL,
+  provider   VARCHAR(20) NOT NULL,
+  lang       CHAR(2) NOT NULL DEFAULT 'en',
+  published  TIMESTAMPTZ,
+  first_seen TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS market_news_recent_idx ON market_news (lang, first_seen DESC);
+-- Newer official figures loaded without a deploy (POST /v1/cron/market-facts), merged over the defaults in code.
+CREATE TABLE IF NOT EXISTS market_facts (
+  key        VARCHAR(30) PRIMARY KEY,
+  data       JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS market_refresh (
+  id          SMALLINT PRIMARY KEY DEFAULT 1,
+  refreshed_at TIMESTAMPTZ,
+  added       INTEGER NOT NULL DEFAULT 0,
+  failed      JSONB NOT NULL DEFAULT '[]'::jsonb
+);
 -- ── Security: lock tables away from Supabase's public API (Oct 2026) ──────
 -- Supabase exposes the `public` schema over its REST API to the `anon` /
 -- `authenticated` roles. NeoDreams never uses that API (the Express server talks

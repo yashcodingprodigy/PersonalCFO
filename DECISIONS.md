@@ -587,6 +587,21 @@ financial company (D-76 — no inducements, and an RIA can't take product-linked
 not an "online money game" — confirm the promotion terms with the lawyer before real brand coupons (not legal advice).
 Real brand coupons later = we buy/partner for them (marketing cost), loaded through the same `coupon` kind.
 
+### D-86 — Markets page refreshes every morning (7 Dec 2026)
+**Decision:** The Markets page now refreshes daily. `services/marketRefresh.ts` pulls every licensed news source once a day
+after **06:00 IST** (in-process check every 30 min + the daily `POST /v1/cron/run`; manual `POST /v1/cron/market`), stores
+headlines in `market_news` (deduped by link, kept 21 days, `first_seen` → "New" badge for anything that arrived in the last
+24 h) and the page reads from that store (falls back to a live fetch if empty). If every source fails it retries after 15
+minutes instead of on every page view. Official figures: defaults in `marketFacts.ts` (updated today: repo 6.00% after the
+4 Dec 2026 hike, CPI 6.09% / food 8.94% for Oct 2026, RBI FY27 projection 5.3%) can be overridden **without a deploy** via
+`POST /v1/cron/market-facts` (stored in `market_facts`, merged only if at least as recent). Each fact carries `nextDue`;
+after that date the card says "Due: … — updating soon" until a new figure is loaded. `/market` returns `refreshedAt`,
+`nextRefresh`, `newToday`; deck cards carry `fresh` / `stale` / `next`; new cards sort first. Web + mobile show "Updated
+today, 6:30 am · refreshes every morning at 6 am · N new today" and re-fetch when the page regains focus or hourly.
+`MARKET_REFRESH=off` disables the in-process scheduler. Tests: `test/marketrefresh.test.ts`.
+**Why:** Yash wants the news and cards to change every day. Official numbers (RBI, MoSPI) aren't scraped — RBI's site terms
+need written permission — so they stay curated, but loading one is a single command and stale cards are flagged.
+
 ---
 
 ## E. Reversals / revisits log

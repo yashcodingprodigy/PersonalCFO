@@ -14,6 +14,8 @@ import { brainTick } from '../services/brain/autopilot';
 import { loadFunnel } from '../services/analytics';
 import { remindCheckin } from '../services/checkin';
 import { bustAccess } from '../services/access';
+import { refreshMarket, loadFacts, lastRefresh } from '../services/marketRefresh';
+import { MARKET_FACTS } from '../services/marketFacts';
 
 export const cronRouter = Router();
 
@@ -25,6 +27,8 @@ function authorised(req: any): boolean {
 // POST /cron/run
 cronRouter.post('/run', async (req, res) => {
   if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
+  // Daily markets refresh (D-86) — headlines + newer official figures.
+  const market = await refreshMarket().catch(() => null);
 
   const users = await query(`SELECT user_id, name, email FROM users WHERE deleted_at IS NULL`);
   let alertsCreated = 0, emailsSent = 0, pushesSent = 0;
@@ -84,7 +88,7 @@ cronRouter.post('/run', async (req, res) => {
     }
   }
 
-  res.json({ ok: true, users: users.length, alertsCreated, emailsSent, pushesSent });
+  res.json({ ok: true, users: users.length, alertsCreated, emailsSent, pushesSent, market });
 });
 
 // GET /cron/funnel?days=90 — investor-day funnel (D-69): signups → first dream → first next move done,
@@ -133,4 +137,31 @@ cronRouter.post('/grant-access', async (req, res) => {
   bustAccess(u.user_id);
   await query(`INSERT INTO audit_log (user_id, event, meta) VALUES ($1, 'access_granted', $2)`, [u.user_id, JSON.stringify({ days })]);
   res.json({ ok: true, user_id: u.user_id, days });
+});
+
+// Markets (D-86). POST /cron/market → pull every news source now. GET → last refresh + current figures.
+cronRouter.post('/market', async (req, res) => {
+  if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
+  res.json({ ok: true, ...(await refreshMarket()), refreshedAt: await lastRefresh() });
+});
+cronRouter.get('/market', async (req, res) => {
+  if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
+  res.json({ refreshedAt: await lastRefresh(), facts: await loadFacts() });
+});
+// Load a newer official figure without a deploy, e.g. when MoSPI publishes CPI:
+// {"key":"cpi","value":5.8,"prev":6.09,"asOf":"2026-12-14","period":"November 2026","next":"December figure due 12 January 2027","nextDue":"2027-01-12"}
+cronRouter.post('/market-facts', async (req, res) => {
+  if (!authorised(req)) return res.status(401).json({ error: 'unauthorised' });
+  const b = req.body || {};
+  const keys = MARKET_FACTS.map((f) => f.key) as string[];
+  if (!keys.includes(String(b.key))) return res.status(400).json({ error: 'invalid_input', message: `key must be one of ${keys.join(', ')}` });
+  const num = (v: any) => (v == null || v === '' ? null : Number(v));
+  if (!Number.isFinite(num(b.value))) return res.status(400).json({ error: 'invalid_input', message: 'value (a number, in %) is required' });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.asOf || ''))) return res.status(400).json({ error: 'invalid_input', message: 'asOf (YYYY-MM-DD) is required' });
+  const data: any = { value: num(b.value), asOf: b.asOf };
+  if (b.prev != null) data.prev = num(b.prev);
+  for (const k of ['period', 'next', 'nextDue', 'note', 'source', 'sourceUrl']) if (b[k] != null) data[k] = String(b[k]).slice(0, 300);
+  await query(`INSERT INTO market_facts (key, data, updated_at) VALUES ($1, $2::jsonb, now())
+               ON CONFLICT (key) DO UPDATE SET data = market_facts.data || EXCLUDED.data, updated_at = now()`, [b.key, JSON.stringify(data)]);
+  res.json({ ok: true, facts: await loadFacts() });
 });

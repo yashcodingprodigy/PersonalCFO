@@ -16,10 +16,10 @@ check('EMI maths matches the standard formula (₹40L, 8.5%, 15y ≈ ₹39,390)'
   const e = emi(R(4000000), 8.5, 180) / 100;
   assert(Math.abs(e - 39390) < 50, `got ${e}`);
 });
-check('repo +0.25% → home-loan EMI up by a sensible amount (₹500–700/mo on ₹40L)', () => {
+check('repo +0.5% → home-loan EMI up by a sensible amount (₹1,000–1,400/mo on ₹40L)', () => {
   const i = buildImpacts(base, MARKET_FACTS).find((x) => x.id === 'rate-home-emi')!;
   assert(i && i.good === false && i.direction === 'up');
-  assert(i.amount! > R(500) && i.amount! < R(700), `got ${i.amount! / 100}`);
+  assert(i.amount! > R(1000) && i.amount! < R(1400), `got ${i.amount! / 100}`);
 });
 check('fixed-rate loans flagged as unchanged; FDs earn a bit more', () => {
   const ids = buildImpacts(base, MARKET_FACTS).map((i) => i.id);

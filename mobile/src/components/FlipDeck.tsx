@@ -44,7 +44,10 @@ function Pamphlet({ p, i, onGo, onOpen }: { p: any; i: number; onGo: (href: stri
         <View style={{ flex: 1, padding: 22 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <View style={{ backgroundColor: accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt style={{ color: from, fontSize: 10, fontWeight: '800', letterSpacing: 1.5 }}>{String(p.themeLabel).toUpperCase()}</Txt></View>
-            {p.forYou ? <View style={{ borderColor: 'rgba(255,255,255,.4)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt style={{ color: C.white, fontSize: 10, fontWeight: '700' }}>For you</Txt></View> : null}
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {p.fresh ? <View style={{ backgroundColor: C.white, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt style={{ color: from, fontSize: 10, fontWeight: '800' }}>NEW</Txt></View> : null}
+              {p.forYou ? <View style={{ borderColor: 'rgba(255,255,255,.4)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt style={{ color: C.white, fontSize: 10, fontWeight: '700' }}>For you</Txt></View> : null}
+            </View>
           </View>
           <Txt noTr style={{ color: 'rgba(255,255,255,.75)', fontSize: 11, fontWeight: '700', letterSpacing: 2, marginTop: 18 }}>{String(p.kicker).toUpperCase()}</Txt>
           {p.big ? (
@@ -55,7 +58,7 @@ function Pamphlet({ p, i, onGo, onOpen }: { p: any; i: number; onGo: (href: stri
           ) : null}
           <Txt style={{ color: C.white, fontSize: p.big ? 20 : 25, lineHeight: p.big ? 25 : 31, fontWeight: '800', marginTop: 10 }} numberOfLines={7}>{p.headline}</Txt>
           <View style={{ marginTop: 'auto', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
-            <Tiny noTr style={{ color: 'rgba(255,255,255,.75)', flex: 1 }}>{`Source: ${p.source}`}</Tiny>
+            <Tiny noTr style={{ color: 'rgba(255,255,255,.75)', flex: 1 }}>{`Source: ${p.source}${p.stale && p.next ? `\n${String(p.next).replace(/^Next[^:]*:\s*/, 'Due: ')} — updating soon` : ''}`}</Tiny>
             <View style={{ backgroundColor: C.white, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt style={{ color: from, fontSize: 11, fontWeight: '800' }}>↻ For you</Txt></View>
           </View>
         </View>
