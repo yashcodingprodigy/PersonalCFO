@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { detectReplyLang, stickyLang } from '../services/langDetect';
+import { detectReplyLang, stickyLang, replyStyle } from '../services/langDetect';
 import { planNavigation } from '../services/assistantActions';
 import { z } from 'zod';
 import { query, one } from '../db';
@@ -193,7 +193,8 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   // What should the app DO for this message? (navigate, guide, update a dream, settings)
   const act = caIntent ? ({ actions: [], note: null, confirm: null } as ActionPlan) : await planActions(req.userId!, question, p, lang).catch(() => ({ actions: [], note: null, confirm: null } as ActionPlan));
   const actionNote = [act.note, dreamAction, caNote].filter(Boolean).join(' ') || null;
-  const answer = await answerQuestion(req.userId!, question, p, history, { lang, voice: mode === 'voice', conversationId: convId, actionNote, dreamNote, draftAfford });
+  const style = mode === 'voice' ? replyStyle(question, lang) : (lang === 'hi' ? 'hi' : 'en');
+  const answer = await answerQuestion(req.userId!, question, p, history, { lang, mix: style === 'mix', voice: mode === 'voice', conversationId: convId, actionNote, dreamNote, draftAfford });
   if (answer.engine === 'rules' && act.actions.some((a) => a.type === 'navigate')) {
     // Without the AI, keep it short and about the action instead of a generic answer.
     const nav = act.actions.find((a) => a.type === 'navigate') as any;
@@ -259,7 +260,7 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   // private RAG memory — future answers know what they care about.
   await remember(req.userId!, 'question_asked', `Asked: ${question.slice(0, 100)}`, `On ${new Date().toISOString().slice(0, 10)} the user asked: "${question}". Topic relevance for future personalisation.`);
 
-  res.json({ conversation_id: convId, message: msg, disclaimer: AI_DISCLAIMER, proposedAction: answer.proposedAction, actions: act.actions, reply_lang: lang, data_changed: !!focusName });
+  res.json({ conversation_id: convId, message: msg, disclaimer: AI_DISCLAIMER, proposedAction: answer.proposedAction, actions: act.actions, reply_lang: lang, reply_style: style, data_changed: !!focusName });
 }
 
 // POST /qa/intent — instant preview of what the assistant will do (navigation), so the app can

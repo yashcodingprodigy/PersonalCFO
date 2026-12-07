@@ -68,7 +68,7 @@ export function listen(recorder: AudioRecorder, lang: VoiceLang, cb: { onLevel?:
         const now = Date.now();
         if (level > 0.2) { if (!heardAt) heardAt = now; lastLoud = now; } // low enough for a quick "yes" / "haan"
         const silentFor = lastLoud ? now - lastLoud : 0;
-        if ((heardAt && silentFor > 1300 && now - heardAt > 500) || now - started > 20000 || (!heardAt && now - started > 7000)) { clearInterval(iv); resolve(); }
+        if ((heardAt && silentFor > 900 && now - heardAt > 500) || now - started > 20000 || (!heardAt && now - started > 7000)) { clearInterval(iv); resolve(); }
       }, 100);
     });
     try { await recorder.stop(); } catch {}
@@ -145,6 +145,59 @@ export function cleanForSpeech(s: string) {
     .replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** Short spoken pieces (sentences; tiny ones merged, long ones split at commas) so the first piece plays almost
+ *  immediately while the rest are fetched behind it (D-81). */
+export function splitForSpeech(text: string, max = 220): string[] {
+  const parts = String(text || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const p of parts) {
+    if (p.length <= max) { out.push(p); continue; }
+    let cur = '';
+    for (const bit of p.split(/(?<=[,;:])\s+/)) {
+      if ((cur + ' ' + bit).trim().length > max && cur) { out.push(cur.trim()); cur = bit; } else cur = `${cur} ${bit}`;
+    }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  const merged: string[] = [];
+  for (const p of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.length < 40 && (last + ' ' + p).length <= max) merged[merged.length - 1] = `${last} ${p}`;
+    else merged.push(p);
+  }
+  return merged;
+}
+
+function playBuffer(buf: ArrayBuffer, my: number, onProgress?: (r: number) => void): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    if (my !== speakingToken) return resolve(false);
+    let f: File;
+    try { f = new File(Paths.cache, `nd-tts-${Date.now()}-${Math.round(Math.random() * 1e6)}.mp3`); f.create({ overwrite: true }); f.write(new Uint8Array(buf)); }
+    catch { return resolve(false); }
+    const p = createAudioPlayer({ uri: f.uri });
+    player = p;
+    let finished = false;
+    const done = (ok: boolean) => { if (finished) return; finished = true; try { sub.remove(); } catch {} try { p.remove(); } catch {} try { f.delete(); } catch {} if (player === p) player = null; resolve(ok); };
+    const sub = p.addListener('playbackStatusUpdate', (s: any) => {
+      if (my !== speakingToken) { done(false); return; }
+      if (s?.duration > 0) onProgress?.(Math.min(1, (s.currentTime || 0) / s.duration));
+      if (s?.didJustFinish) done(true);
+    });
+    p.play();
+    setTimeout(() => done(true), 60_000); // safety
+  });
+}
+
+function speakDevice(text: string, lang: VoiceLang, onProgress?: (r: number) => void) {
+  return new Promise<void>((resolve) => {
+    let i = 0; const total = text.length || 1;
+    Speech.speak(text, {
+      language: lang === 'hi' ? 'hi-IN' : 'en-IN', rate: 1.0, pitch: 1.0,
+      onBoundary: (e: any) => { i = e?.charIndex ?? i; onProgress?.(Math.min(1, i / total)); },
+      onDone: () => resolve(), onStopped: () => resolve(), onError: () => resolve(),
+    });
+  });
+}
+
 /** Speak and resolve when finished. onProgress(0..1) lets the UI follow along. */
 export async function speak(text: string, lang: VoiceLang, onProgress?: (r: number) => void): Promise<void> {
   stopSpeaking();
@@ -153,41 +206,35 @@ export async function speak(text: string, lang: VoiceLang, onProgress?: (r: numb
   if (!clean) return;
   await playMode();
   const st = await voiceStatus();
-  const human = (lang === 'hi' ? st.ttsHi : st.tts) !== 'browser';
+  const human = (lang === 'hi' ? st.ttsHi : st.tts) !== 'browser' && st.allowed !== false;
   if (human) {
-    const buf = await apiBinary('/voice/tts', { text: clean, lang });
-    if (my !== speakingToken) return;
-    if (buf && buf.byteLength > 500) {
-      try {
-        const f = new File(Paths.cache, `pw-tts-${Date.now()}.mp3`);
-        f.create({ overwrite: true });
-        f.write(new Uint8Array(buf));
-        await new Promise<void>((resolve) => {
-          const p = createAudioPlayer({ uri: f.uri });
-          player = p;
-          let finished = false;
-          const done = () => { if (finished) return; finished = true; try { sub.remove(); } catch {} try { p.remove(); } catch {} try { f.delete(); } catch {} if (player === p) player = null; resolve(); };
-          const sub = p.addListener('playbackStatusUpdate', (s: any) => {
-            if (my !== speakingToken) { done(); return; }
-            if (s?.duration > 0) onProgress?.(Math.min(1, (s.currentTime || 0) / s.duration));
-            if (s?.didJustFinish) done();
-          });
-          p.play();
-          setTimeout(done, 90_000); // safety
-        });
-        return;
-      } catch { /* fall through to device voice */ }
+    const chunks = splitForSpeech(clean.replace(/\s+/g, ' '));
+    const total = chunks.reduce((n, c) => n + c.length, 0) || 1;
+    const jobs: (Promise<ArrayBuffer | null> | undefined)[] = [];
+    const fetchChunk = (i: number) => {
+      if (i >= chunks.length) return;
+      if (!jobs[i]) jobs[i] = apiBinary('/voice/tts', { text: chunks[i], lang }).then((b) => (b && b.byteLength > 500 ? b : null)).catch(() => null);
+      return jobs[i];
+    };
+    fetchChunk(0); fetchChunk(1);
+    let doneChars = 0, played = false;
+    for (let i = 0; i < chunks.length; i++) {
+      if (my !== speakingToken) return;
+      fetchChunk(i + 1); fetchChunk(i + 2);
+      const buf = await fetchChunk(i);
+      if (my !== speakingToken) return;
+      if (buf) {
+        const ok = await playBuffer(buf, my, (r) => onProgress?.((doneChars + r * chunks[i].length) / total));
+        if (my !== speakingToken) return;
+        if (ok) played = true; else if (!played) break;
+      } else if (!played) break;
+      else await speakDevice(chunks[i], lang);
+      doneChars += chunks[i].length;
     }
+    if (played || my !== speakingToken) { onProgress?.(1); return; }
   }
   if (my !== speakingToken) return;
-  await new Promise<void>((resolve) => {
-    let i = 0; const total = clean.length || 1;
-    Speech.speak(clean, {
-      language: lang === 'hi' ? 'hi-IN' : 'en-IN', rate: 1.0, pitch: 1.0,
-      onBoundary: (e: any) => { i = e?.charIndex ?? i; onProgress?.(Math.min(1, i / total)); },
-      onDone: () => resolve(), onStopped: () => resolve(), onError: () => resolve(),
-    });
-  });
+  await speakDevice(clean, lang, onProgress);
 }
 
 export { AudioModule };

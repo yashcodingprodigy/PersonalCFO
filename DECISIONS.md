@@ -516,10 +516,29 @@ employer-sponsored seats and granted pilots = Plan. Over a doc cap the app falls
 **Why:** Yash's pricing structure (D-77) + the decoy strategy; caps keep AI and voice costs inside the unit economics.
 Mobile shows plan features and usage but no prices or buy links (store rules).
 
+### D-81 — Voice on Sarvam for English, Hindi and Hinglish; faster, interruptible conversation (7 Dec 2026)
+**Decision:** Sarvam is now the voice for all three languages. TTS = **Bulbul v4 Flash** (<250 ms to first audio,
+₹20/10k chars) with ONE speaker across languages — Simran: `simran_en_conversation` (English), `simran_hi_conversation`
+(Hindi), `simran_enhi_companion` (Hinglish) — picked per reply from the text (`routes/voice.ts sarvamVoiceFor`). STT =
+**Saaras v4**, `language_code=unknown`, `mode=codemix` (Hindi in Devanagari, English words in English) + 42 finance keyterms
+(NeoDreams, SIP, EMI, ITR, 80C, lakh…) for accents; falls back to plain mode / older models. ElevenLabs is only a fallback
+when there's no Sarvam key. **Language mirrors each turn:** voice replies follow how the user just spoke — English, Hindi,
+or Hinglish (`langDetect.isCodeMixed/replyStyle` → `answerQuestion({ mix })`; Hinglish written as Devanagari + English words
+because Bulbul reads romanised Hindi badly); `/qa` returns `reply_style`. **Feels like a call:** shorter voice prompt (1–3
+sentences, first sentence <12 words), replies split into sentences and synthesised in parallel so the first one plays in
+well under a second (web + mobile `splitForSpeech`), end-of-speech wait 1.1–1.3 s → 0.8–0.9 s, chime only on the first
+turn, and **barge-in on web** (talk over Neo and it stops and listens; `watchBargeIn`, echo-cancelled mic). Mobile keeps
+tap-to-interrupt.
+**Why:** Yash wants a natural, non-robotic, fast voice that switches EN/HI/Hinglish and hears Indian accents, at lower cost.
+Bulbul v4 is built for Indian English and code-mixing; Saaras is trained on Indian accents/Hinglish. Cost per voice reply
+≈ ₹0.7 (was ₹2.7) → Pro yearly contribution ₹1,653 (56%) → ₹2,013 (68%) in the model (Inputs!C38 = 0.75).
+Not yet done (next step if needed): full streaming (LLM tokens → TTS WebSocket) and mobile barge-in.
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-81 replaces D-44's ElevenLabs-first voice with Sarvam for every language (ElevenLabs = fallback only).
 - **Dec 2026:** D-80 supersedes D-73's prices and plan keys (Starter/CFO → Plan/Pro/Student) and puts D-77's pricing v2 live.
 - **Dec 2026:** D-79 sets the funding stance (no raise at investor day; optional iSAFE ≤₹60L/≤15%); refines D-77's "pre-seed ~mid-2027" note.
 - D-31 pricing supersedes the earlier Family-plan model; D-03 supersedes an earlier "replace your CA" framing.

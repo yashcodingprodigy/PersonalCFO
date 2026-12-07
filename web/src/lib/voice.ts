@@ -10,7 +10,7 @@
 import { api, apiBlob, get } from './api';
 
 export type VoiceLang = 'en' | 'hi';
-type Status = { tts: 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser'; allowed?: boolean; upgrade?: string | null };
+type Status = { tts: 'sarvam' | 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser'; allowed?: boolean; upgrade?: string | null };
 
 // Cached for a minute (the plan can change when someone upgrades); resetVoiceStatus() forces a re-check.
 let statusP: Promise<Status> | null = null;
@@ -89,34 +89,116 @@ function speakWithBrowser(text: string, lang: VoiceLang, onProgress?: (r: number
   });
 }
 
+/** Split a reply into short spoken pieces (sentences, merged if tiny, split at commas if long), so the first
+ *  piece is synthesised and playing in a fraction of a second while the rest are fetched behind it (D-81). */
+export function splitForSpeech(text: string, max = 220): string[] {
+  const parts = String(text || '').split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const p of parts) {
+    if (p.length <= max) { out.push(p); continue; }
+    let cur = '';
+    for (const bit of p.split(/(?<=[,;:])\s+/)) {
+      if ((cur + ' ' + bit).trim().length > max && cur) { out.push(cur.trim()); cur = bit; } else cur = `${cur} ${bit}`;
+    }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  // merge very short pieces into the next one ("Nice!" + next sentence) — fewer gaps between clips
+  const merged: string[] = [];
+  for (const p of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.length < 40 && (last + ' ' + p).length <= max) merged[merged.length - 1] = `${last} ${p}`;
+    else merged.push(p);
+  }
+  return merged;
+}
+
+let speakToken = 0;
+
+function playBlob(blob: Blob, my: number, onProgress?: (r: number) => void): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    if (my !== speakToken) return resolve(false);
+    const url = URL.createObjectURL(blob);
+    const el = new Audio(url);
+    audioEl = el;
+    const end = (ok: boolean) => { URL.revokeObjectURL(url); resolve(ok); };
+    el.ontimeupdate = () => { if (el.duration) onProgress?.(el.currentTime / el.duration); };
+    el.onended = () => { onProgress?.(1); end(true); };
+    el.onerror = () => end(false);
+    speakingCancel = () => { try { el.pause(); } catch {} end(false); };
+    el.play().catch(() => end(false));
+  });
+}
+
 /** Speak text in a natural voice. Resolves when finished (or when stopped). */
 export async function speak(text: string, lang: VoiceLang, onProgress?: (r: number) => void): Promise<void> {
   stopSpeaking();
+  const my = ++speakToken;
   const clean = cleanForSpeech(text);
   if (!clean) return;
   const st = await voiceStatus();
-  const serverVoice = lang === 'hi' ? (st.ttsHi || st.tts) !== 'browser' : st.tts === 'elevenlabs';
+  const serverVoice = (lang === 'hi' ? (st.ttsHi || st.tts) : st.tts) !== 'browser' && st.allowed !== false;
   if (serverVoice) {
-    try {
-      const blob = await apiBlob('/voice/tts', { text: clean, lang });
-      if (blob && blob.size > 0) {
-        const url = URL.createObjectURL(blob);
-        await new Promise<void>((resolve) => {
-          audioEl = new Audio(url);
-          audioEl.ontimeupdate = () => { const a = audioEl!; if (a.duration) onProgress?.(a.currentTime / a.duration); };
-          audioEl.onended = () => { onProgress?.(1); URL.revokeObjectURL(url); resolve(); };
-          audioEl.onerror = () => { URL.revokeObjectURL(url); resolve(); };
-          speakingCancel = () => { try { audioEl?.pause(); } catch {} URL.revokeObjectURL(url); resolve(); };
-          audioEl.play().catch(() => resolve());
-        });
-        return;
-      }
-    } catch { /* fall through to device voice */ }
+    const chunks = splitForSpeech(clean);
+    const total = chunks.reduce((n, c) => n + c.length, 0) || 1;
+    const jobs: (Promise<Blob | null> | undefined)[] = [];
+    const fetchChunk = (i: number) => {
+      if (i >= chunks.length) return;
+      if (!jobs[i]) jobs[i] = apiBlob('/voice/tts', { text: chunks[i], lang }).then((b) => (b && b.size > 0 ? b : null)).catch(() => null);
+      return jobs[i];
+    };
+    fetchChunk(0); fetchChunk(1);
+    let doneChars = 0, played = false;
+    for (let i = 0; i < chunks.length; i++) {
+      if (my !== speakToken) return;
+      fetchChunk(i + 1); fetchChunk(i + 2);           // keep two pieces ready behind the one playing
+      const blob = await fetchChunk(i);
+      if (my !== speakToken) return;
+      if (blob) {
+        const ok = await playBlob(blob, my, (r) => onProgress?.((doneChars + r * chunks[i].length) / total));
+        if (my !== speakToken) return;
+        if (ok) played = true;
+        else if (!played) break;                       // first clip failed → fall back to the device voice below
+      } else if (!played) break;
+      else await speakWithBrowser(chunks[i], lang);    // a single piece failed mid-reply → don't drop it
+      doneChars += chunks[i].length;
+    }
+    if (played || my !== speakToken) { onProgress?.(1); return; }
   }
+  if (my !== speakToken) return;
   await speakWithBrowser(clean, lang, onProgress);
 }
 
+/** Barge-in (D-81): while Neo is talking, watch the (echo-cancelled) mic; if the user starts speaking over it,
+ *  call onSpeech once so the app can stop talking and listen — like interrupting a person. */
+export function watchBargeIn(onSpeech: () => void): () => void {
+  const stream = keptStream;
+  if (!stream || !stream.getAudioTracks().some((t) => t.readyState === 'live')) return () => {};
+  let ctx: AudioContext | null = null, raf = 0, fired = false;
+  try {
+    ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    ctx.resume?.().catch(() => {});
+    const an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    const t0 = performance.now();
+    let loudSince = 0;
+    const tick = () => {
+      an.getByteTimeDomainData(buf);
+      let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / buf.length);
+      const now = performance.now();
+      if (now - t0 > 600 && rms > 0.07) {            // ignore the first moment of playback; a clear voice, not echo
+        if (!loudSince) loudSince = now;
+        if (now - loudSince > 320 && !fired) { fired = true; onSpeech(); return; }
+      } else loudSince = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  } catch { /* barge-in is a nicety; tap-to-interrupt still works */ }
+  return () => { cancelAnimationFrame(raf); ctx?.close().catch(() => {}); };
+}
+
 export function stopSpeaking() {
+  speakToken++;
   try { speakingCancel?.(); } catch {}
   speakingCancel = null;
   try { audioEl?.pause(); } catch {}
@@ -223,7 +305,7 @@ export function listen(lang: VoiceLang, onLevel?: (v: number) => void, onPartial
         const iv = setInterval(() => {
           const now = Date.now();
           const limit = m.working ? 8000 : 7000; // no meter → just record a fixed window
-          if ((m.spoke && now - m.lastLoud > 1100) || now - started > 20000 || (!m.spoke && now - started > limit)) { clearInterval(iv); try { rec.stop(); } catch {} }
+          if ((m.spoke && now - m.lastLoud > 800 && now - started > 900) || now - started > 20000 || (!m.spoke && now - started > limit)) { clearInterval(iv); try { rec.stop(); } catch {} }
         }, 100);
         stopFn = () => { clearInterval(iv); try { rec.stop(); } catch {} };
       });
@@ -299,7 +381,7 @@ export function listen(lang: VoiceLang, onLevel?: (v: number) => void, onPartial
           const gotWords = !!(finalText || interim).trim();
           // speech then silence → done; nothing at all for 9 s → done (no-speech)
           const lastSound = m.working ? Math.max(m.lastLoud, lastResult) : lastResult;
-          if ((gotWords && now - lastSound > (m.working ? 1200 : 1600)) || (!gotWords && now - t0 > 9000)) { clearInterval(iv); try { r.stop(); } catch { finish(); } }
+          if ((gotWords && now - lastSound > (m.working ? 900 : 1400)) || (!gotWords && now - t0 > 9000)) { clearInterval(iv); try { r.stop(); } catch { finish(); } }
         }, 150);
       }
       // Safety: never hang forever.

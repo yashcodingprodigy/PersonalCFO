@@ -18,7 +18,7 @@ import { translateTexts } from './translate';
 import { parseRupees, parseMonths, catalogName } from './brain/dreamCapture';
 import { priceGuide } from './brain/priceGuide';
 import { inrIN } from '../lib/money';
-import { replyMatches } from './langDetect';
+import { replyMatches, devanagariShare } from './langDetect';
 
 export const AI_DISCLAIMER =
   'This is educational information based on your financial data and standard planning principles — not SEBI-registered investment advice. For personalised investment recommendations, consult a SEBI Registered Investment Adviser.';
@@ -241,16 +241,17 @@ const CHAT_STYLE = `HOW TO WRITE (this is a chat — sound like one):
 - End with a brief, concrete next step or a follow-up question, like a real advisor would.`;
 
 // Voice replies are heard, not read: short, warm, human — like a friend on a call.
-const VOICE_STYLE = `HOW TO SPEAK (VOICE MODE — your reply is read aloud by a human-sounding voice):
-- Answer in 2 to 4 short spoken sentences, under 60 words in total. Never longer. The user can ask a follow-up.
-- Sound like a warm, upbeat friend on a phone call: contractions, natural rhythm, a little feeling ("Nice!", "Honestly, you're closer than you think.", "Okay, here's the thing…"). No lecturing.
-- Lead with the answer in the first sentence. Use at most ONE number, said the way people speak ("about sixty-two thousand a month", "around 18 lakh").
-- No markdown, no lists, no symbols, no headings, no emojis, no brackets.
-- If they need more detail, end with a short offer like "Want me to break that down?"`;
+const VOICE_STYLE = `HOW TO SPEAK (VOICE MODE — this is a live phone-style conversation; your words are spoken aloud the moment you write them):
+- Reply in 1 to 3 short spoken sentences, under 45 words in total. Short turns make the conversation feel real; the user will ask if they want more.
+- The FIRST sentence is the answer and must be short (under 12 words), so the voice can start right away. No warm-up like "Great question" or "Sure, let me check".
+- Sound like a warm friend on a call: contractions, natural rhythm, small reactions ("Nice!", "Okay, so…", "Honestly, you're close."). Never lecture, never list.
+- Use at most ONE number, said the way people speak ("about sixty-two thousand a month", "around 18 lakh"). Round it.
+- No markdown, symbols, headings, emojis or brackets. Write plain sentences ending in . ? or !
+- If more detail would help, end with a short question like "Want me to break that down?"`;
 
 async function askClaude(question: string, userContext: string, docs: RetrievedDoc[], history: { role: string; content: string }[], opts: AnswerOpts = {}): Promise<string> {
   const kb = docs.map((d, i) => `[${i + 1}] (${d.source_tag}) ${d.title}: ${d.content}`).join('\n\n');
-  const langName = opts.lang === 'hi' ? 'Hindi (Devanagari script)' : 'English';
+  const langName = opts.lang === 'hi' ? (opts.mix ? 'Hinglish (Hindi-English mix: Hindi words in Devanagari, English words in English letters)' : 'Hindi (Devanagari script)') : 'English';
   const system = `REPLY LANGUAGE: ${langName}. Write your whole reply in ${langName}, whatever language earlier messages, memories or names are in.
 
 You are Neo — the user's friendly personal-finance assistant and always-on money buddy, inside the NeoDreams app. Neo is the app's AI and mascot. You sound like a sharp, warm finance-savvy friend, not a textbook. You are talking to an everyday Indian, often a beginner. If asked who you are, you are "NeoDreams".
@@ -275,7 +276,9 @@ COMPLIANCE — never break (legal requirements):
 3. Ground every number in the user's actual profile above; use Indian formats (₹, lakh, crore).
 4. For sizing guidance (like insurance cover), give a rounded range, not a falsely precise figure.${opts.lang === 'hi' ? `
 
-LANGUAGE: Reply in simple, natural everyday Hindi (Devanagari), the way a friendly young Indian speaks. Keep ₹ amounts, numbers and common terms (SIP, EMI, ITR, PAN, UPI, CA, tax regime) as they are.` : `
+${opts.mix
+    ? `LANGUAGE: The user is speaking Hinglish. Mirror their mix exactly the way young Indians talk: Hindi sentence flow with everyday English words (budget, plan, salary, trip, EMI, SIP, tax, loan, save, invest, month). Write every Hindi word in Devanagari and every English word in English letters, e.g. "आपका budget इस महीने ठीक है, बस SIP थोड़ा बढ़ा दीजिए।" Never write Hindi in Latin letters.`
+    : `LANGUAGE: Reply in simple, natural everyday Hindi (Devanagari), the way a friendly young Indian speaks. Keep ₹ amounts, numbers and common terms (SIP, EMI, ITR, PAN, UPI, CA, tax regime) as they are.`}` : `
 
 LANGUAGE: The user wrote in English — reply in clear, simple English only, even if earlier messages in this conversation were in Hindi.`}`;
 
@@ -374,7 +377,7 @@ function rulesAnswer(question: string, p: ProfileData, docs: RetrievedDoc[], ins
 }
 
 // ── Main entry ──────────────────────────────────────────────────────
-export interface AnswerOpts { lang?: 'en' | 'hi'; voice?: boolean; conversationId?: string | null; actionNote?: string | null; dreamNote?: string | null; draftAfford?: import('./brain/dreams').AffordResult | null }
+export interface AnswerOpts { lang?: 'en' | 'hi'; mix?: boolean; voice?: boolean; conversationId?: string | null; actionNote?: string | null; dreamNote?: string | null; draftAfford?: import('./brain/dreams').AffordResult | null }
 /** Relevant snippets from the user's OTHER conversations (keyword match + most recent), newest first. */
 export async function recallMemory(userId: string, question: string, currentConv: string | null): Promise<string | null> {
   const rows = await query<any>(
@@ -507,7 +510,9 @@ export async function answerQuestion(
       engine = 'claude';
       // Safety net (D-57): if the model still answered in the wrong language, translate the reply.
       const want = opts.lang === 'hi' ? 'hi' : 'en';
-      if (!replyMatches(content, want)) {
+      // Hinglish replies carry many English words, so they only need some Devanagari (not 30%).
+      const matches = opts.mix && want === 'hi' ? devanagariShare(content) >= 0.15 : replyMatches(content, want);
+      if (!matches) {
         const fixed = (await translateTexts([content], want).catch(() => [content]))[0];
         if (fixed && replyMatches(fixed, want)) content = fixed;
         else console.warn('[cfo-ai] reply language mismatch could not be fixed', want);

@@ -1,5 +1,5 @@
-// /v1/voice — human-sounding voice for NeoDreams: English via ElevenLabs, Hindi via Sarvam AI
-// (native Indian voices) or an auto-picked native-Hindi ElevenLabs voice.
+// /v1/voice — human-sounding voice for NeoDreams (D-81): Sarvam AI for English, Hindi and Hinglish
+// (Bulbul v4 Flash voice "Simran", Saaras v4 listening with code-mix + finance keyterms). ElevenLabs is only a fallback.
 //   GET  /voice/status → which engines are live (client falls back to the browser's own voice/recogniser)
 //   POST /voice/tts    → { text, lang } → audio/mpeg (ElevenLabs multilingual TTS; cached)
 //   POST /voice/stt    → { audio: base64, mime, lang? } → { text, language } (ElevenLabs Scribe)
@@ -21,20 +21,29 @@ async function requireVoicePlan(req: AuthedRequest, res: any, next: any) {
 }
 
 const live = () => !!config.elevenLabsKey;
-// Speech-to-text: ElevenLabs Scribe if keyed, else Sarvam (great at Hindi, English and Hinglish), else the device.
-const sttProvider = () => (config.elevenLabsKey ? 'elevenlabs' : config.sarvamKey ? 'sarvam' : 'browser');
+// Sarvam first for everything (cheaper, Indian accents, Hinglish); ElevenLabs only if there's no Sarvam key.
+const sttProvider = () => (config.sarvamKey ? 'sarvam' : config.elevenLabsKey ? 'elevenlabs' : 'browser');
+const enProvider = () => (config.sarvamKey ? 'sarvam' : live() ? 'elevenlabs' : 'browser');
 const hiProvider = () => (config.sarvamKey ? 'sarvam' : live() ? 'elevenlabs' : 'browser');
 voiceRouter.get('/status', async (req: AuthedRequest, res) => {
   const allowed = await hasVoice(req.userId!).catch(() => false);
   res.json({
     allowed,                                              // voice assistant = Pro feature (D-80)
     upgrade: allowed ? null : 'The voice assistant comes with Pro. Keep typing to Neo, or upgrade to Pro to talk.',
-    tts: live() ? 'elevenlabs' : 'browser',           // English voice
+    tts: enProvider(),                                    // English voice
     ttsHi: hiProvider(),                                  // Hindi voice (Sarvam = native Indian accent)
     stt: sttProvider(),
     languages: ['en', 'hi'],
   });
 });
+
+// Words people say to a money app that generic speech models often mishear (up to 50, ≤64 chars each).
+export const STT_KEYTERMS = [
+  'NeoDreams', 'Neo', 'SIP', 'EMI', 'ITR', 'PAN', 'Aadhaar', 'UPI', 'PPF', 'EPF', 'NPS', 'ELSS', 'FD', 'RD', 'CIBIL',
+  'mutual fund', 'index fund', 'term insurance', 'health insurance', 'Form 16', '80C', '80D', 'HRA', 'TDS', 'GST',
+  'old regime', 'new regime', 'lakh', 'crore', 'Sensex', 'Nifty', 'repo rate', 'home loan', 'car loan', 'emergency fund',
+  'net worth', 'salary', 'bonus', 'Goa', 'Ladakh', 'iPhone', 'MacBook',
+];
 
 // Small in-memory LRU so repeated phrases ("Here's your plan…") are free and instant.
 const cache = new Map<string, Buffer>();
@@ -83,17 +92,32 @@ async function resolveHindiVoice(): Promise<string | null> {
   return v;
 }
 
+/** Which Sarvam voice reads this text: Hindi → hi persona, Hinglish (Devanagari + English words) → code-mixed
+ *  persona, English → en persona. Same speaker (Simran) for all three so the voice doesn't change mid-conversation. */
+export function sarvamVoiceFor(text: string, model = config.sarvamTtsModel, speakers = { en: config.sarvamSpeakerEn, hi: config.sarvamSpeakerHi, mix: config.sarvamSpeakerMix }) {
+  const deva = /[\u0900-\u097F]/.test(text);
+  const latinWords = (text.match(/[A-Za-z]{2,}/g) || []).length;
+  const kind: 'en' | 'hi' | 'mix' = !deva ? 'en' : latinWords >= 2 ? 'mix' : 'hi';
+  let speaker = speakers[kind];
+  let m = model;
+  // v3 speaker names have no underscore ("ritu"); v4 personas do ("simran_hi_conversation"). Never send a mismatch.
+  if (!speaker.includes('_') && m.includes('v4')) m = 'bulbul:v3';
+  if (speaker.includes('_') && m.includes('v3')) speaker = 'simran';
+  return { kind, model: m, speaker, language_code: kind === 'en' ? 'en-IN' : 'hi-IN' };
+}
+
 async function sarvamTts(text: string): Promise<Buffer | null> {
+  const v = sarvamVoiceFor(text);
   try {
     const r = await fetch('https://api.sarvam.ai/text-to-speech', {
       method: 'POST',
       headers: { 'api-subscription-key': config.sarvamKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        text: text.slice(0, 2400), language_code: 'hi-IN', model: config.sarvamTtsModel,
-        speaker: config.sarvamSpeakerHi, pace: 1.0, speech_sample_rate: 24000, output_audio_codec: 'mp3',
+        text: text.slice(0, 2400), language_code: v.language_code, model: v.model, speaker: v.speaker,
+        pace: 1.05, temperature: 0.7, speech_sample_rate: 24000, output_audio_codec: 'mp3',
       }),
     });
-    if (!r.ok) { console.error('[voice] sarvam tts failed', r.status, (await r.text().catch(() => '')).slice(0, 300)); return null; }
+    if (!r.ok) { console.error('[voice] sarvam tts failed', r.status, v, (await r.text().catch(() => '')).slice(0, 300)); return null; }
     const j: any = await r.json();
     const b64 = j?.audios?.[0];
     return b64 ? Buffer.from(String(b64), 'base64') : null;
@@ -123,13 +147,13 @@ voiceRouter.post('/tts', requireVoicePlan, rateLimit({ windowMs: 60_000, max: 40
   const text = speakableText(req.body?.text);
   if (!text) return res.status(400).json({ error: 'invalid_input' });
   const lang: 'en' | 'hi' = req.body?.lang === 'hi' || /[\u0900-\u097F]/.test(text) ? 'hi' : 'en';
-  if (lang === 'en' && !live()) return res.status(503).json({ error: 'tts_unavailable' });
-  if (lang === 'hi' && hiProvider() === 'browser') return res.status(503).json({ error: 'tts_unavailable' });
+  if ((lang === 'en' ? enProvider() : hiProvider()) === 'browser') return res.status(503).json({ error: 'tts_unavailable' });
 
   let audio: Buffer | null = null, tag = '';
   const fromCache = (k: string) => cache.get(k) || null;
-  if (lang === 'hi' && config.sarvamKey) {
-    tag = crypto.createHash('sha1').update(`sarvam|${config.sarvamSpeakerHi}|${text}`).digest('hex');
+  if (config.sarvamKey) {
+    const v = sarvamVoiceFor(text);
+    tag = crypto.createHash('sha1').update(`sarvam|${v.model}|${v.speaker}|${text}`).digest('hex');
     audio = fromCache(tag) || await sarvamTts(text);
   }
   if (!audio && live()) {
@@ -165,23 +189,34 @@ voiceRouter.post('/stt', requireVoicePlan, rateLimit({ windowMs: 60_000, max: 30
       const j: any = await r.json();
       return res.json({ text: String(j.text || '').trim(), language: norm(String(j.language_code || '').toLowerCase()) });
     }
-    // Sarvam: auto-detects the language; Hindi comes back in Devanagari, English in English.
-    // Try the newest model first, then older ones, so a model/plan mismatch never breaks listening.
-    const models = [process.env.SARVAM_STT_MODEL, 'saaras:v4', 'saaras:v3', 'saarika:v2.5'].filter((m, k, a) => m && a.indexOf(m) === k) as string[];
+    // Sarvam Saaras v4: auto-detects the language and writes code-mixed speech the way it was said
+    // ("मेरा SIP कितना है?") — Hindi in Devanagari, English words in English. Finance keyterms help with accents.
+    // Tries the richest request first, then plainer ones / older models, so a plan or API change never breaks listening.
+    const attempts: { model: string; extra: boolean }[] = [];
+    for (const model of [config.sarvamSttModel, 'saaras:v4', 'saaras:v3', 'saarika:v2.5'].filter((m, k, a) => m && a.indexOf(m) === k)) {
+      if (model.startsWith('saaras')) attempts.push({ model, extra: true });
+      attempts.push({ model, extra: false });
+    }
     let lastErr = '';
-    for (const model of models) {
+    for (const { model, extra } of attempts) {
       const f = new FormData();
       f.append('file', new Blob([bytes], { type: cleanMime }), `speech.${ext}`);
       f.append('model', model);
       f.append('language_code', 'unknown');
+      if (extra) {
+        f.append('mode', 'codemix');
+        if (model.includes('v4')) f.append('keyterms', JSON.stringify(STT_KEYTERMS));
+      }
       const r = await fetch('https://api.sarvam.ai/speech-to-text', { method: 'POST', headers: { 'api-subscription-key': config.sarvamKey }, body: f });
       if (r.ok) {
         const j: any = await r.json();
-        return res.json({ text: String(j.transcript || '').trim(), language: norm(String(j.language_code || '').toLowerCase()), engine: `sarvam:${model}` });
+        const text = String(j.transcript || '').trim();
+        const language = /[\u0900-\u097F]/.test(text) ? 'hi' : norm(String(j.language_code || '').toLowerCase());
+        return res.json({ text, language, engine: `sarvam:${model}${extra ? ':codemix' : ''}` });
       }
       lastErr = `${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`;
-      console.error('[voice] sarvam stt failed', model, lastErr);
-      if (r.status === 401 || r.status === 403) break;   // bad key — other models won't help
+      console.error('[voice] sarvam stt failed', model, extra, lastErr);
+      if (r.status === 401 || r.status === 403) break;   // bad key — other attempts won't help
     }
     return res.status(502).json({ error: 'stt_failed', detail: lastErr.slice(0, 200) });
   } catch (e: any) {

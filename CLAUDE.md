@@ -3,14 +3,14 @@
 > Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **7 Dec 2026** (Dec: **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **7 Dec 2026** (Dec: **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-80). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-81). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -385,7 +385,16 @@ unread-alerts badge, native biometric lock overlay).
   `index.localizeDreams()` shows each dream in the current language (stored names → `catalogLocalName()` → AI translate,
   `translateTexts` now works both ways hi↔en). Routes add `GET /brain/activity`,
   `POST /brain/capture`, `POST /brain/tick`.
-- **Voice (D-44):** `routes/voice.ts` — `GET /voice/status`, `POST /voice/tts` (ElevenLabs `eleven_multilingual_v2`, LRU
+- **Voice (D-81, Dec 2026 — supersedes the D-44 provider order below):** Sarvam for all languages when `SARVAM_API_KEY` is set.
+  TTS Bulbul `SARVAM_TTS_MODEL` (default `bulbul:v4-flash`), one voice per language from `sarvamVoiceFor(text)`:
+  `SARVAM_SPEAKER_EN` (default `simran_en_conversation`), `SARVAM_SPEAKER_HI` (`simran_hi_conversation`), `SARVAM_SPEAKER_MIX`
+  (`simran_enhi_companion`, used when a Devanagari reply has English words); a v3 name like `ritu` auto-switches the call to
+  `bulbul:v3`. STT Saaras `SARVAM_STT_MODEL` (default `saaras:v4`) with `mode=codemix` + `STT_KEYTERMS`, then plain/older
+  fallbacks. ElevenLabs = fallback only. Voice replies mirror the user's language per turn incl. Hinglish (`replyStyle` →
+  `mix`); `/qa` returns `reply_style`. Clients split replies with `splitForSpeech` and prefetch 2 clips ahead; web
+  `watchBargeIn` stops playback when the user talks over Neo; end-of-speech 0.8 s (web) / 0.9 s (mobile); chime first turn only.
+  Tests: `test/voice.test.ts`.
+- **Voice (D-44, original):** `routes/voice.ts` — `GET /voice/status`, `POST /voice/tts` (ElevenLabs `eleven_multilingual_v2`, LRU
   cache), `POST /voice/stt` (ElevenLabs Scribe → else Sarvam `saaras:v4` when `SARVAM_API_KEY` is set (opt `SARVAM_STT_MODEL`) → else 503 and the device recogniser; auto-detects language, no forced hint; `/voice/status.stt` = elevenlabs|sarvam|browser). Env `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICE_ID_HI`
   (opt `ELEVENLABS_TTS_MODEL`/`ELEVENLABS_STT_MODEL`). Default ElevenLabs voice = premade "Sarah" (`EXAVITQu4vr4xnSDxMaL`), expressive settings (stability 0.35, style 0.45).
   Voice-mode replies use a separate `VOICE_STYLE` prompt (2–4 warm spoken sentences, max_tokens 300). No key → best
@@ -712,7 +721,7 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
   `RATE_LIMIT=off` only works outside production. Last run (7 Dec 2026, pglite-socket `maxConnections: 8`): 3,005 checks, 0 failed.
 - **Route order gotcha:** routers mounted at `/v1` (insights, compliance) call `requireAuth` for every path they see, so any
   route WITHOUT a user token (`/v1/cron`, `/v1/billing/webhook`, `/v1/public`) must be mounted BEFORE them in `index.ts`.
-- **Test suite:** `cd server && npm test` runs **288 assertions** (incl. `pricing.test.ts`: prices, decoy maths, voice gating, caps, feature plan, legacy keys, college emails) (incl. `growth.test.ts`: segments, loan mix/EMI, check-in streaks, access rules, employer pricing, share text) (incl. `taxstory.test.ts`: tax-story maths, break-even, confidence, ZIP validity, CA intent) (incl. `analytics.test.ts`: funnel maths + new dream quick-picks) (incl. `dreamdraft.test.ts`) (incl. `marketdeck.test.ts`) (incl. `visuals.test.ts`: dream match, cost split, savings path, Hindi labels, trigger gate) (incl. `market.test.ts`: impacts, news themes, RSS parse, source gating) (incl. `lang.test.ts`: reply-language detection) (incl. `fileparse.test.ts`: CSV/holdings/capital-gains server parsing) (+ `translate.test.ts`: chunking, truncated-reply salvage, failure fallback) (incl. `brain.test.ts`, 44 checks: money map, planning maths
+- **Test suite:** `cd server && npm test` runs **296 assertions** (incl. `voice.test.ts`: Hinglish detection, reply style, per-language Sarvam voice, keyterms) (incl. `pricing.test.ts`: prices, decoy maths, voice gating, caps, feature plan, legacy keys, college emails) (incl. `growth.test.ts`: segments, loan mix/EMI, check-in streaks, access rules, employer pricing, share text) (incl. `taxstory.test.ts`: tax-story maths, break-even, confidence, ZIP validity, CA intent) (incl. `analytics.test.ts`: funnel maths + new dream quick-picks) (incl. `dreamdraft.test.ts`) (incl. `marketdeck.test.ts`) (incl. `visuals.test.ts`: dream match, cost split, savings path, Hindi labels, trigger gate) (incl. `market.test.ts`: impacts, news themes, RSS parse, source gating) (incl. `lang.test.ts`: reply-language detection) (incl. `fileparse.test.ts`: CSV/holdings/capital-gains server parsing) (+ `translate.test.ts`: chunking, truncated-reply salvage, failure fallback) (incl. `brain.test.ts`, 44 checks: money map, planning maths
   round-trips, dreams waterfall, cascade, affordability, life events, next-moves ranking, engine-agreement) across `test/*.ts` (the script loops
   every file): `calc` (tax/filing/score/networth math + edge cases), `engines` (score dimensions, ITR
   form branches, surcharge + **marginal relief**, **capital-loss set-off / carry-forward / house-property
@@ -861,7 +870,7 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 - Superseded v1 Claude Docs: workflow https://claude.ai/artifact/GpTHJJ3yDQTBdM8aUL29EN · Task 8
   https://claude.ai/artifact/6exAgesNxigapxUeUDvGb6 . Research findings: https://claude.ai/artifact/9HYp3wHKdfiTo4c9xmVoMf
 
-### 12.5 Voice cost (Nov 2026 estimate, list prices — real spend is in each provider dashboard)
+### 12.5 Voice cost — **updated 7 Dec 2026 (D-81): all-Sarvam ≈ ₹0.7 per voice reply** (Bulbul v4 Flash ₹20/10k chars ≈ ₹0.6 for ~300 chars + Saaras ₹30/hr ≈ ₹0.07 + Haiku ≈ ₹0.05). Older Nov 2026 estimate below (list prices — real spend is in each provider dashboard)
 - Routing (code): EN TTS = ElevenLabs `eleven_multilingual_v2` voice "Sarah"; HI TTS = Sarvam `bulbul:v3` speaker
   `ritu` (ElevenLabs fallback); STT = ElevenLabs Scribe v2 if key set, else Sarvam saaras:v4→v3→saarika:v2.5, else device;
   reply text = Claude Haiku 5.5 (voice) / Sonnet 5.5 (chat). Check live providers at `GET /v1/voice/status`.

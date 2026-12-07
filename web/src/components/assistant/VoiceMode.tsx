@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { post, api } from '@/lib/api';
-import { listen, speak, stopSpeaking, voiceStatus, cleanForSpeech, ListenHandle, VoiceLang, ListenError, releaseMic, readyChime } from '@/lib/voice';
+import { listen, speak, stopSpeaking, voiceStatus, cleanForSpeech, ListenHandle, VoiceLang, ListenError, releaseMic, readyChime, watchBargeIn } from '@/lib/voice';
 import type { TKey } from '@/lib/i18n';
 import { ReplyVisuals } from './Visuals';
 
@@ -41,6 +41,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const alive = useRef(true);
   const phaseRef = useRef<Phase>('idle');
   const retriedStt = useRef(false);
+  const chimed = useRef(false); // chime only on the first turn — after that the conversation just flows
   const replyRef = useRef<HTMLDivElement>(null);
   // Each new answer starts at the top, then the box follows the voice as it reads.
   useEffect(() => { const el = replyRef.current; if (el) el.scrollTo({ top: 0 }); }, [reply]);
@@ -73,7 +74,11 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
     // "Getting ready" until the recogniser is really live — then a chime says "talk now",
     // so the first words are never lost.
     setNote(''); setHeard(''); setP('starting');
-    const h = listen(lang as VoiceLang, (v) => setLevel(v), (partial) => setHeard(partial), () => { if (alive.current) { setP('listening'); readyChime(); } });
+    const h = listen(lang as VoiceLang, (v) => setLevel(v), (partial) => setHeard(partial), () => {
+      if (!alive.current) return;
+      setP('listening');
+      if (!chimed.current) { chimed.current = true; readyChime(); }
+    });
     handleRef.current = h;
     const { text, language, error } = await h.result;
     handleRef.current = null;
@@ -121,7 +126,10 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
       setReply(cleanForSpeech(answer)); setVisuals(res.message?.visuals || null); setProposal(res.proposedAction?.kind === 'add_dream' ? res.proposedAction : null); setP('speaking');
       // Speak in the language the answer is actually in (the server answers in the language you used).
       const spokenLang: VoiceLang = res.reply_lang === 'hi' || res.reply_lang === 'en' ? res.reply_lang : /[ऀ-ॿ]/.test(answer) ? 'hi' : replyLang;
+      // Barge-in: start talking over Neo and it stops and listens, like a person would.
+      const unwatch = watchBargeIn(() => { if (phaseRef.current === 'speaking') stopSpeaking(); });
       await speak(answer, spokenLang, follow);
+      unwatch();
       if (!alive.current) return;
       if (navigated) { close(); return; } // step aside so the page (and its guide) is visible
       if (phaseRef.current === 'speaking') turn(); // keep the conversation going

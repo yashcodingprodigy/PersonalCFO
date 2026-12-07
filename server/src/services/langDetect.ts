@@ -71,3 +71,21 @@ export function replyMatches(text: string, lang: ReplyLang): boolean {
   const d = devanagariShare(text);
   return lang === 'hi' ? d >= 0.3 : d <= 0.05;
 }
+
+/** Hinglish = Hindi grammar with English words mixed in ("मेरा SIP कितना है", "mera budget kya hai").
+ *  Used in voice mode so Neo mirrors the user's own mix instead of switching to pure Hindi (D-81). */
+export function isCodeMixed(text: string): boolean {
+  const s = String(text || '');
+  const deva = /[ऀ-ॿ]/.test(s);
+  const latin = (s.match(/[A-Za-z]{2,}/g) || []).filter((w) => !/^(rs|inr|ok|okay)$/i.test(w));
+  if (deva) return latin.length >= 2 || (latin.length >= 1 && latin.join('').length >= 6);
+  return isHinglish(s);   // Hindi in Latin letters (device speech recognition) is almost always mixed
+}
+
+export type ReplyStyle = 'en' | 'hi' | 'mix';
+/** How a spoken reply should sound: plain English, Hindi, or the same Hindi-English mix the user used. */
+export function replyStyle(text: string, lang: ReplyLang): ReplyStyle {
+  if (lang === 'en') return 'en';
+  if (explicitLang(text) === 'hi') return 'hi';
+  return isCodeMixed(text) ? 'mix' : 'hi';
+}
