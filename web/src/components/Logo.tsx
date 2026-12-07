@@ -7,10 +7,10 @@ type Variant = 'tile' | 'plain-dark' | 'plain-light' | 'mono-black' | 'mono-whit
 /**
  * The mark. Default = the pine tile, which works on any background.
  * `dark` = the tile is sitting on a pine/dark background → adds the 12% white hairline so its edge stays visible.
- * Below 32 px the spark is dropped and the bars are enlarged (the favicon rule).
+ * Only below 20 px is the spark dropped and the bars enlarged (the 16 px favicon rule) — every UI size shows the spark.
  */
 export function LogoMark({ size = 32, dark = false, variant = 'tile', title }: { size?: number; dark?: boolean; variant?: Variant; title?: string }) {
-  const small = size < 32 && variant === 'tile';
+  const small = size < 20 && variant === 'tile';
   const ramp = variant === 'plain-light' ? B.ramp.light : variant === 'mono-black' ? ['#000000', '#000000', '#000000'] : variant === 'mono-white' ? ['#FFFFFF', '#FFFFFF', '#FFFFFF'] : B.ramp.dark;
   const spark = variant === 'plain-light' ? B.spark.light : variant === 'mono-black' ? '#000000' : variant === 'mono-white' ? '#FFFFFF' : B.spark.dark;
   const t = small ? `translate(${B.favicon.dx} ${B.favicon.dy}) scale(${B.favicon.scale})` : undefined;

@@ -23,9 +23,9 @@ Three rising bars with a four-point spark above the tallest — money growing to
 | Spark | four-point star, 17 wide, 4.5 above the tall bar, centred on it |
 | Optical centre | whole mark 1.5 left and 1 up of the geometric centre |
 | Tile | full 100 × 100, corner radius 22.37 %, continuous curvature (60 % smoothing) — the iOS icon shape |
-| Below 32 px | spark removed, bars scaled 1.18× (favicon rule) |
+| Below 20 px only | spark removed, bars scaled 1.18× (16 px favicon rule). Every UI size (20 px and up) shows the spark. |
 | Clear space | at least one bar width (14) on every side |
-| Minimum size | 16 px mark · 32 px with spark · 120 px wide lockup |
+| Minimum size | 16 px mark · 20 px with spark · 120 px wide lockup |
 
 ## 3. Exact colours (solid hex only — no opacity, no gradients on the logo)
 | Use | Hex |

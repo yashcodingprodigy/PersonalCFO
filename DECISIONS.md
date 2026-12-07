@@ -542,7 +542,7 @@ shape) and bars, optical centring (mark 1.5 left / 1 up), and **solid hex colour
 (`brand/logo/build_logo.py`) writes every logo file, the web favicon/apple/PWA icons (+ maskable), mobile icon/adaptive/
 mono/notification/splash, the email logo, the LinkedIn picture, and the code constants `web|mobile src/lib/brandMark.ts`
 (`BRAND_MARK`). The apps draw the logo only through `Logo.tsx` (web) and `BrandMark.tsx` (mobile). Emails use one
-`emailHeader()`. The PWA manifest pointed at icons outside `public/` (broken) → fixed, and the web app gained a real favicon.
+`emailHeader()`. The spark shows at every UI size (20 px and up); only the 16 px favicon drops it (first cut dropped it below 32 px, which hid it in the 24–28 px sidebar/nav logos). The PWA manifest pointed at icons outside `public/` (broken) → fixed, and the web app gained a real favicon.
 **Why:** Yash wants the logo locked and identical on every surface now and in future, with the "hidden" premium design
 details. Solid hex (not opacity) keeps colours identical on any background; one generator means no hand-drawn copies drift.
 Rejected: N-of-bars monogram (C1) — looked worse once refined. Trademark: plain bars are a weak device mark alone → file

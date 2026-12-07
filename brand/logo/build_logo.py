@@ -97,7 +97,7 @@ png(svg(full_bleed(1.0)), f'{out}/neodreams-app-icon-1024.png', 1024, mode='RGB'
 png(files['neodreams-mark.svg'], f'{out}/neodreams-icon-512.png', 512)
 png(files['neodreams-mark.svg'], f'{out}/neodreams-icon-192.png', 192)
 png(svg(full_bleed(1.0)), f'{out}/apple-touch-icon-180.png', 180, mode='RGB')
-png(files['neodreams-favicon.svg'], f'{out}/favicon-32.png', 32)
+png(files['neodreams-mark.svg'], f'{out}/favicon-32.png', 32)
 png(files['neodreams-favicon.svg'], f'{out}/favicon-16.png', 16)
 png(files['neodreams-mark-on-light.svg'], f'{out}/neodreams-mark-on-light-1024.png', 1024)
 png(files['neodreams-mark-mono-black.svg'], f'{out}/neodreams-mark-mono-black-1024.png', 1024)
@@ -106,9 +106,9 @@ png(files['neodreams-lockup-dark.svg'], f'{out}/neodreams-lockup-dark.png', W * 
 
 # ---- 2. web: favicon, apple icon, PWA icons ------------------------------------------------
 web = f'{ROOT}/web'
-open(f'{web}/src/app/icon.svg', 'w').write(files['neodreams-favicon.svg'])
+open(f'{web}/src/app/icon.svg', 'w').write(files['neodreams-mark.svg'])   # browser tab: full mark with the spark
 png(svg(full_bleed(1.0)), f'{web}/src/app/apple-icon.png', 180, mode='RGB')
-ico = [Image.open(io.BytesIO(cairosvg.svg2png(bytestring=files['neodreams-favicon.svg'].encode(), output_width=s, output_height=s))) for s in (48, 32, 16)]
+ico = [Image.open(io.BytesIO(cairosvg.svg2png(bytestring=(files['neodreams-mark.svg'] if s >= 20 else files['neodreams-favicon.svg']).encode(), output_width=s, output_height=s))) for s in (48, 32, 16)]
 ico[0].save(f'{web}/src/app/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 for s in (48, 72, 96, 128, 192, 256, 512):
     png(files['neodreams-mark.svg'], f'{web}/public/icons/icon-{s}.png', s)
@@ -167,7 +167,7 @@ sh += place(sm('#ffffff') + mark(['#000'] * 3, '#000'), 1100, 60, 1.4)
 sh += place(sm('#111') + mark(['#fff'] * 3, '#fff'), 1260, 60, 1.4)
 x = 780
 for sz in [64, 48, 32, 24, 16]:
-    sh += place(tile() if sz >= 32 else fav_tile(), x, 250, sz / 100); x += sz + 26
+    sh += place(tile() if sz >= 20 else fav_tile(), x, 250, sz / 100); x += sz + 26
 sh += place(files['neodreams-lockup-light.svg'].split('>', 1)[1].rsplit('</svg>', 1)[0], 60, 420, 2.2)
 sh += f'<rect x="60" y="680" width="{int(W * 2.2)}" height="240" rx="24" fill="{PINE}"/>'
 sh += place(files['neodreams-lockup-dark.svg'].split('>', 1)[1].rsplit('</svg>', 1)[0], 60, 690, 2.2)
@@ -177,7 +177,7 @@ for i, (ix, iy) in enumerate([(1215, 470), (1290, 470), (1365, 470), (1215, 560)
 sh += place(tile(), 1365, 560, 0.52)
 labels = lab(60, 40, 'Primary mark') + lab(420, 40, 'Construction · continuous corners')
 labels += lab(780, 40, 'Light · on pine · one-colour (trademark filing)')
-labels += lab(780, 235, 'Sizes: 64 · 48 · 32 · 24 · 16 px (spark dropped below 32 px)')
+labels += lab(780, 235, 'Sizes: 64 · 48 · 32 · 24 · 16 px (spark dropped only below 20 px)')
 labels += lab(60, 405, 'Horizontal lockup') + lab(1180, 405, 'App icon')
 sh += f'<path d="{labels}" fill="#5b5a55"/>'
 cairosvg.svg2png(bytestring=svg(sh, SW, SH).encode(), write_to=f'{out}/neodreams-logo-sheet.png', output_width=SW, output_height=SH)

@@ -13,7 +13,7 @@ Overview of everything: `neodreams-logo-sheet.png`.
 - **Tile:** corner radius 22.37 % with 60 % smoothing (the iOS app-icon "squircle"), not a plain rounded square.
 - **Colour version:** solid hex bars #2C7E6C / #3FA991 / #4ECCAE on the tile; spark #4ECCAE.
 - **One-colour version:** every shape at 100% (this is the one to file as the device mark).
-- **Small sizes:** below 32 px the spark is dropped and the bars are enlarged to fill the tile (`favicon*`).
+- **Small sizes:** below 20 px (the 16 px favicon) the spark is dropped and the bars are enlarged to fill the tile (`favicon*`).
 
 ## Colours
 | Name | Hex | Use |
@@ -37,7 +37,7 @@ Wordmark: **Neo** in Manrope ExtraBold + ***Dreams*** in Fraunces Italic (outlin
 
 ## Clear space and minimum size
 - Keep clear space of at least one bar width (14 units) on every side.
-- Smallest with the spark: 32 px. Smallest lockup: 120 px wide.
+- Smallest with the spark: 20 px. Smallest lockup: 120 px wide.
 - Don't recolour individual bars, add shadows, rotate, or stretch.
 
 ## Animation brief (for the Lottie / Higgsfield step)
