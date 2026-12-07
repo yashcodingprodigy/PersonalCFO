@@ -550,6 +550,17 @@ the word mark first, then the exact one-colour mark (attorney search first; not 
 **Also (interface feel):** BRAND.md §7 sets the UI rules (continuous corners, iOS easing, press scale, 44 pt targets, tinted
 shadows, balanced headings); applied globally in `globals.css`/`tailwind.config.ts` (web) and `ui.tsx` (mobile).
 
+### D-83 — Logo animation: vector, generated, one timing everywhere (7 Dec 2026)
+**Decision:** The logo animates as "tile fades in → bars grow up left to right with a small overshoot → spark pops with a
+turn → spark twinkles every 3 s" (1.5 s intro), plus a loader (bars dip in a wave, 1.2 s loop). One generator
+(`brand/logo/animation/build_animation.py`, reads `brand-tokens.json`) writes Lottie JSON (mark intro / loop / loader,
+lockup dark/light), animated SVGs, and MP4/WebM(alpha)/GIF renders (1080², 1080p, 1080×1920 story). Code components: web
+`components/AnimatedLogo.tsx` (pure CSS, `nd-*` keyframes in globals.css) and mobile `components/AnimatedBrandMark.tsx`
+(RN Animated, native driver). Used in: web welcome splash, page loading screens, login success; mobile app-lock screen and
+the shared `Loading` component.
+**Why:** Yash wanted a reusable logo animation. Vector keeps the locked geometry/colours exact at any size and in every
+tool; AI video (Higgsfield) redraws frames and would distort the mark — kept for scenes around the logo instead.
+
 ---
 
 ## E. Reversals / revisits log

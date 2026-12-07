@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnimatedLogo } from '@/components/AnimatedLogo';
 
 // ── Shimmer skeleton ────────────────────────────────────────────────
 export function Skeleton({ className = '' }: { className?: string }) {
@@ -111,14 +112,7 @@ export function LoadingScreen({ loading, quips, delayMs = 200 }: { loading: bool
       onTransitionEnd={() => { if (leaving) setShow(false); }}
       aria-hidden
     >
-      <svg width="88" height="88" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="45" fill="none" stroke="#0F3D34" strokeOpacity="0.10" strokeWidth="5" />
-        <circle cx="50" cy="50" r="45" fill="none" stroke="#2FBC9B" strokeWidth="5" strokeLinecap="round"
-          strokeDasharray="283" transform="rotate(-90 50 50)" className="pw-ring-draw" />
-        {/* explicit origin + box: Safari otherwise rotates the needle around its own middle */}
-      <g className="pw-sweep" style={{ transformOrigin: '50px 50px', transformBox: 'view-box' }}><line x1="50" y1="50" x2="50" y2="18" stroke="#2FBC9B" strokeWidth="3.5" strokeLinecap="round" /></g>
-        <circle cx="50" cy="50" r="5" fill="#2FBC9B" />
-      </svg>
+      <AnimatedLogo mode="loader" size={84} />
       <p key={i} className="pw-fade-up font-display text-3xl sm:text-4xl font-medium text-pine-900 max-w-xl px-6 leading-snug">
         {quips[i]}
       </p>

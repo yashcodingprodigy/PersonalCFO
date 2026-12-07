@@ -49,6 +49,11 @@ Mint 300 #83DEC7 · Mint 100 #DFF5EE · Paper #F7F5F0 / #FAF8F3 · Ink #1A2421.
   on a baseline at 66, starting 22 after the tile (viewBox 380 × 100). Never set the wordmark in live CSS fonts next to the
   mark — it renders differently per browser. Web `<Wordmark height={…} />`, mobile `<BrandLockup height={…} />`.
 
+## 4b. Motion (D-83)
+- The logo animation is generated: `brand/logo/animation/` (Lottie, animated SVG, MP4/WebM/GIF) + web `<AnimatedLogo />`
+  and mobile `<AnimatedBrandMark />`. Bars rise left → right, spark pops and twinkles every 3 s; loader = bars dip in a wave.
+  Timing/easing are fixed (see `brand/logo/animation/README.md`). Never re-animate the logo by hand or with AI video.
+
 ## 5. Never
 - Redraw, trace, or rebuild the mark by hand · change any colour · use opacity on the bars · add shadows, glows,
   outlines, gradients or 3D · rotate, skew or stretch · put the spark on a different bar · change bar count

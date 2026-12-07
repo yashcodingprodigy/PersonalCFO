@@ -3,14 +3,14 @@
 > Single source of truth for the NeoDreams project. Read this first before working on the codebase.
 > Keep it updated when architecture, features, deployment, branding, or compliance decisions change.
 
-Last updated: **7 Dec 2026** (Dec: **D-82 logo LOCKED** — rising bars + spark, exact colours/geometry in `brand/BRAND.md` (HARD RULE), one generator `brand/logo/build_logo.py` → all icons + `brandMark.ts`; **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
+Last updated: **7 Dec 2026** (Dec: **D-83 logo animation** — `brand/logo/animation/` (Lottie/SVG/MP4/GIF) + web `AnimatedLogo` / mobile `AnimatedBrandMark`; **D-82 logo LOCKED** — rising bars + spark, exact colours/geometry in `brand/BRAND.md` (HARD RULE), one generator `brand/logo/build_logo.py` → all icons + `brandMark.ts`; **D-81 voice on Sarvam for EN/HI/Hinglish** (Bulbul v4 Flash + Saaras v4 codemix, sentence-pipelined playback, barge-in on web); **D-80 pricing v2 live** — Plan/Pro/Student, decoy pricing cards, plan limits enforced; **domain moved to neodreams.in** (§7); **D-78 rebrand to NeoDreams** — every screen, email, AI prompt, doc and file renamed; AI/mascot = **Neo** ("Ask Neo"); bundle id `in.neodreams.app`; domain still paywatch.in (`lib/brand.ts`); old images in `archive/old-brand/`; **D-77** investor-day plan + pricing v2 proposal; **D-74 demo refresh + full E2E** — new default demo Riya, demo picker, full wipe on every demo login, `scripts/e2e.ts` (~3,000 checks), fixes: /v1/cron + public share + webhook were shadowed by /v1 routers, rent counted as spending, advance-tax date, salaried TDS wording, score with no spending data;  **D-73 growth pack** — quick onboarding, weekly check-in, save + loan plans, WhatsApp plan share, **paid from day 1** + employer package, segment push; Nov: plain-language Tax page (D-70), CA requests fulfilled by NeoDreams + CA alerts + ITR pack zip (D-71); Markets flip deck, reply visuals, AI cost/model discipline, reply-language rules,
 Sarvam voice, dream drafts (talk-through before save), Money Quest level map, guide pop-up close; **company incorporation
 underway as Neodream Technologies Pvt Ltd** (§12); unbranded survey campaign; final-year-project registration; voice cost
 analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product; brain engine built;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-82). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-83). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
@@ -58,6 +58,7 @@ distribution (insurance + MF commission) — **superseded Dec 2026 by D-76: subs
 > logo. Draw it only via `web/src/components/Logo.tsx` / `mobile/src/components/BrandMark.tsx` (from the generated
 > `brandMark.ts`) or the files in `brand/logo/`. Never redraw, recolour, fade or restyle it. To change it: edit
 > `brand/logo/build_logo.py`, re-run it, log a new decision. Tile #0B2F2A · bars #2C7E6C/#3FA991/#4ECCAE · spark #4ECCAE.
+> Logo motion = `<AnimatedLogo />` (web) / `<AnimatedBrandMark />` (mobile) or `brand/logo/animation/` files (D-83).
 > New screens follow BRAND.md §7 (continuous corners, iOS easing, press scale, 44 pt targets, tinted shadows).
 
 ---

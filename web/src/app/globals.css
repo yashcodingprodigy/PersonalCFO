@@ -310,3 +310,27 @@ p, li { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .pw-login-in, .pw-login-card, .pw-login-word, .pw-login-pop, .pw-login-shake, .pw-login-grow, .pw-login-caret { animation: none !important; }
 }
+
+/* ── Animated logo (D-83) — same timing as brand/logo/animation (Lottie / SVG / video). Don't edit by hand. ── */
+.nd-anim .nd-tile, .nd-anim .nd-bar, .nd-anim .nd-spark { transform-box: fill-box; }
+.nd-anim .nd-tile { transform-origin: 50% 50%; }
+.nd-anim .nd-bar { transform-origin: 50% 100%; }
+.nd-anim .nd-spark { transform-origin: 50% 50%; }
+.nd-intro .nd-tile { animation: nd-tile 200ms cubic-bezier(.32,.72,0,1) both; }
+.nd-intro .nd-bar { animation: nd-bar 433ms cubic-bezier(.32,.72,0,1) both; }
+.nd-intro .nd-b1 { animation-delay: 150ms; } .nd-intro .nd-b2 { animation-delay: 233ms; } .nd-intro .nd-b3 { animation-delay: 317ms; }
+.nd-intro .nd-spark { animation: nd-pop 300ms cubic-bezier(.32,.72,0,1) 600ms both, nd-twinkle 3s cubic-bezier(.32,.72,0,1) 1000ms infinite; }
+.nd-intro.nd-once .nd-spark { animation: nd-pop 300ms cubic-bezier(.32,.72,0,1) 600ms both, nd-twinkle 3s cubic-bezier(.32,.72,0,1) 1000ms 1; }
+.nd-intro .nd-word { animation: nd-word 433ms cubic-bezier(.32,.72,0,1) 667ms both; }
+.nd-idle .nd-spark { animation: nd-twinkle 3s cubic-bezier(.32,.72,0,1) infinite; }
+.nd-loader .nd-bar { animation: nd-load 1200ms cubic-bezier(.32,.72,0,1) infinite; }
+.nd-loader .nd-b2 { animation-delay: 133ms; } .nd-loader .nd-b3 { animation-delay: 267ms; }
+.nd-loader .nd-spark { animation: nd-tw 1200ms cubic-bezier(.32,.72,0,1) infinite; }
+@keyframes nd-tile { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes nd-bar { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.06); } 100% { transform: scaleY(1); } }
+@keyframes nd-pop { 0% { transform: scale(0) rotate(-60deg); } 60% { transform: scale(1.15) rotate(0); } 100% { transform: scale(1); } }
+@keyframes nd-twinkle { 0% { transform: scale(1) rotate(0); } 4% { transform: scale(.85); } 8% { transform: scale(1.12) rotate(12deg); } 13%, 100% { transform: scale(1) rotate(0); } }
+@keyframes nd-word { from { opacity: 0; transform: translateX(-3px); } to { opacity: 1; transform: none; } }
+@keyframes nd-load { 0%, 33%, 100% { transform: scaleY(1); } 17% { transform: scaleY(.55); } }
+@keyframes nd-tw { 0%, 42%, 72%, 100% { transform: scale(1) rotate(0); } 56% { transform: scale(1.25) rotate(15deg); } }
+@media (prefers-reduced-motion: reduce) { .nd-anim .nd-tile, .nd-anim .nd-bar, .nd-anim .nd-spark, .nd-anim .nd-word { animation: none !important; } }

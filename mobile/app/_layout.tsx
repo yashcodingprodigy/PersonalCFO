@@ -16,7 +16,7 @@ import { BIOLOCK_KEY } from '@/lib/prefs';
 import { Button, H2, Soft } from '@/components/ui';
 import { GuideCard } from '@/components/GuideCard';
 import { registerPush } from '@/lib/push';
-import { BrandMark } from '@/components/BrandMark';
+import { AnimatedBrandMark } from '@/components/AnimatedBrandMark';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SystemUI.setBackgroundColorAsync(C.paper).catch(() => {});
@@ -99,7 +99,7 @@ function BiometricLock({ enabled }: { enabled: boolean }) {
   if (!enabled || !on || !locked) return null;
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.pine950, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
-      <BrandMark size={88} dark />
+      <AnimatedBrandMark size={88} dark />
       <H2 style={{ color: C.white }}>NeoDreams is locked</H2>
       <Soft style={{ color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>Unlock to see your money.</Soft>
       <Button kind="mint" title={Platform.OS === 'ios' ? 'Unlock with Face ID' : 'Unlock'} icon="finger-print" onPress={unlock} />

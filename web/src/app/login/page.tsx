@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Wordmark, LogoMark } from '@/components/Logo';
+import { Wordmark } from '@/components/Logo';
+import { AnimatedLogo } from '@/components/AnimatedLogo';
 import { api, setTokens, getTokens, clearCache } from '@/lib/api';
 import { useLang } from '@/lib/i18n';
 
@@ -279,7 +280,7 @@ export default function Login() {
 
           {step === 'done' && (
             <div className="py-10 flex flex-col items-center text-center pw-login-in">
-              <div className="pw-login-pop"><LogoMark size={88} /></div>
+              <AnimatedLogo size={96} once />
               <h1 className="font-display text-3xl font-medium mt-6">{c.done} 🎉</h1>
               <p className="text-sm text-ink-soft mt-2">{c.doneSub}</p>
               <div className="mt-6 h-1.5 w-40 rounded-full bg-paper-100 overflow-hidden"><div className="h-full bg-mint-500 rounded-full pw-login-load" /></div>

@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { C, R, SP, T, shadow, FONT } from '@/lib/theme';
 import { useTr } from '@/lib/i18n';
 import { groupDigits, digitsOnly } from '@/lib/format';
+import { AnimatedBrandMark } from './AnimatedBrandMark';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const Icon = ({ name, size = 20, color = C.ink, style }: { name: IconName; size?: number; color?: string; style?: any }) =>
@@ -299,7 +300,7 @@ export function Orb({ size = 160, level = 0, mode = 'idle' }: { size?: number; l
 
 export function Loading({ label }: { label?: string }) {
   return <View style={{ paddingVertical: 60, alignItems: 'center', gap: 12 }} accessibilityLabel="Loading">
-    <Orb size={72} mode="thinking" />
+    <AnimatedBrandMark size={64} mode="loader" />
     {label ? <Small>{label}</Small> : null}
   </View>;
 }
