@@ -37,6 +37,7 @@ export default function Voice() {
   const alive = useRef(true);
   const phaseRef = useRef<Phase>('idle');
   const scroll = useRef<any>(null);
+  const retriedFirst = useRef(false); // one silent retry if the very first turn hears nothing
   const contentH = useRef(0);
   const setP = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
@@ -66,7 +67,14 @@ export default function Voice() {
     const { text, language, error } = await h.result;
     handle.current = null;
     if (!alive.current) return;
+    if (!text && error === 'no-speech' && !retriedFirst.current) {
+      // First turn missed you (mic still waking up): listen again once, quietly.
+      retriedFirst.current = true;
+      setTimeout(() => { turn(); setNote(lang === 'hi' ? 'सुनाई नहीं दिया — बोलिए, मैं सुन रहा हूँ।' : "Didn't catch that — go ahead, I'm listening."); }, 200);
+      return;
+    }
     if (!text) { setP('idle'); if (error === 'denied') setDenied(true); setNote(t(ERR[error || 'no-speech'])); return; }
+    retriedFirst.current = true;
     setHeard(text); setReply(''); setVisuals(null); setOpening(null); setP('thinking');
     // D-57: the app language decides; only Hindi in Devanagari (what speech-to-text gives for spoken Hindi) switches it.
     // (The speech engine's own language guess is ignored — it often tags accented English as Hindi.)

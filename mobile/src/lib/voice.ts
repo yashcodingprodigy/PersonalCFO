@@ -41,6 +41,7 @@ async function playMode() {
 }
 
 /** Hands-free listen. `recorder` comes from useAudioRecorder(RECORDING) in the voice screen. */
+let firstTurn = true; // first recording since the app opened
 export function listen(recorder: AudioRecorder, lang: VoiceLang, cb: { onLevel?: (v: number) => void; onPartial?: (s: string) => void; onReady?: () => void } = {}): ListenHandle {
   let stopRequested = false, cancelled = false;
   let finish: () => void = () => {};
@@ -50,31 +51,38 @@ export function listen(recorder: AudioRecorder, lang: VoiceLang, cb: { onLevel?:
     if (st.stt === 'browser' || serverSttBroken) return deviceListen(lang, cb, () => stopRequested || cancelled, (f) => { finish = f; });
     try {
       await recordMode();
+      // The first recording after the audio session switches needs a moment, or iOS hands back silence / no metering.
+      if (firstTurn) await new Promise((r) => setTimeout(r, 250));
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch { return { text: '', language: null, error: 'no-mic' }; }
+    firstTurn = false;
     cb.onReady?.();
     // Simple voice-activity detection on the metering level.
     const started = Date.now();
-    let heardAt = 0, lastLoud = 0;
+    // meterOk: the recorder has given at least one real level reading. On the first recording after launch it
+    // sometimes gives none (-160 / undefined) — then we can't tell silence from speech, so we send the audio anyway.
+    let heardAt = 0, lastLoud = 0, meterOk = false;
     await new Promise<void>((resolve) => {
       finish = resolve;
       const iv = setInterval(() => {
         if (stopRequested || cancelled) { clearInterval(iv); resolve(); return; }
         let db = -160;
         try { db = recorder.getStatus().metering ?? -160; } catch {}
+        if (db > -159) meterOk = true;
         const level = Math.max(0, Math.min(1, (db + 55) / 45));
         cb.onLevel?.(level);
         const now = Date.now();
-        if (level > 0.2) { if (!heardAt) heardAt = now; lastLoud = now; } // low enough for a quick "yes" / "haan"
+        // Ignore the first 300 ms (start-up click, haptic tap) so they don't count as speech.
+        if (now - started > 300 && level > 0.2) { if (!heardAt) heardAt = now; lastLoud = now; } // still catches a quick "yes" / "haan"
         const silentFor = lastLoud ? now - lastLoud : 0;
-        if ((heardAt && silentFor > 900 && now - heardAt > 500) || now - started > 20000 || (!heardAt && now - started > 7000)) { clearInterval(iv); resolve(); }
+        if ((heardAt && silentFor > 900 && now - heardAt > 500 && now - started > 1300) || now - started > 20000 || (!heardAt && now - started > 7000)) { clearInterval(iv); resolve(); }
       }, 100);
     });
     try { await recorder.stop(); } catch {}
     cb.onLevel?.(0);
     if (cancelled) return { text: '', language: null };
-    if (!heardAt) return { text: '', language: null, error: 'no-speech' };
+    if (!heardAt && meterOk) return { text: '', language: null, error: 'no-speech' };
     const uri = recorder.uri;
     if (!uri) return { text: '', language: null, error: 'stt-failed' };
     try {

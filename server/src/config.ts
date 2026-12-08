@@ -43,6 +43,8 @@ export const config = {
   emailProvider: process.env.EMAIL_PROVIDER || 'dev',
   resendApiKey: process.env.RESEND_API_KEY || '',
   emailFrom: process.env.EMAIL_FROM || 'NeoDreams <noreply@neodreams.in>',
+  // Where replies to our emails land (the real inbox). Sending stays on noreply@.
+  emailReplyTo: process.env.EMAIL_REPLY_TO || 'contact@neodreams.in',
   appUrl: process.env.APP_URL || 'https://www.neodreams.in',
   cronSecret: process.env.CRON_SECRET || '',
   fcmServerKey: process.env.FCM_SERVER_KEY || '',

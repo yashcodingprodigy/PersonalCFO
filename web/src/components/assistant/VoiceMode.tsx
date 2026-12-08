@@ -41,6 +41,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const alive = useRef(true);
   const phaseRef = useRef<Phase>('idle');
   const retriedStt = useRef(false);
+  const retriedFirst = useRef(false); // one silent retry if the very first turn hears nothing
   const chimed = useRef(false); // chime only on the first turn — after that the conversation just flows
   const replyRef = useRef<HTMLDivElement>(null);
   // Each new answer starts at the top, then the box follows the voice as it reads.
@@ -90,7 +91,14 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
       setTimeout(() => { turn(); setNote(msg); }, 300);
       return;
     }
+    if (!text && error === 'no-speech' && !retriedFirst.current) {
+      // First turn missed you (mic still waking up, or you started after a pause): listen again once, quietly.
+      retriedFirst.current = true;
+      setTimeout(() => { turn(); setNote(lang === 'hi' ? 'सुनाई नहीं दिया — बोलिए, मैं सुन रहा हूँ।' : "Didn't catch that — go ahead, I'm listening."); }, 200);
+      return;
+    }
     if (!text) { setP('idle'); setHeard(''); setNote(t(ERR_KEY[error || 'no-speech'])); return; }
+    retriedFirst.current = true; // after one good turn, a miss shows the normal "tap to talk" note
     await respond(text);
   }
 

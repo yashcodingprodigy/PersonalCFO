@@ -6,6 +6,6 @@ export const BRAND = {
   assistant: 'Neo',
   tagline: 'Every dream, a plan',
   site: 'https://www.neodreams.in',
-  supportEmail: 'support@neodreams.in',
-  grievanceEmail: 'grievance@neodreams.in',
+  supportEmail: 'contact@neodreams.in',
+  grievanceEmail: 'contact@neodreams.in',
 } as const;

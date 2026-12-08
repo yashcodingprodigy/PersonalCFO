@@ -225,6 +225,10 @@ function micError(e: any): ListenError {
 /** Mic level meter so the orb visibly reacts — proves the mic is actually hearing you. */
 function meter(stream: MediaStream, onLevel?: (v: number) => void) {
   let raf = 0, ctx: AudioContext | null = null, lastLoud = 0, spoke = false, heard = false;
+  // Sounds before `armAt` are ignored (the "talk now" chime and the mic's own start-up click used to count as speech,
+  // so the first turn ended ~1 s in — before the person had said anything). `loudMs` = how long it has been loud:
+  // a real word is ≥ ~120 ms, a click or the chime's echo is shorter. `signal` = the mic is delivering real audio.
+  let armAt = Date.now(), loudMs = 0, lastTick = 0, signal = false;
   try {
     ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     ctx.resume?.().catch(() => {});
@@ -235,14 +239,22 @@ function meter(stream: MediaStream, onLevel?: (v: number) => void) {
       let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
       const rms = Math.sqrt(sum / buf.length);
       onLevel?.(Math.min(1, rms * 6));
-      if (rms > 0.025) { spoke = true; lastLoud = Date.now(); } // low enough to catch a quiet "yes" / "haan"
-      if (rms > 0.012) heard = true;                             // any voice at all (whispered single words)
+      const now = Date.now(), dtMs = lastTick ? Math.min(100, now - lastTick) : 16; lastTick = now;
+      if (rms > 0.0015) signal = true;                            // a fresh mic sends pure zeros until it is really live
+      if (now >= armAt) {
+        if (rms > 0.025) { loudMs += dtMs; lastLoud = now; if (loudMs >= 120) spoke = true; } // a quiet "yes" / "haan" still passes
+        else loudMs = Math.max(0, loudMs - dtMs / 2);
+        if (rms > 0.012) heard = true;                           // any voice at all (whispered single words)
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   } catch { /* level meter is cosmetic */ }
   return {
     get spoke() { return spoke; }, get heard() { return heard; }, get lastLoud() { return lastLoud; },
+    get signal() { return signal; }, get armAt() { return armAt; },
+    /** Ignore everything for `ms` from now (used while the chime plays). */
+    arm(ms: number) { armAt = Date.now() + ms; spoke = false; heard = false; loudMs = 0; lastLoud = 0; },
     /** false when the browser kept the meter suspended — then we can't detect silence. */
     get working() { return !!ctx && ctx.state === 'running'; },
     stop() { cancelAnimationFrame(raf); onLevel?.(0); ctx?.close().catch(() => {}); },
@@ -254,11 +266,14 @@ function meter(stream: MediaStream, onLevel?: (v: number) => void) {
 // (re-opening it each turn is what swallowed the first ~2 seconds of speech).
 let keptStream: MediaStream | null = null;
 let serverSttBroken = false;
+let freshStream = false;
 async function getMic(md: any): Promise<MediaStream> {
-  if (keptStream && keptStream.getAudioTracks().some((t) => t.readyState === 'live')) return keptStream;
+  if (keptStream && keptStream.getAudioTracks().some((t) => t.readyState === 'live')) { freshStream = false; return keptStream; }
   keptStream = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  freshStream = true;
   return keptStream!;
 }
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Close the microphone (call when the voice screen closes). */
 export function releaseMic() {
   try { keptStream?.getTracks().forEach((t) => t.stop()); } catch {}
@@ -291,6 +306,13 @@ export function listen(lang: VoiceLang, onLevel?: (v: number) => void, onPartial
     catch (e) { return { text: '', language: null, error: micError(e) }; }
     const m = meter(stream, onLevel);
     const release = () => { m.stop(); }; // keep the mic warm for the next turn
+    // First turn after opening: the mic hardware needs a moment before it sends real audio (macOS/Windows often give
+    // ~0.3-1 s of silence). Wait until it does (max 1.5 s) so we don't start listening into a dead stream.
+    if (freshStream) {
+      const t0 = Date.now();
+      while (!m.signal && Date.now() - t0 < 1500) await wait(50);
+      await wait(150);
+    }
 
     // 2a) Server speech-to-text (ElevenLabs Scribe or Sarvam): record → transcribe on our server.
     // The mic is already open, so recording starts instantly — no lost first words, and a single "yes" is kept.
@@ -305,14 +327,18 @@ export function listen(lang: VoiceLang, onLevel?: (v: number) => void, onPartial
         const iv = setInterval(() => {
           const now = Date.now();
           const limit = m.working ? 8000 : 7000; // no meter → just record a fixed window
-          if ((m.spoke && now - m.lastLoud > 800 && now - started > 900) || now - started > 20000 || (!m.spoke && now - started > limit)) { clearInterval(iv); try { rec.stop(); } catch {} }
+          const minEnd = m.armAt + 1000;         // never end a turn in its first second of real listening
+          if ((m.spoke && now - m.lastLoud > 800 && now > minEnd) || now - started > 20000 || (!m.spoke && now - started > limit)) { clearInterval(iv); try { rec.stop(); } catch {} }
         }, 100);
         stopFn = () => { clearInterval(iv); try { rec.stop(); } catch {} };
       });
       rec.start(250);
+      m.arm(350);  // the chime (≈270 ms) and its echo must not count as speech
       onReady?.(); // recording is live — speak now
       await done;
-      const spoke = m.spoke || m.heard || !m.working;
+      // No reliable level reading (suspended meter or a mic that never sent signal) → send the audio anyway and let
+      // speech-to-text decide, instead of throwing the person's words away.
+      const spoke = m.spoke || m.heard || !m.working || !m.signal;
       release();
       if (!spoke || !chunks.length) return { text: '', language: null, error: 'no-speech' };
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });

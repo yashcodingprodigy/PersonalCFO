@@ -8,8 +8,8 @@ export const BRAND = {
   taglineHi: 'हर सपना, एक प्लान',
   domain: 'neodreams.in',
   site: 'https://www.neodreams.in',
-  supportEmail: 'support@neodreams.in',
-  grievanceEmail: 'grievance@neodreams.in',
+  supportEmail: 'contact@neodreams.in',
+  grievanceEmail: 'contact@neodreams.in',
 } as const;
 
 // One-time move of anything saved on this device under the pre-rebrand key names
