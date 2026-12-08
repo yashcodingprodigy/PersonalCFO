@@ -1,0 +1,164 @@
+{
+  "_readme": "Single source of truth for the VIII-semester project paperwork. Edit this file (or ask Claude to), then run: python3 fyp/fyp.py build",
+  "meta": {
+    "project_title": "NeoDreams: Building and Validating an AI-Driven, Goal-Based Personal Finance Platform for Young Indian Earners",
+    "student_name": "Yash Saini",
+    "enrollment_id": "230958090",
+    "programme": "B.Tech. CSFT, VIII Semester",
+    "domain": "Fintech",
+    "project_type": "Business venture incubated at MAHE Innovation Centre",
+    "primary_guide": "Mr. Suhas D Prabhu",
+    "primary_guide_email": "suhas.prabhu@manipal.edu",
+    "secondary_guide": "",
+    "project_coordinator": "Dr. Shilpa Shetty H",
+    "incubator_contact": "Dr. Mathew Peter (MAHE Innovation Centre)",
+    "start_date": "2026-12-07",
+    "_start_date_note": "Week 1 = Monday 7 Dec 2026. Confirm with the guide; change this one date and every week's dates move."
+  },
+  "deadlines": [
+    {
+      "what": "Guide consent letter submitted to Humanities & Management office (AB2)",
+      "due": "2026-11-30",
+      "status": "done"
+    },
+    {
+      "what": "Guide allotted: Mr. Suhas D Prabhu",
+      "due": "2026-12-08",
+      "status": "done"
+    },
+    {
+      "what": "Mid-term assessment",
+      "due": "2027-03-15",
+      "status": "open"
+    },
+    {
+      "what": "Final report approved by guide (plagiarism < 15%, AI content < 20%)",
+      "due": "2027-04-15",
+      "status": "open"
+    },
+    {
+      "what": "End-term assessment (in person; at least 30 days after mid-term)",
+      "due": "2027-04-30",
+      "status": "open"
+    },
+    {
+      "what": "16-week duration certificate from MAHE Innovation Centre",
+      "due": "2027-04-15",
+      "status": "open"
+    },
+    {
+      "what": "Complete weekly work-done log, signed by guide, submitted at final evaluation",
+      "due": "2027-04-30",
+      "status": "open"
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "planned": "Project charter and problem framing; consolidate demand evidence; revised financial model and funding plan; operations tooling for the live product.",
+      "done": [
+        "Pricing v2 live: Plan / Pro / Student plans with monthly limits enforced in the product.",
+        "Voice assistant moved to Sarvam (English, Hindi, Hinglish); cost ≈ ₹0.7 per reply.",
+        "Brand finalised: locked logo, animation and design rules across web and mobile.",
+        "Gamified rewards: scratch cards per completed money move, badges per level.",
+        "Daily Markets refresh from licensed sources; RBI/CPI figures updatable without a release.",
+        "Admin console + daily automated job (alerts, digests, news) via GitHub Actions.",
+        "AI assistant knowledge base syncs on every deploy; product-help articles added.",
+        "60-month financial model v2 and revised funding plan (unit economics, licences, burn, runway, iSAFE terms).",
+        "Guide allotment confirmed: Mr. Suhas D Prabhu."
+      ],
+      "guide_remarks": ""
+    },
+    {
+      "week": 2,
+      "planned": "Present demo, research and plan at the XElevate cohort investor day (14 Dec); record feedback; start literature review (personal finance apps, financial literacy in India, robo-advice).",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 3,
+      "planned": "Literature review: 15-20 papers and industry reports on PFM adoption, goal-based saving, behavioural nudges and AI financial advice; draft the review.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 4,
+      "planned": "Finalise research objectives and hypotheses; design the pilot study (metrics, sample, instruments) with the guide.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 5,
+      "planned": "Company incorporation (Neodream Technologies Pvt Ltd), live payment gateway, trademark filing; pilot readiness checklist.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 6,
+      "planned": "Founding-member launch to the waitlist; verify analytics for the funnel (sign-up, first dream, first money move).",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 7,
+      "planned": "Onboard the pilot cohort (20-30 working 22-30 year-olds); collect baseline data and first interviews.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 8,
+      "planned": "Iterate on pilot feedback; prepare SEBI Investment Adviser application (Principal Officer, NISM certifications).",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 9,
+      "planned": "Pilot data collection (week 3); employer-pilot outreach; follow-up interviews.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 10,
+      "planned": "Interim data analysis (activation, retention, willingness to pay); share findings with the guide.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 11,
+      "planned": "Draft mid-term report: introduction, literature review, objectives, hypotheses, methodology; mid-term presentation outline.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 12,
+      "planned": "Guide review of the mid-term draft and presentation; revisions.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 13,
+      "planned": "Mid-term assessment (on or before 15 Mar 2027); act on panel feedback.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 14,
+      "planned": "Full data analysis and hypothesis tests (funnel, retention, renewals, value delivered).",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 15,
+      "planned": "Write discussion, conclusion, implications, limitations and future scope; run plagiarism (< 15%) and AI-content (< 20%) checks.",
+      "done": [],
+      "guide_remarks": ""
+    },
+    {
+      "week": 16,
+      "planned": "Final report to guide for approval; obtain the 16-week certificate from MAHE Innovation Centre; prepare final presentation (end-term by 30 Apr 2027).",
+      "done": [],
+      "guide_remarks": ""
+    }
+  ],
+  "meetings": []
+}
