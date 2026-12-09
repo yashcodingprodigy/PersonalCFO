@@ -78,4 +78,18 @@ Rules for every new screen, so the app feels as calm and finished as the logo:
 - **Shadows** tinted with Ink #1A2421 (never pure black), layered: a tight one + a soft one.
 - **Text**: headings balanced (`text-wrap: balance`), paragraphs `pretty`, max ~70 characters a line.
 - **One accent**: mint is for the one thing we want tapped; everything else stays pine, paper and ink.
+
+## 8. NeoDreams Glyphs — our own emoji (D-91, 9 Dec 2026)
+- **No OS emoji anywhere in the product UI** (web, mobile, emails, app copy). They look different on every phone and
+  make the app feel cheap. Use our glyphs: web `<Glyph name="trophy" />` / `<GlyphTile />` (`web/src/components/Glyph.tsx`),
+  mobile the same names (`mobile/src/components/Glyph.tsx`). Plain typographic marks (✓ ✕ ★ ↗ ·) are fine in text.
+- **The style (fixed):** 32 × 32 grid · ink outline 2 px, round caps/joins · the colour body is printed **1.25 px
+  down-right of the outline** ("off-register print") — this is the signature, never remove it · one accent per glyph.
+- **Glyph palette** (playful on purpose, not the logo palette): Mango #FFB547 · Coral #FF7A5C · Sky #5AB0FF ·
+  Mint #4ECCAE · Lilac #A58BFF · Rose #FF6B8B. Ink #1A2421 on light, Paper #F7F5F0 on pine/dark (`tone="dark"`).
+- **One source:** `brand/glyphs/build_glyphs.py` → `brand/glyphs/svg/{light,dark}/*.svg`, `glyph-sheet.png`,
+  `web/src/lib/glyphs.ts` + `mobile/src/lib/glyphs.ts`. To add a glyph: add it to the generator in the same style,
+  re-run `python3 brand/glyphs/build_glyphs.py .`, check the sheet. Never hand-edit the generated files or draw a
+  one-off icon in a screen.
+- Sizes: 16–20 inline with text, 24–28 in rows/buttons, 40–64 on tiles and empty states.
 - **Haptics** (mobile): light selection tick on toggles, success on completing a move or a dream.

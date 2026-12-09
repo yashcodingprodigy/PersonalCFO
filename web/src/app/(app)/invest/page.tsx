@@ -16,6 +16,7 @@ import { get, post } from '@/lib/api';
 import { inr, inrApprox } from '@/lib/format';
 import { Donut, StackedBar, Dot, Disclosure, SectionNav, Section, StatTile, Pill, C } from '@/components/kit';
 import { PortfolioXray } from '@/components/PortfolioXray';
+import { InvestAdvisor } from '@/components/invest/InvestAdvisor';
 
 const BUCKET_COLOR: Record<string, string> = { equity: C.pine700, debt: C.mint500, gold: C.amber };
 const BUCKET_LABEL: Record<string, string> = { equity: 'Equity (growth)', debt: 'Debt (stability)', gold: 'Gold (cushion)' };
@@ -25,6 +26,7 @@ export default function InvestPage() {
   const [g, setG] = useState<any>(null);
   const [err, setErr] = useState('');
   const [busyCat, setBusyCat] = useState('');
+  const [education, setEducation] = useState(false);
   function loadInvest() { get('/invest').then(setG).catch((e) => setErr(e.message)); }
   useEffect(() => { loadInvest(); }, []);
 
@@ -42,6 +44,10 @@ export default function InvestPage() {
   return (
     <div className="relative min-h-[60vh]">
       <LoadingScreen loading={!g} quips={INVEST_QUIPS} />
+      {g && g.advisorDemo && g.hasIncome && !education && <InvestAdvisor onShowEducation={() => setEducation(true)} />}
+      {g && g.advisorDemo && education && (
+        <button onClick={() => setEducation(false)} className="mb-4 rounded-2xl border border-violet-500/30 bg-violet-100/60 px-4 py-2 text-xs font-bold text-violet-700">← Back to the personal plan preview</button>
+      )}
       {g && !g.hasIncome && (
         <div className="space-y-4 pw-page-in">
           <h1 className="font-display text-3xl font-medium">Where to invest</h1>
@@ -51,7 +57,7 @@ export default function InvestPage() {
           </div>
         </div>
       )}
-      {g && g.hasIncome && (
+      {g && g.hasIncome && (!g.advisorDemo || education) && (
     <div className="space-y-5 pw-page-in">
       <div>
         <h1 className="font-display text-3xl font-medium">Where to invest</h1>
@@ -128,7 +134,7 @@ export default function InvestPage() {
       <Section id="funds" title="Your monthly plan, step by step" hint="Tap any item for the full why & how.">
         <div className="space-y-2.5">
           {g.recommendations.length === 0 && (
-            <div className="card p-6 text-center text-sm text-ink-soft">You&apos;ve recorded all the suggestions in this plan. 🎉 Update your income or risk level in Settings to get a fresh plan.</div>
+            <div className="card p-6 text-center text-sm text-ink-soft">You&apos;ve recorded all the suggestions in this plan. Update your income or risk level in Settings to get a fresh plan.</div>
           )}
           {g.recommendations.map((r: any, i: number) => (
             <Disclosure key={i}

@@ -46,13 +46,13 @@ export default function DonationReceiptsPage() {
               <h2 className="font-display text-xl font-semibold">{f.donee || 'Donation Receipt'}</h2>
               <p className="text-xs text-ink-faint mt-1">Receipt for donation under Section 80G of the Income-tax Act, 1961</p>
             </div>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto -mx-1 px-1"><table className="w-full text-sm">
               <tbody>
                 {[['Received from', f.donor], ['Donor PAN', f.donorPan?.toUpperCase()], ['Amount', `${inr(amt * 100)}`], ['Date', f.date ? new Date(f.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'], ['Mode of payment', f.mode], ['Purpose', f.purpose || 'General donation'], ['Organisation PAN', f.doneePan?.toUpperCase()], ['80G registration', f.reg80g]].map(([k, v]) => (
                   (v ? <tr key={k as string} className="border-b border-paper-100"><td className="py-2 text-ink-soft w-1/2">{k}</td><td className="py-2 font-semibold">{v}</td></tr> : null)
                 ))}
               </tbody>
-            </table>
+            </table></div>
             <div className="mt-10 flex justify-end text-sm">
               <div className="text-center"><div className="w-44 border-b border-ink-faint mb-1" /><p className="text-xs text-ink-faint">Authorised signatory</p></div>
             </div>

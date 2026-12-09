@@ -5,6 +5,7 @@ import { ReactNode, useState } from 'react';
 import { inr } from '@/lib/format';
 import { BRAND } from '@/lib/brand';
 import { Cycle, Lang, LIST_PRICES, PLAN_COPY, PlanKey, UI, GUARANTEE_DAYS, fill, freeMonths, perMonth, yearlySaving } from '@/lib/pricing';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export interface LivePrice { monthly: number; annual: number; listMonthly?: number; listAnnual?: number }
 
@@ -123,7 +124,7 @@ export function PricingCards({
       {showStudent && (
         <div className="mt-8 text-center">
           <button type="button" onClick={() => setStudentOpen((v) => !v)} className="text-sm font-semibold text-pine-700 underline underline-offset-4">
-            🎓 {studentOpen ? t.studentHide : t.student}
+            <Glyph name="gradCap" size={16} /> {studentOpen ? t.studentHide : t.student}
           </button>
           {studentOpen && (
             <article className="card p-6 mt-4 max-w-xl mx-auto text-left">

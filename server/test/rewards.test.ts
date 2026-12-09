@@ -50,7 +50,9 @@ check('perk amounts are sensible', () => {
     if (d.kind === 'pro_week') assert.strictEqual(d.value.days, 7);
   }
 });
-check('worlds: levels 1–5 Sprout Valley, 6–10 Shield Fort, beyond 25 stays Freedom Peak', () => {
+check('worlds: levels 1–5 Safety Net, 6–10 Protection, beyond 25 stays Financial Freedom', () => {
+  assert.deepStrictEqual(WORLDS.map((w) => w.name), ['Safety Net', 'Protection', 'Tax Saver', 'Wealth Builder', 'Financial Freedom']);
+  assert.ok(WORLDS.every((w) => /^[a-zA-Z]+$/.test(w.glyph)));
   assert.strictEqual(worldIndex(1), 0); assert.strictEqual(worldIndex(5), 0); assert.strictEqual(worldIndex(6), 1); assert.strictEqual(worldIndex(99), 4);
 });
 check('Pro perk upgrades features only while active and only for users with access', () => {

@@ -14,12 +14,13 @@ import { addQuotaBonus } from './entitlements';
 import { DEMO_MOBILE_PREFIX, bustAccess } from './access';
 
 export const PER_WORLD = 5;
+// Worlds = the five stages of a money journey (D-91). `glyph` = a NeoDreams Glyph name (no OS emoji).
 export const WORLDS = [
-  { key: 'sprout', name: 'Sprout Valley', emoji: '🌱', badge: 'Sprout Saver' },
-  { key: 'shield', name: 'Shield Fort', emoji: '🛡️', badge: 'Shield Keeper' },
-  { key: 'canyon', name: 'Tax Canyon', emoji: '🏜️', badge: 'Tax Ninja' },
-  { key: 'woods', name: 'Wealth Woods', emoji: '🌳', badge: 'Wealth Ranger' },
-  { key: 'peak', name: 'Freedom Peak', emoji: '🏔️', badge: 'Peak Climber' },
+  { key: 'safety', name: 'Safety Net', glyph: 'lifebuoy', badge: 'Safety Net Builder', blurb: 'Emergency fund and the basics' },
+  { key: 'protect', name: 'Protection', glyph: 'shield', badge: 'Fully Covered', blurb: 'Health and life cover sorted' },
+  { key: 'tax', name: 'Tax Saver', glyph: 'receipt', badge: 'Tax Smart', blurb: 'Keep more of what you earn' },
+  { key: 'wealth', name: 'Wealth Builder', glyph: 'chartUp', badge: 'Wealth Builder', blurb: 'Investing on autopilot' },
+  { key: 'freedom', name: 'Financial Freedom', glyph: 'peak', badge: 'Financially Free', blurb: 'Dreams funded, future secure' },
 ];
 export const worldIndex = (level: number) => Math.min(WORLDS.length - 1, Math.floor((Math.max(1, level) - 1) / PER_WORLD));
 
@@ -31,12 +32,12 @@ export interface RewardDraft {
 
 // Made-up brands — not real companies — so sample coupons can never be mistaken for a real offer.
 const SAMPLE_COUPONS = [
-  { brand: 'BrewBox Café', emoji: '☕', color: '#9A6B12', offer: 'Buy 1 get 1 on any coffee' },
-  { brand: 'TrailMate Trips', emoji: '🧳', color: '#1F6F86', offer: '₹500 off your next weekend trip' },
-  { brand: 'PageTurn Books', emoji: '📚', color: '#5B3A8E', offer: '20% off any book' },
-  { brand: 'FitNest Gym', emoji: '💪', color: '#B23A2E', offer: '7-day free pass' },
-  { brand: 'SnackSquad', emoji: '🍿', color: '#C08A1E', offer: '₹100 off orders above ₹399' },
-  { brand: 'GadgetGully', emoji: '🎧', color: '#21618C', offer: '10% off earphones' },
+  { brand: 'BrewBox Café', glyph: 'coffee', color: '#9A6B12', offer: 'Buy 1 get 1 on any coffee' },
+  { brand: 'TrailMate Trips', glyph: 'suitcase', color: '#1F6F86', offer: '₹500 off your next weekend trip' },
+  { brand: 'PageTurn Books', glyph: 'books', color: '#5B3A8E', offer: '20% off any book' },
+  { brand: 'FitNest Gym', glyph: 'bolt', color: '#B23A2E', offer: '7-day free pass' },
+  { brand: 'SnackSquad', glyph: 'smile', color: '#C08A1E', offer: '₹100 off orders above ₹399' },
+  { brand: 'GadgetGully', glyph: 'headphones', color: '#21618C', offer: '10% off earphones' },
 ];
 
 /** Deterministic 0..1 from a seed (same user + level → same card, so retries never re-roll). */
@@ -51,9 +52,9 @@ export function drawReward(level: number, seed: string, opts: { samples: boolean
   if (level % PER_WORLD === 0) {
     const w = WORLDS[worldIndex(level)];
     if (opts.proWeekAllowed && r < 0.5) {
-      return { tier: 'golden', kind: 'pro_week', title: 'Pro free for 7 days', body: `You cleared ${w.name}! Talk to Neo by voice in English or Hindi for a week.`, value: { days: 7, badge: w.badge, world: w.key, emoji: '🎙️' }, expiresInDays: 30 };
+      return { tier: 'golden', kind: 'pro_week', title: 'Pro free for 7 days', body: `You cleared ${w.name}! Talk to Neo by voice in English or Hindi for a week.`, value: { days: 7, badge: w.badge, world: w.key, glyph: 'mic' }, expiresInDays: 30 };
     }
-    return { tier: 'golden', kind: 'ai_reads', title: '+25 AI document reads', body: `You cleared ${w.name}! 25 extra AI document reads this month.`, value: { amount: 25, badge: w.badge, world: w.key, emoji: '📄' }, expiresInDays: 30 };
+    return { tier: 'golden', kind: 'ai_reads', title: '+25 AI document reads', body: `You cleared ${w.name}! 25 extra AI document reads this month.`, value: { amount: 25, badge: w.badge, world: w.key, glyph: 'doc' }, expiresInDays: 30 };
   }
   const pool: { kind: RewardKind; w: number }[] = [
     { kind: 'ai_reads', w: 35 }, { kind: 'ai_chats', w: 35 },
@@ -64,12 +65,12 @@ export function drawReward(level: number, seed: string, opts: { samples: boolean
   let x = r * total, kind: RewardKind = pool[0].kind;
   for (const p of pool) { if (x < p.w) { kind = p.kind; break; } x -= p.w; }
   const r2 = rand(`${seed}:${level}:amt`);
-  if (kind === 'ai_reads') { const a = r2 < 0.7 ? 5 : 10; return { tier: 'level', kind, title: `+${a} AI document reads`, body: `${a} extra AI document reads this month: payslips, Form 16, policies.`, value: { amount: a, emoji: '📄' }, expiresInDays: 30 }; }
-  if (kind === 'ai_chats') { const a = r2 < 0.7 ? 15 : 30; return { tier: 'level', kind, title: `+${a} Ask Neo questions`, body: `${a} extra questions to Neo this month.`, value: { amount: a, emoji: '💬' }, expiresInDays: 30 }; }
-  if (kind === 'pro_week') return { tier: 'level', kind, title: 'Pro free for 7 days', body: 'Try the voice assistant in English and Hindi for a week.', value: { days: 7, emoji: '🎙️' }, expiresInDays: 30 };
+  if (kind === 'ai_reads') { const a = r2 < 0.7 ? 5 : 10; return { tier: 'level', kind, title: `+${a} AI document reads`, body: `${a} extra AI document reads this month: payslips, Form 16, policies.`, value: { amount: a, glyph: 'doc' }, expiresInDays: 30 }; }
+  if (kind === 'ai_chats') { const a = r2 < 0.7 ? 15 : 30; return { tier: 'level', kind, title: `+${a} Ask Neo questions`, body: `${a} extra questions to Neo this month.`, value: { amount: a, glyph: 'chat' }, expiresInDays: 30 }; }
+  if (kind === 'pro_week') return { tier: 'level', kind, title: 'Pro free for 7 days', body: 'Try the voice assistant in English and Hindi for a week.', value: { days: 7, glyph: 'mic' }, expiresInDays: 30 };
   const c = SAMPLE_COUPONS[Math.floor(r2 * SAMPLE_COUPONS.length) % SAMPLE_COUPONS.length];
   const code = 'DEMO-' + crypto.createHash('sha1').update(`${seed}:${level}:code`).digest('hex').slice(0, 6).toUpperCase();
-  return { tier: 'level', kind: 'coupon', title: c.offer, body: `${c.brand} · sample coupon for the demo. Not a real offer.`, value: { brand: c.brand, emoji: c.emoji, color: c.color, code, sample: true }, expiresInDays: 30 };
+  return { tier: 'level', kind: 'coupon', title: c.offer, body: `${c.brand} · sample coupon for the demo. Not a real offer.`, value: { brand: c.brand, glyph: c.glyph, color: c.color, code, sample: true }, expiresInDays: 30 };
 }
 
 const show = (row: any) => {
@@ -108,7 +109,7 @@ export async function listRewards(userId: string) {
   await syncRewards(userId);
   const rows = await query(`SELECT * FROM rewards WHERE user_id = $1 ORDER BY (status = 'new') DESC, level DESC`, [userId]);
   const done = rows.length;
-  const badges = rows.filter((r: any) => r.tier === 'golden' && r.status !== 'new').map((r: any) => ({ name: r.value?.badge, world: r.value?.world, emoji: WORLDS[worldIndex(r.level)].emoji }));
+  const badges = rows.filter((r: any) => r.tier === 'golden' && r.status !== 'new').map((r: any) => { const w = WORLDS[worldIndex(r.level)]; return { name: w.badge, world: w.key, glyph: w.glyph }; });
   return {
     rewards: rows.map(show),
     unscratched: rows.filter((r: any) => r.status === 'new').length,

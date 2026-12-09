@@ -177,12 +177,12 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
           caText = hi ? 'आपके CA ने अभी कोई डॉक्यूमेंट नहीं माँगा है। चाहें तो कहिए "मेरा ITR पैक CA को भेज दो" — मैं पूरा पैक भेज दूँगा।' : 'Your CA hasn’t asked for anything right now. Say “send my ITR pack to my CA” and I’ll send the complete pack.';
         } else {
           caNote = `DONE (real action): NeoDreams sent these to the user's CA: ${r.sent.join(', ') || 'nothing'}. ${r.missing.length ? `Not found in NeoDreams: ${r.missing.join(', ')} — ask them to upload these on Monthly records.` : ''} Confirm briefly; do not claim anything else was sent.`;
-          caText = (hi ? `✅ आपके CA को भेज दिया: ${r.sent.join(', ') || '—'}।` : `✅ Sent to your CA: ${r.sent.join(', ') || '—'}.`) + (r.missing.length ? (hi ? ` अभी नहीं मिला: ${r.missing.join(', ')} — इन्हें Monthly records में अपलोड करें।` : ` Not in NeoDreams yet: ${r.missing.join(', ')} — upload them on Monthly records.`) : '');
+          caText = (hi ? `आपके CA को भेज दिया: ${r.sent.join(', ') || '—'}।` : `Sent to your CA: ${r.sent.join(', ') || '—'}.`) + (r.missing.length ? (hi ? ` अभी नहीं मिला: ${r.missing.join(', ')} — इन्हें Monthly records में अपलोड करें।` : ` Not in NeoDreams yet: ${r.missing.join(', ')} — upload them on Monthly records.`) : '');
         }
       } else {
         const r = await sendItrPackToCa(req.userId!, link.link_id, u?.name || '');
         caNote = `DONE (real action): NeoDreams sent the user's ITR pack (FY ${r.fy}, ${r.included.length} sections: ${r.included.map((x) => x.label).join(', ')}) to their CA as one zip. ${r.missing.length ? `Missing: ${r.missing.join(', ')}.` : ''} Confirm briefly.`;
-        caText = (hi ? `📦 आपका ITR पैक (FY ${r.fy}) CA को भेज दिया — ${r.included.length} हिस्से।` : `📦 Sent your ITR pack (FY ${r.fy}) to your CA — ${r.included.length} sections.`) + (r.missing.length ? (hi ? ` अभी नहीं है: ${r.missing.join(', ')}।` : ` Not in NeoDreams yet: ${r.missing.join(', ')}.`) : '');
+        caText = (hi ? `आपका ITR पैक (FY ${r.fy}) CA को भेज दिया — ${r.included.length} हिस्से।` : `Sent your ITR pack (FY ${r.fy}) to your CA — ${r.included.length} sections.`) + (r.missing.length ? (hi ? ` अभी नहीं है: ${r.missing.join(', ')}।` : ` Not in NeoDreams yet: ${r.missing.join(', ')}.`) : '');
       }
     } catch (e: any) {
       caNote = `Tried to send documents to the CA but it failed: ${String(e?.message || e).slice(0, 160)}. Apologise briefly and suggest the Tax page's "Send to my CA" button.`;
@@ -209,7 +209,7 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   // Without the AI, keep the dream conversation going with simple deterministic lines.
   if (answer.engine === 'rules' && (draft || dreamAction)) {
     const hi = lang === 'hi';
-    if (focusName) answer.content = hi ? `✨ हो गया — **${focusName}** आपके सपनों में जुड़ गया। प्लान अपने-आप अपडेट हो गया है।` : `✨ Done — **${focusName}** is in your dreams. Your plan has updated itself.`;
+    if (focusName) answer.content = hi ? `हो गया — **${focusName}** आपके सपनों में जुड़ गया। प्लान अपने-आप अपडेट हो गया है।` : `Done — **${focusName}** is in your dreams. Your plan has updated itself.`;
     else if (draft) {
       const need = missing(draft);
       answer.content = need.includes('amount')

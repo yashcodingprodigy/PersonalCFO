@@ -23,7 +23,9 @@ export function Txt({ children, noTr, style, ...rest }: TextProps & { children?:
   const flat = typeof children === 'string' || typeof children === 'number' ? String(children)
     : Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number') ? children.join('') : null;
   const translated = useTr(!noTr && flat != null ? flat : null);
-  return <Text style={[T.body, style]} maxFontSizeMultiplier={1.6} {...rest}>{!noTr && flat != null ? translated : children}</Text>;
+  // flexShrink 1: in React Native text does NOT shrink inside a row by default, so a long label next to an amount
+  // pushed the row off the right edge of the screen (Insurance, Tax, Invest…). Now it wraps instead.
+  return <Text style={[{ flexShrink: 1 }, T.body, style]} maxFontSizeMultiplier={1.6} {...rest}>{!noTr && flat != null ? translated : children}</Text>;
 }
 export const H1 = (p: TextProps & { children?: React.ReactNode; noTr?: boolean }) => <Txt accessibilityRole="header" {...p} style={[T.h1, p.style]} />;
 export const H2 = (p: TextProps & { children?: React.ReactNode; noTr?: boolean }) => <Txt accessibilityRole="header" {...p} style={[T.h2, p.style]} />;
@@ -154,7 +156,7 @@ export function Segmented<V extends string | number>({ options, value, onChange,
           <Pressable key={String(o.v)} onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(o.v); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
             style={{ flex: 1, minHeight: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8,
               backgroundColor: on ? (dark ? C.mint500 : C.white) : 'transparent', ...(on && !dark ? shadow : {}) }}>
-            <Txt numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: on ? (dark ? C.pine950 : C.ink) : dark ? 'rgba(255,255,255,0.7)' : C.inkSoft }}>{o.label}</Txt>
+            <Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: 13, fontWeight: '700', color: on ? (dark ? C.pine950 : C.ink) : dark ? 'rgba(255,255,255,0.7)' : C.inkSoft }}>{o.label}</Txt>
           </Pressable>
         );
       })}

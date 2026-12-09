@@ -37,7 +37,7 @@ export async function createRequest(linkId: string, keys: string[], note?: strin
   const row = await one<CaRequest>(
     `INSERT INTO ca_doc_requests (link_id, items, note) VALUES ($1, $2, $3) RETURNING *`,
     [linkId, JSON.stringify(items), note?.slice(0, 500) || null]);
-  await sendMessage(linkId, 'ca', `📄 Requested: ${items.map((i) => i.label).join(', ')}${note ? `\n${note}` : ''}`);
+  await sendMessage(linkId, 'ca', `Requested: ${items.map((i) => i.label).join(', ')}${note ? `\n${note}` : ''}`);
   return row!;
 }
 
@@ -66,7 +66,7 @@ export async function fulfilRequest(userId: string, linkId: string, requestId: s
   const status: FulfilResult['status'] = sent.length && !missing.length ? 'fulfilled' : sent.length ? 'partial' : 'nothing';
   const message = status === 'nothing'
     ? `I couldn't find these in NeoDreams yet: ${missing.join(', ')}. I'll upload them shortly.`
-    : `✅ Sent via NeoDreams: ${sent.map((s) => `${s.label}${s.files > 1 ? ` (${s.files} files)` : ''}`).join(', ')}.${missing.length ? `\nStill to come: ${missing.join(', ')}.` : ''}`;
+    : `Sent via NeoDreams: ${sent.map((s) => `${s.label}${s.files > 1 ? ` (${s.files} files)` : ''}`).join(', ')}.${missing.length ? `\nStill to come: ${missing.join(', ')}.` : ''}`;
   await sendMessage(linkId, 'user', message);
   if (status !== 'nothing') await query(`UPDATE ca_doc_requests SET status = $3, result = $4, fulfilled_at = now() WHERE request_id = $1 AND link_id = $2`, [requestId, linkId, status, JSON.stringify({ sent, missing })]);
   const link = await one<any>(`SELECT ca_id FROM ca_client_links WHERE link_id = $1`, [linkId]);
@@ -94,7 +94,7 @@ export async function sendItrPackToCa(userId: string, linkId: string, userName =
   const pack = await buildItrPack(userId, userName);
   if (pack.zip.length > 8 * 1024 * 1024) { const e: any = new Error('Your pack is larger than 8 MB — download it and share it directly.'); e.code = 'too_large'; throw e; }
   const doc = await addDoc(linkId, 'user', { name: pack.fileName, mimeType: 'application/zip', dataBase64: pack.zip.toString('base64') });
-  await sendMessage(linkId, 'user', `📦 My ITR document pack for FY ${pack.fy} is attached (${pack.included.length} sections).${pack.missing.length ? `\nNot in NeoDreams yet: ${pack.missing.join(', ')}.` : ''}`);
+  await sendMessage(linkId, 'user', `My ITR document pack for FY ${pack.fy} is attached (${pack.included.length} sections).${pack.missing.length ? `\nNot in NeoDreams yet: ${pack.missing.join(', ')}.` : ''}`);
   for (const it of pack.included) if (CHECKLIST_KEY[it.key]) await setChecklistField(linkId, CHECKLIST_KEY[it.key], 'sent', true);
   const link = await one<any>(`SELECT ca_id FROM ca_client_links WHERE link_id = $1`, [linkId]);
   if (link) publish(link.ca_id);

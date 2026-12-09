@@ -7,9 +7,10 @@ import { inr, groupDigits } from '@/lib/format';
 import { insCatColor, PALETTE_HEX } from '@/lib/colors';
 import { toast } from '@/lib/toast';
 import { Skeleton, SkeletonCard, WittyLoader } from '@/components/Skeleton';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
-const CAT_ICON: Record<string, string> = {
-  term_life: '🛡️', health: '🩺', personal_accident: '🦺', critical_illness: '❤️‍🩹', motor: '🚗', home: '🏠', travel: '✈️',
+const CAT_ICON: Record<string, GlyphName> = {
+  term_life: 'shield', health: 'health', personal_accident: 'lifebuoy', critical_illness: 'heart', motor: 'car', home: 'home', travel: 'plane',
 };
 const NO_COVER_CATS = ['travel'];
 const GST = 0.18;
@@ -85,7 +86,7 @@ export default function InsuranceMarket() {
               return (
                 <button key={c.category} onClick={() => openCat(c.category)} className="card p-5 text-left hover:shadow-lift hover:border-pine-600 transition-all">
                   <div className="flex items-center justify-between">
-                    <span className={`grid place-items-center w-11 h-11 rounded-xl text-xl ${col.bg}`}>{CAT_ICON[c.category] || '📄'}</span>
+                    <span className={`grid place-items-center w-11 h-11 rounded-xl ${col.bg}`}><Glyph name={CAT_ICON[c.category] || 'doc'} size={28} /></span>
                     <span className="text-[11px] text-ink-faint">{c.planCount} plans</span>
                   </div>
                   <p className={`text-sm font-bold mt-2.5 ${col.text}`}>{c.label}</p>
@@ -116,7 +117,7 @@ export default function InsuranceMarket() {
     <div className="space-y-5">
       <div>
         <button onClick={() => { setCat(''); setData(null); }} className="text-sm text-pine-700 underline">← All insurance types</button>
-        <h1 className="font-display text-3xl font-medium mt-2">{CAT_ICON[cat]} {data?.label || ''}</h1>
+        <h1 className="font-display text-3xl font-medium mt-2 inline-flex items-center gap-2"><Glyph name={CAT_ICON[cat] || 'shield'} size={34} /> {data?.label || ''}</h1>
         <p className="text-sm text-ink-soft mt-1">Sorted by how well each matches the details you entered. Premiums are <strong>indicative</strong>, not advice — your insurer confirms the final premium at issuance.</p>
       </div>
 
@@ -176,7 +177,7 @@ function PlanCard({ p, coverages, per, isCheapest, onSelect, inCompare, onCompar
           <button onClick={() => setOpen((o) => !o)} className="text-xs text-ocean-600 font-semibold underline shrink-0">View benefits</button>
         </div>
 
-        {isCheapest && <div className="mt-3 rounded-lg bg-mint-100 text-pine-800 text-[11px] font-bold px-3 py-1.5 inline-flex items-center gap-1.5">💰 Lowest indicative premium here</div>}
+        {isCheapest && <div className="mt-3 rounded-lg bg-mint-100 text-pine-800 text-[11px] font-bold px-3 py-1.5 inline-flex items-center gap-1.5"><Glyph name="moneyBag" size={14} /> Lowest indicative premium here</div>}
 
         <dl className="mt-3 space-y-1.5 text-sm">
           {p.claimRatioPct && <div className="flex justify-between"><dt className="text-ink-faint">Claim settlement</dt><dd className="font-semibold">{p.claimRatioPct}%</dd></div>}
@@ -271,7 +272,7 @@ function Checkout({ plan, category, cover, addOns, coverages, me, onClose }: any
           <div className="bg-pine-950 min-h-[60vh] w-full flex items-center justify-center rounded-t-2xl sm:rounded-2xl px-6" role="status" aria-live="polite"><WittyLoader dark title="Calculating your final premium" messages={CALC_MSGS} className="w-full max-w-sm mx-auto" /></div>
         ) : phase === 'done' ? (
           <div className="p-6 text-center">
-            <p className="text-4xl">🎉</p>
+            <Glyph name="party" size={52} />
             <p className="text-lg font-bold mt-2">Application started</p>
             <p className="text-sm text-ink-soft mt-1.5 leading-relaxed">Your application for <strong>{plan.insurer} · {plan.plan}</strong> is in. We’ll arrange it through our IRDAI-licensed insurer partner, confirm the exact premium and issue it here.</p>
             <div className="rounded-lg bg-mint-100 text-pine-800 text-xs px-3 py-2.5 mt-3 leading-relaxed">Issuance &amp; payment are <strong>activating soon</strong> — <strong>no premium has been collected</strong>. Track it under <Link href="/insurance" className="underline font-semibold">Insurance → Your applications</Link>.</div>
@@ -385,7 +386,7 @@ function CompareSheet({ plans, cat, coverages, onClose, onBuy }: any) {
     <div className="card p-4 shadow-lift w-[92vw] max-w-3xl">
       <div className="flex items-center justify-between mb-2"><p className="text-sm font-bold">Comparing {plans.length}</p><button onClick={onClose} className="text-xs text-ink-faint underline">Clear</button></div>
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <div className="overflow-x-auto -mx-1 px-1"><table className="w-full text-xs">
           <thead><tr className="text-ink-faint text-left"><th className="py-1 pr-3 font-medium">Plan</th><th className="font-medium">Premium</th><th className="font-medium">Claims</th><th className="font-medium">Coverages</th><th></th></tr></thead>
           <tbody>
             {plans.map((p: any) => (
@@ -398,7 +399,7 @@ function CompareSheet({ plans, cat, coverages, onClose, onBuy }: any) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

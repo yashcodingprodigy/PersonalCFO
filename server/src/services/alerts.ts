@@ -234,7 +234,7 @@ export function generateAlerts(p: ProfileData, s: AlertSignals, now = new Date()
   if (s.scoreDelta != null && s.scoreDelta > 0) {
     out.push({
       kind: 'score_up', category: 'general', severity: 'good',
-      title: `Your Money Health Score rose ${s.scoreDelta} points 🎉`,
+      title: `Your Money Health Score rose ${s.scoreDelta} points`,
       body: 'Nice work — your recent moves are paying off. Keep the momentum with this month’s actions.',
       actionLabel: 'See actions', actionHref: '/actions',
       dedupeKey: `scoreup_${ym}`,

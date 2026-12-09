@@ -184,8 +184,8 @@ export async function saveDream(
   scheduleBrainTick(userId, 'dream_captured', 300);
   const est = d.estimated ? (lang === 'hi' ? ' (अनुमानित — कभी भी बदलें)' : ' (estimated — edit anytime)') : '';
   const message = lang === 'hi'
-    ? `✨ मैंने **${d.name}** को आपके सपनों में जोड़ दिया — ${inr(amount)}${est}। आपका प्लान अपने-आप अपडेट हो गया है।`
-    : `✨ Added **${d.name}** to your dreams — ${inr(amount)}${est}. Your plan has updated itself.`;
+    ? `मैंने **${d.name}** को आपके सपनों में जोड़ दिया — ${inr(amount)}${est}। आपका प्लान अपने-आप अपडेट हो गया है।`
+    : `Added **${d.name}** to your dreams — ${inr(amount)}${est}. Your plan has updated itself.`;
   trackFirst(userId, 'first_dream', { source, goal_type: d.goalType });
   track(userId, 'dream_added', { source, goal_type: d.goalType });
   return { goalId: row!.goal_id, amount, message };

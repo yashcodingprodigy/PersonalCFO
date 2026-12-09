@@ -104,7 +104,7 @@ export default function NetWorth() {
         </Card>
         <Card style={{ paddingVertical: 4, marginTop: 12 }}>
           <Label style={{ marginTop: 10 }}>Liabilities</Label>
-          {d.liabilities.length ? d.liabilities.map((l: any, i: number) => <Row key={l.label} title={l.label} right={<Num style={{ fontWeight: '700', color: C.red }}>−{inr(l.value)}</Num>} last={i === d.liabilities.length - 1} />) : <Small style={{ paddingVertical: 10, color: C.green }}>Debt-free — nothing owed. 🎉</Small>}
+          {d.liabilities.length ? d.liabilities.map((l: any, i: number) => <Row key={l.label} title={l.label} right={<Num style={{ fontWeight: '700', color: C.red }}>−{inr(l.value)}</Num>} last={i === d.liabilities.length - 1} />) : <Small style={{ paddingVertical: 10, color: C.green }}>Debt-free — nothing owed.</Small>}
         </Card>
         <Button kind="ghost" title="Edit in Settings" onPress={() => router.push('/settings')} />
       </Section>

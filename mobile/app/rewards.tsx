@@ -6,11 +6,10 @@ import { useApi } from '@/lib/hooks';
 import { C, SP } from '@/lib/theme';
 import { Button, Card, Disclaimer, Gap, H3, Loading, Screen, Small, Tiny, Txt } from '@/components/ui';
 import { RewardTile, ScratchCardModal, Reward } from '@/components/ScratchCard';
+import { Glyph } from '@/components/Glyph';
+import { QUEST_WORLDS } from '@/lib/questWorlds';
 
-const BADGES = [
-  { name: 'Sprout Saver', emoji: '🌱' }, { name: 'Shield Keeper', emoji: '🛡️' }, { name: 'Tax Ninja', emoji: '🏜️' },
-  { name: 'Wealth Ranger', emoji: '🌳' }, { name: 'Peak Climber', emoji: '🏔️' },
-];
+const BADGES = QUEST_WORLDS.map((w) => ({ key: w.key, name: w.badge, world: w.name, glyph: w.glyph, tint: w.node[0] }));
 
 export default function Rewards() {
   const q = useApi<any>('/rewards');
@@ -21,7 +20,7 @@ export default function Rewards() {
   const rewards: Reward[] = q.data.rewards || [];
   const fresh = rewards.filter((r) => r.status === 'new');
   const rest = rewards.filter((r) => r.status !== 'new');
-  const owned = new Set((q.data.badges || []).map((b: any) => b.name));
+  const owned = new Set((q.data.badges || []).map((b: any) => b.world));
   const toGolden = Math.max(0, q.data.nextGoldenAt - q.data.levelsCleared);
 
   return (
@@ -37,7 +36,10 @@ export default function Rewards() {
             </View>
           ))}
         </View>
-        <Small style={{ color: 'rgba(255,255,255,0.75)', marginTop: 12 }}>{toGolden === 0 ? '🏆 Golden card unlocked!' : `🏆 ${toGolden} more level${toGolden === 1 ? '' : 's'} to your next golden card`}</Small>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
+          <Glyph name="trophy" size={18} tone="dark" />
+          <Small style={{ color: 'rgba(255,255,255,0.75)', flex: 1 }}>{toGolden === 0 ? 'Golden card unlocked!' : `${toGolden} more level${toGolden === 1 ? '' : 's'} to your next golden card`}</Small>
+        </View>
       </Card>
 
       <Gap h={SP.lg} />
@@ -48,7 +50,7 @@ export default function Rewards() {
         </View>
       ) : (
         <Card style={{ marginTop: 10, alignItems: 'center' }}>
-          <Txt noTr style={{ fontSize: 34 }}>🎟️</Txt>
+          <Glyph name="ticket" size={44} />
           <Small style={{ textAlign: 'center', marginTop: 6 }}>No cards waiting. Finish your next money move to win one.</Small>
           <Button small title="Go to my moves" onPress={() => router.push('/actions')} style={{ marginTop: 10 }} />
         </Card>
@@ -58,10 +60,10 @@ export default function Rewards() {
       <H3>Badges</H3>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
         {BADGES.map((b) => {
-          const has = owned.has(b.name);
+          const has = owned.has(b.key);
           return (
             <View key={b.name} style={{ width: tile, padding: 10, borderRadius: 20, alignItems: 'center', backgroundColor: has ? C.gold100 : C.paper50, borderWidth: 1, borderColor: has ? C.gold : C.paper200 }}>
-              <Txt noTr style={{ fontSize: 26, opacity: has ? 1 : 0.4 }}>{has ? b.emoji : '🔒'}</Txt>
+              <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: has ? b.tint : C.paper100, opacity: has ? 1 : 0.5 }}><Glyph name={has ? b.glyph : 'lock'} size={28} /></View>
               <Tiny style={{ fontWeight: '800', color: has ? C.ink : C.inkFaint, textAlign: 'center', marginTop: 4 }}>{b.name}</Tiny>
             </View>
           );

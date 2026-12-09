@@ -240,7 +240,7 @@ export default function NetWorthPage() {
                   <span className="tabular-nums font-semibold">−{inr(l.value)}</span>
                 </li>
               ))}
-              {nw.liabilities.length === 0 && <li className="py-2.5 text-sm text-signal-green">Debt-free — nothing owed. 🎉</li>}
+              {nw.liabilities.length === 0 && <li className="py-2.5 text-sm text-signal-green">Debt-free — nothing owed.</li>}
             </ul>
           </div>
         </div>

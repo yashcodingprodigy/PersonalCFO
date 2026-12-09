@@ -6,6 +6,7 @@ import { rupeesToPaise, groupDigits } from '@/lib/format';
 import { LoadingScreen } from '@/components/Skeleton';
 import { LevelMap, buildLevels } from '@/components/actions/LevelMap';
 import { ScratchCardModal, Reward } from '@/components/rewards/ScratchCard';
+import { Glyph } from '@/components/Glyph';
 
 // Sarcastic captions that rotate while the action plan loads.
 const LOADING_QUIPS = [
@@ -142,7 +143,7 @@ export default function ActionsPage() {
           <div className="pw-levelup rounded-3xl px-8 py-5 text-center text-white shadow-2xl" style={{ background: 'linear-gradient(135deg,#16544B,#2FBC9B)' }}>
             <p className="text-[11px] font-extrabold uppercase tracking-[.3em] text-mint-100">Level up!</p>
             <p className="font-display text-4xl font-bold mt-1">★ Level {levelUp}</p>
-            <p className="text-xs text-white/80 mt-1">Nice — your score just moved. 🎟️ You won a scratch card!</p>
+            <p className="text-xs text-white/80 mt-1 inline-flex items-center gap-1">Nice — your score just moved. <Glyph name="ticket" size={16} tone="dark" /> You won a scratch card!</p>
           </div>
         </div>
       )}

@@ -47,7 +47,7 @@ export default function Alerts() {
             {brief.data.score != null && <Small style={{ color: 'rgba(255,255,255,0.8)', marginTop: 6 }}>{`Money Health Score ${brief.data.score}${brief.data.scoreDelta ? ` (${brief.data.scoreDelta > 0 ? '+' : ''}${brief.data.scoreDelta} this month)` : ''}`}</Small>}
             {brief.data.investThisMonth > 0 && <Small style={{ color: 'rgba(255,255,255,0.8)', marginTop: 4 }}>{`You can put about ${inr(brief.data.investThisMonth)} to work this month`}</Small>}
             {brief.data.topAction && <Small noTr style={{ color: 'rgba(255,255,255,0.8)', marginTop: 4 }}>{`→ ${brief.data.topAction.title}`}</Small>}
-            {brief.data.nextDeadline && <Small noTr style={{ color: C.gold, marginTop: 4 }}>{`⏰ ${brief.data.nextDeadline.title} · ${prettyDate(brief.data.nextDeadline.due_date)}`}</Small>}
+            {brief.data.nextDeadline && <Small noTr style={{ color: C.gold, marginTop: 4 }}>{`Next: ${brief.data.nextDeadline.title} · ${prettyDate(brief.data.nextDeadline.due_date)}`}</Small>}
           </Card>
         )}
 

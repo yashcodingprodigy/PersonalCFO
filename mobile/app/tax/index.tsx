@@ -222,7 +222,7 @@ function PackButtons({ caLinkId }: { caLinkId: string | null }) {
   async function dl() { setBusy('d'); try { await openProtectedFile('/user/itr-pack', 'ITR-pack.zip'); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); } }
   return (
     <Card tone="dark" style={{ marginTop: SP.md }}>
-      <Txt style={{ color: C.mint300, fontWeight: '800', fontSize: 14 }}>📦 Your ITR pack, in one tap</Txt>
+      <Txt style={{ color: C.mint300, fontWeight: '800', fontSize: 14 }}>Your ITR pack, in one tap</Txt>
       <Small style={{ color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>Tax computation + Form 16, 26AS, payslips, proofs and policies in one zip.</Small>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <Button small kind="mint" title={caLinkId ? 'Send to my CA' : 'Connect my CA'} loading={busy === 's'} onPress={send} />

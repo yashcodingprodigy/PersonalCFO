@@ -118,7 +118,7 @@ function NeedsCheck() {
             </Card>
           ))}
         </View>
-      ) : <Small style={{ color: C.green }}>Looks like the basics are covered. 👍</Small>)}
+      ) : <Small style={{ color: C.green }}>Looks like the basics are covered.</Small>)}
     </Card>
   );
 }

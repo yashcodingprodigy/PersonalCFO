@@ -59,7 +59,7 @@ export default function CaClient() {
   function requestDoc(key: string, name: string) {
     // Checklist "request" now creates a structured request the client's NeoDreams can fulfil automatically.
     if (reqTypes.some((t) => t.key === key)) { sendRequest([key]); }
-    else setDraft(`Hi, could you please share your ${name} for the ITR? 🙏`);
+    else setDraft(`Hi, could you please share your ${name} for the ITR? Thank you.`);
     chatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

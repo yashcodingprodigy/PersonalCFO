@@ -9,6 +9,7 @@ import { useLang, TKey } from '@/lib/i18n';
 import { useAssistant } from '@/lib/assistant';
 import { ask } from '@/lib/api';
 import { Card, Chip, Icon, Label, Num, Ring, Small, Soft, Tiny, Txt, H3, Segmented, Button } from './ui';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export function DreamCard({ d, onPress, width = 240 }: { d: any; onPress?: () => void; width?: number }) {
   const { t, lang } = useLang();
@@ -38,7 +39,7 @@ export function DreamCard({ d, onPress, width = 240 }: { d: any; onPress?: () =>
             <Tiny noTr>{t('home.planned')}</Tiny><Num style={{ fontWeight: '700', fontSize: 14 }} numberOfLines={1} adjustsFontSizeToFit>{inr(d.allocated)}{t('home.perMonth')}</Num>
           </View>
         </View>
-        {d.earmarked > 0 && <Small style={{ color: C.pine700, fontWeight: '600', marginTop: 8 }} noTr>✨ {inr(d.earmarked)} {t('home.setAside').toLowerCase()}</Small>}
+        {d.earmarked > 0 && <Small style={{ color: C.pine700, fontWeight: '600', marginTop: 8 }} noTr>{inr(d.earmarked)} {t('home.setAside').toLowerCase()}</Small>}
       </View>
     </Card>
   );
@@ -130,7 +131,7 @@ export function MoneyFlow({ map, plan }: { map: any; plan: any }) {
   );
 }
 
-const KIND_ICON: Record<string, string> = { dream_captured: '✨', earmark: '🪙', dream_done: '🎉', dream_better: '📈', dream_worse: '⚠️', sooner: '⏩', later: '⏳', free_change: '💸', life_event: '🔔', plan_built: '🧠' };
+const KIND_ICON: Record<string, GlyphName> = { dream_captured: 'sparkle', earmark: 'coin', dream_done: 'party', dream_better: 'chartUp', dream_worse: 'warning', sooner: 'rocket', later: 'hourglass', free_change: 'cash', life_event: 'bell', plan_built: 'brain' };
 export function AwayFeed({ items }: { items: any[] }) {
   const { t, lang } = useLang();
   if (!items?.length) return <Soft>{t('home.awayEmpty')}</Soft>;
@@ -138,7 +139,7 @@ export function AwayFeed({ items }: { items: any[] }) {
     <View>
       {items.slice(0, 6).map((a, i) => (
         <View key={a.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.paper100 }}>
-          <Txt noTr style={{ fontSize: 16, width: 22 }}>{KIND_ICON[a.kind] || '•'}</Txt>
+          <Glyph name={KIND_ICON[a.kind] || 'sparkle'} size={22} />
           <View style={{ flex: 1 }}>
             <Txt noTr style={{ fontWeight: '600', fontSize: 14.5 }}>{a.title}</Txt>
             {a.body ? <Small noTr>{a.body}</Small> : null}

@@ -7,6 +7,7 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { C, FONT, R, SP } from '@/lib/theme';
 import { Button, Card, Input, MoneyInput, Num, Select, Small, Tiny, Txt, H3 } from '@/components/ui';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const TONE: Record<string, string> = { comfortable: C.pine700, tight: C.amber, too_high: C.red, unknown: C.inkSoft };
 const VERDICT: Record<string, string> = { comfortable: 'Comfortable', tight: 'Tight', too_high: 'Too high', unknown: '' };
@@ -86,7 +87,7 @@ export function CheckinCard() {
           {!done && <Small noTr style={{ marginTop: 4 }}>Your plan needs about {inr(s.weeklyTarget)} a week.</Small>}
         </View>
         <View style={{ alignItems: 'center' }}>
-          <Num style={{ fontFamily: FONT.display, fontSize: 30 }}>{s.streak}🔥</Num>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Num style={{ fontFamily: FONT.display, fontSize: 30 }}>{s.streak}</Num><Glyph name="fire" size={28} /></View>
           <Tiny>week streak</Tiny>
         </View>
       </View>

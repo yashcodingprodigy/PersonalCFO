@@ -4,7 +4,7 @@
 > and business — each with the reasoning and the main alternative we rejected. Read this before
 > re-litigating a settled choice. **Append new decisions as they're made; don't delete history —
 > if a decision is reversed, add a new dated entry noting what changed and why.**
-> Format: **D-##  Decision** — Why · *Rejected: alternative (reason)*. Last updated: 8 Dec 2026 (D-01…D-89).
+> Format: **D-##  Decision** — Why · *Rejected: alternative (reason)*. Last updated: 8 Dec 2026 (D-01…D-90).
 
 ---
 
@@ -640,10 +640,63 @@ plans/prices/monthly limits (D-80/D-84), what an AI document read is, Money Ques
 Strict all-words matching missed most natural questions ("how do these scratch cards work?"). **Rule:** when prices,
 limits, rewards or flows change, update the matching `app_help` doc in `knowledge.ts` in the same change.
 
+### D-90 — Revised funding plan: ₹3 Cr pre-seed + ₹11 Cr seed, realistic costs (8 Dec 2026)
+**Decision:** New model `NeoDreams-Financial-Model-v2.xlsx` (60-month engine Apr 2027 → Mar 2032; sheets Inputs, Team, One-time,
+Licences & capital, Monthly, Projection, Unit economics, Funding, Value, Benchmarks, Sources; generator kept in session outputs).
+Plan: **pre-seed ₹3 Cr iSAFE (CCPS), ₹13 Cr post-money cap (≤23.1%), 20% discount**, cash Apr 2027, gated on incorporation +
+~100 paying founding members; **seed ₹11 Cr at ₹40 Cr pre** in Jul 2028 (gates: RIA granted, 4,500+ paying, ~₹1 Cr run-rate,
+renewals 60%+, 2 employer pilots). Founders 54.2% after both rounds + 8% ESOP. Cash never below ₹55L; operating cash flow
+positive **Oct 2031**, EBITDA positive Mar 2032; Mar 2032: 1.44 lakh paying (55k employer seats), ₹26.8 Cr run-rate,
+33 people. Realistic costs: founder ₹1.5L/mo (→ ₹2.5L after seed → ₹3.5L Y4), founding engineer ₹2L/mo, full-time SEBI PO
+₹1.5L/mo, MacBook Pro ₹1.85L for engineers/designer; app-store 15% on 45% of payments; Razorpay 3.53%; ₹60 onboarding
+(e-sign + KYC) per member; CAC ₹900→1,100; trademarks word + logo × 6 classes (9/35/36/38/41/42) + Madrid ₹10.8L over 3 yrs.
+**Ring-fenced ₹60L:** ₹10L SEBI RIA lien deposit (1,001+ client tier) + ₹50L capital for an *optional* IRDAI corporate-agent
+**subsidiary** from Apr 2030 (exclusive CA must keep ₹50L equity + net worth; needs SEBI NOC; SEBI group-level client
+segregation; no commission revenue modelled). Doc: https://claude.ai/artifact/C7skr1Hh1L7RRQEy1fRofB
+**Why:** Yash asked for practical, backable numbers; the D-79 plan (≤₹60L) priced the team at stipend rates and missed store
+fees, onboarding and regulator-held capital. Sensitivities: CAC +20% → ~₹2.3 Cr more needed; employer seats −50% → ₹0.8 Cr short;
+renewals −5 pts → still survives. **D-76 stands:** the insurance arm is an option only; launching it needs counsel + a new decision.
+
+---
+
+### D-91 — Our own emoji (NeoDreams Glyphs), Money Quest v3 with finance worlds, Neo the dog, Lottie (9 Dec 2026)
+**Decision:** (1) No OS emoji in the product UI. A generated glyph set (`brand/glyphs/build_glyphs.py`, 91 glyphs) in one
+fixed style — ink outline + colour body printed 1.25 px off-register, playful glyph palette (mango, coral, sky, mint, lilac,
+rose) — drawn only via `<Glyph>` / `<GlyphTile>` (web + mobile). Rule in `brand/BRAND.md` §8. Chat/voice replies and server
+messages carry no emoji either (prompt rule). WhatsApp share text keeps its emoji (it is the user's own outgoing message).
+(2) Money Quest worlds renamed to money stages: **Safety Net → Protection → Tax Saver → Wealth Builder → Financial
+Freedom**; badges Safety Net Builder, Fully Covered, Tax Smart, Wealth Builder, Financially Free (`rewards.ts` WORLDS, shared
+`lib/questWorlds.ts`). Each world is a code-drawn painted scene (sky, sun, hills, floating glyph props). (3) Mascot **Neo the
+dog** (`lib/neoMascot.ts`, same geometry web + mobile): tail wag, blink, hop on level-up, tap for a tip. (4) Our own Lottie
+files (`brand/lottie/build_lottie.py` → level-up burst, confetti, coin; 2–30 KB) played with `lottie-react` /
+`lottie-react-native`. (5) Gestures: web drag-to-pan + world chips; mobile swipe path, world chips with haptics, long-press
+a level to peek. **Why:** emoji looked cheap and render differently per phone; whimsical world names meant nothing in a
+finance app; the map needed to feel like a game. **Art choice:** all code-drawn vector (light, crisp, on-brand, editable);
+no AI raster art, so files stay small and the style stays consistent. **Old reward rows** keep their stored text; badges are
+now counted by world key.
+
+### D-92 — Personal investment advisor PREVIEW for investor demos (9 Dec 2026)
+**Decision:** Build the post-licence Invest experience now, shown only to demo accounts (`+9190000000…`) or when
+`INVEST_ADVISOR_DEMO=on` (`off` hides it everywhere). Real users keep the education page. Engine `services/investAdvisor.ts`:
+transparent 0–100 risk score (age, income stability, dependents, cushion, EMIs) → target mix (100 − age ± risk ± life stage,
+equity ≤80%, debt ≥10%, gold 6–10%, 5% cash buffer) → rupee gap on holdings + 12 months of new money (fixed with new money,
+no selling) → monthly plan in **real direct-plan funds** (UTI Nifty 50 Index, Parag Parikh Flexi Cap, Motilal Oswal Midcap 150
+Index, Motilal Oswal S&P 500 Index, Parag Parikh ELSS, ICICI Pru Balanced Advantage, HDFC Corporate Bond, Parag Parikh Liquid,
+Nippon India ETF Gold BeES, PPF, NPS) — near goals (<7 yrs) funded first in horizon-matched funds; idle cash → 3-step STP;
+projections at labelled assumed rates (equity 11, debt 7, gold 7, cash 3.5; 6% inflation); tax notes. Broker flow: four
+**made-up brokers** (Kuber Securities, Sparrow Invest, Orbit Broking, Lotus Direct) → consent screen → simulated connect →
+order basket → `simulateOrders` slips (SIP registered / ETF executed / govt scheme hand-off / min-amount + ETF-support
+checks). Routes `GET /invest/advisor`, `POST /invest/advisor/connect|orders` (403 unless allowed). **Never shown:** NAVs, past
+returns, ratings, "best fund" claims. Every screen says preview / not advice / orders simulated. **Why:** investors need to
+see the product as it will be after SEBI RIA + broker tie-ups; gating keeps today's app inside the education lane (D-72/D-76).
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-91 renames D-60/D-85's Money Quest worlds (Sprout Valley… Freedom Peak → Safety Net… Financial Freedom) and bans OS emoji in the UI.
+- **Dec 2026:** D-92 adds a demo-only personal-advice Invest view that names real funds — an exception to the category-only rule, allowed only for demo accounts until RIA registration.
+- **Dec 2026:** D-90 supersedes D-79's funding numbers (≤₹60L iSAFE at ₹4 Cr cap) with ₹3 Cr pre-seed + ₹11 Cr seed on realistic costs.
 - **Dec 2026:** D-89 replaces "run `npm run seed` to update the knowledge base" — the server syncs `db/knowledge.ts` on every deploy.
 - **Dec 2026:** D-87 replaces the Railway-cron plan for `/v1/cron/run` with a GitHub Action; D-86 replaces D-54's "edit `marketFacts.ts` and push after each CPI/RBI release" with the admin form / `POST /v1/cron/market-facts`.
 - **Dec 2026:** D-85 turns D-60's client-only Money Quest into a server-backed rewards system (scratch cards, perks).

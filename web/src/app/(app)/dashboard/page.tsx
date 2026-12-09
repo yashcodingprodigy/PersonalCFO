@@ -107,7 +107,7 @@ export default function Dashboard() {
         <div className="relative grid lg:grid-cols-[1.05fr_1fr] items-center min-h-[560px] md:min-h-[620px]">
           <div className="px-6 sm:px-10 pt-24 md:pt-16 pb-6 lg:pb-16 z-10 pw-fade-up">
             <p className="text-[11px] font-bold uppercase tracking-[.25em] text-mint-300">{t('ov.kicker')}</p>
-            <p className="mt-5 text-white/70 text-lg">{t('ov.hi')}{firstName ? `, ${firstName}` : ''} 👋</p>
+            <p className="mt-5 text-white/70 text-lg">{t('ov.hi')}{firstName ? `, ${firstName}` : ''}</p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-2 pw-hero-glow">{headline}</h1>
             <p className="mt-5 text-white/70 text-base sm:text-lg max-w-md leading-relaxed">{dreams.length ? t('ov.brainWorking') : t('ov.brainIdle')}</p>
 

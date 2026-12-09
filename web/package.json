@@ -23,6 +23,7 @@
     "@capacitor/status-bar": "^6.0.0",
     "@fontsource-variable/fraunces": "^5.0.0",
     "@fontsource-variable/manrope": "^5.0.0",
+    "lottie-react": "^3.1.2",
     "next": "14.2.21",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

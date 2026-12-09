@@ -1,43 +1,32 @@
 'use client';
 
-// "Money Quest" (D-60, redesigned D-85) — a game-style level map for the action plan. Every action is a level on a
-// winding road through five themed worlds. Done levels are gold coins with stars, the current level bounces with a
-// "you are here" Neo pin, locked levels wait with a gift on top. Every level cleared earns a scratch card; every 5th
-// (the end of a world) earns a golden card. Unscratched cards bounce on the map until you open them.
+// "Money Quest" (D-60 → D-85 → D-91). A game map for the action plan: every action is a level on a winding road that
+// climbs through five money worlds — Safety Net, Protection, Tax Saver, Wealth Builder, Financial Freedom. Each world is
+// a painted scene (code-drawn, glyph style). Neo the dog waits at your current level (tap him). Done levels are gold
+// coins, locked ones show their prize. Clearing a level plays our Lottie burst and earns a scratch card; every 5th level
+// earns a golden card. Gestures: drag the map with the mouse (touch scrolls natively), tap a world chip to fly there,
+// tap a level to open its move, tap Neo for a tip.
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Reward } from '@/components/rewards/ScratchCard';
+import { Glyph } from '@/components/Glyph';
+import { NeoMascot } from '@/components/NeoMascot';
+import { LottieFx } from '@/components/LottieFx';
+import { PER_WORLD, QUEST_WORLDS, buildLevels, worldOf, type Level, type QuestWorld } from '@/lib/questWorlds';
 
-export interface Level { id: string; title: string; done: boolean; points: number; n: number }
+export { buildLevels, worldOf };
+export type { Level };
 
-const WORLDS = [
-  { name: 'Sprout Valley', emoji: '🌱', from: '#DDF6E8', to: '#BFEBD3', ink: '#16544B', deco: ['🌿', '🌼', '🐝', '🍃', '🌱', '🌷'] },
-  { name: 'Shield Fort', emoji: '🛡️', from: '#E1EEFB', to: '#C5DCF5', ink: '#1B4F72', deco: ['🏰', '☁️', '⚔️', '🛡️', '🚩', '☁️'] },
-  { name: 'Tax Canyon', emoji: '🏜️', from: '#FBEBD9', to: '#F5D3B0', ink: '#9A4F12', deco: ['🌵', '☀️', '🪨', '📜', '🌵', '🦎'] },
-  { name: 'Wealth Woods', emoji: '🌳', from: '#E9F3D6', to: '#D2E7AE', ink: '#4E6B12', deco: ['🌳', '🍄', '🦉', '🌲', '🪙', '🍂'] },
-  { name: 'Freedom Peak', emoji: '🏔️', from: '#EEE8FB', to: '#D9CDF5', ink: '#5B3A8E', deco: ['🏔️', '❄️', '🦅', '⭐', '🚩', '✨'] },
-];
-const PER_WORLD = 5;
-export const worldOf = (n: number) => WORLDS[Math.min(WORLDS.length - 1, Math.floor((n - 1) / PER_WORLD))];
-
-/** Done actions first (oldest completion = level 1), then open ones in the order you should do them. */
-export function buildLevels(actions: any[]): Level[] {
-  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
-  const done = actions.filter((a) => a.status === 'done')
-    .sort((a, b) => String(a.completed_at || '').localeCompare(String(b.completed_at || '')));
-  const open = actions.filter((a) => ['pending', 'in_progress', 'deferred'].includes(a.status))
-    .sort((a, b) => (rank[a.priority || 'medium'] - rank[b.priority || 'medium']) || (b.impact_score - a.impact_score));
-  return [...done, ...open].map((a, i) => ({ id: a.action_id, title: a.title, done: a.status === 'done', points: Number(a.impact_score) || 0, n: i + 1 }));
-}
-
-const GAP = 104, W = 300, AMP = 78, R = 26, TOP_PAD = 70, BOTTOM_PAD = 70;
+const GAP = 108, W = 300, AMP = 74, R = 25, TOP_PAD = 90, BOTTOM_PAD = 80, BLEED = 160;
 
 export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenReward }: {
   actions: any[]; onPick: (id: string) => void; celebrate?: number; rewards?: Reward[]; onOpenReward?: (r: Reward) => void;
 }) {
   const levels = useMemo(() => buildLevels(actions), [actions]);
   const scroller = useRef<HTMLDivElement>(null);
+  const [burst, setBurst] = useState(0);
+  const [rain, setRain] = useState(0);
   const current = levels.find((l) => !l.done);
   const doneCount = levels.filter((l) => l.done).length;
   const xpDone = levels.filter((l) => l.done).reduce((s, l) => s + l.points, 0);
@@ -45,8 +34,9 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
   const height = Math.max(levels.length - 1, 0) * GAP + TOP_PAD + BOTTOM_PAD;
   const byLevel = useMemo(() => new Map(rewards.map((r) => [r.level, r])), [rewards]);
   const unscratched = rewards.filter((r) => r.status === 'new');
+  const worldCount = Math.max(1, Math.ceil(levels.length / PER_WORLD));
   // Level 1 at the bottom, climbing upward.
-  const pos = (n: number) => ({ x: W / 2 + Math.sin((n - 1) * 1.15) * AMP, y: height - BOTTOM_PAD - (n - 1) * GAP });
+  const pos = (n: number) => ({ x: W / 2 + Math.sin((n - 1) * 1.1) * AMP, y: height - BOTTOM_PAD - (n - 1) * GAP });
 
   const path = useMemo(() => {
     if (!levels.length) return { all: '', done: '' };
@@ -60,154 +50,237 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levels, doneCount, height]);
 
+  const scrollToY = (y: number, smooth = true) => {
+    const el = scroller.current; if (!el) return;
+    el.scrollTo({ top: Math.max(0, y - el.clientHeight * 0.55), behavior: smooth ? 'smooth' : 'auto' });
+  };
+  useEffect(() => { scrollToY(current ? pos(current.n).y : 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [current?.id, levels.length]);
+
+  // A level was just cleared → burst on the new current level; confetti rain when a world was finished.
+  useEffect(() => {
+    if (!celebrate) return;
+    setBurst((b) => b + 1);
+    if (doneCount > 0 && doneCount % PER_WORLD === 0) setRain((r) => r + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [celebrate]);
+
+  // Drag-to-pan with a mouse (touch and trackpads scroll natively).
   useEffect(() => {
     const el = scroller.current; if (!el) return;
-    const target = current ? pos(current.n).y : 0;
-    el.scrollTo({ top: Math.max(0, target - el.clientHeight * 0.55), behavior: 'smooth' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.id, levels.length]);
+    let startY = 0, startTop = 0, dragging = false, moved = false;
+    const down = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; dragging = true; moved = false; startY = e.clientY; startTop = el.scrollTop; };
+    const move = (e: PointerEvent) => {
+      if (!dragging) return; const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) { moved = true; el.classList.add('cursor-grabbing'); }
+      el.scrollTop = startTop - dy;
+    };
+    const up = () => { dragging = false; el.classList.remove('cursor-grabbing'); };
+    const click = (e: MouseEvent) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } };
+    el.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    el.addEventListener('click', click, true);
+    return () => { el.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); el.removeEventListener('click', click, true); };
+  }, []);
 
   const levelNo = current ? current.n : levels.length;
   const world = worldOf(Math.max(1, levelNo));
   const toGolden = current ? PER_WORLD - ((current.n - 1) % PER_WORLD) : 0;
   const pct = Math.round((xpDone / xpAll) * 100);
+  const curPos = current ? pos(current.n) : null;
 
   return (
     <aside className="card overflow-hidden relative lg:sticky lg:top-6 !p-0">
-      {/* Header */}
-      <div className="p-5 text-white relative overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 100% 0%, #2FBC9B 0%, #16544B 38%, #07211D 100%)' }}>
-        <div className="absolute inset-0 opacity-30 nd-stars" aria-hidden />
+      {/* Header — painted in the current world's colours */}
+      <div className="p-5 relative overflow-hidden" style={{ background: `linear-gradient(160deg, ${world.node[1]} 0%, ${world.node[2]} 100%)`, color: '#fff' }}>
+        <svg className="absolute -right-6 -bottom-8 opacity-25" width="170" height="120" viewBox="0 0 170 120" aria-hidden>
+          <path d="M0 120 L50 40 L80 80 L110 20 L170 120Z" fill="#fff" />
+        </svg>
         <div className="relative flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.25em] text-mint-300">Money Quest</p>
+          <div className="min-w-0">
+            <p className="text-[10px] font-extrabold uppercase tracking-[.25em] text-white/75">Money Quest</p>
             <p className="font-display text-4xl font-semibold leading-none mt-1.5">{current ? `Level ${levelNo}` : levels.length ? 'Quest complete!' : 'Level 1'}</p>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-xs font-bold backdrop-blur" style={{ background: 'rgba(255,255,255,.12)' }}>{world.emoji} {world.name}</p>
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: 'rgba(255,255,255,.9)', color: world.ink }}>
+              <Glyph name={world.glyph} size={16} /> {world.name}
+            </p>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-extrabold tabular-nums">{doneCount}<span className="text-white/50 text-base">/{levels.length}</span></p>
-            <p className="text-[11px] text-white/60 -mt-0.5">levels cleared</p>
+          <div className="text-right shrink-0">
+            <p className="text-2xl font-extrabold tabular-nums">{doneCount}<span className="text-white/60 text-base">/{levels.length}</span></p>
+            <p className="text-[11px] text-white/75 -mt-0.5">levels cleared</p>
           </div>
         </div>
-        <div className="relative mt-4 h-3 rounded-full bg-white/15 overflow-hidden">
-          <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${Math.max(pct, 3)}%`, background: 'linear-gradient(90deg,#4ECCAE,#E0A23B)' }}>
+        <div className="relative mt-4 h-3 rounded-full bg-black/15 overflow-hidden">
+          <div className="h-full rounded-full transition-all duration-700 relative overflow-hidden" style={{ width: `${Math.max(pct, 3)}%`, background: 'linear-gradient(90deg,#FFE08A,#FFB547)' }}>
             <span className="absolute inset-0 nd-foil-shine" aria-hidden />
           </div>
         </div>
-        <div className="relative mt-1.5 flex justify-between text-[11px] text-white/70">
-          <span>{xpDone} / {xpAll} score points</span>
-          {current && <span>🏆 Golden card in {toGolden} level{toGolden === 1 ? '' : 's'}</span>}
+        <div className="relative mt-1.5 flex justify-between gap-2 text-[11px] text-white/85">
+          <span className="tabular-nums">{xpDone} / {xpAll} score points</span>
+          {current && <span className="inline-flex items-center gap-1"><Glyph name="trophy" size={14} tone="dark" /> Golden card in {toGolden}</span>}
         </div>
         {unscratched.length > 0 && (
           <button onClick={() => onOpenReward?.(unscratched[0])}
-            className="relative mt-4 w-full flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-pine-950 font-bold shadow-lg pw-shimmer-cta active:scale-[0.98] transition">
-            <span className="text-2xl nd-bob">🎟️</span>
-            <span className="flex-1 leading-tight">{unscratched.length} scratch card{unscratched.length > 1 ? 's' : ''} waiting<br /><span className="text-xs font-semibold opacity-75">Tap to scratch</span></span>
+            className="relative mt-4 w-full flex items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 text-left text-pine-950 font-bold shadow-lg active:scale-[0.97] transition">
+            <span className="nd-bob"><Glyph name="ticket" size={30} /></span>
+            <span className="flex-1 leading-tight">{unscratched.length} scratch card{unscratched.length > 1 ? 's' : ''} waiting<br /><span className="text-xs font-semibold opacity-70">Tap to scratch</span></span>
             <span aria-hidden>→</span>
           </button>
         )}
       </div>
 
+      {/* World chips: tap to fly to a world */}
+      {levels.length > 0 && (
+        <div className="flex gap-1.5 overflow-x-auto px-3 py-2.5 bg-paper-50 border-b border-paper-100 pw-deck" role="tablist" aria-label="Worlds">
+          {QUEST_WORLDS.slice(0, worldCount).map((w, i) => {
+            const first = i * PER_WORLD + 1, last = Math.min(levels.length, first + PER_WORLD - 1);
+            const cleared = levels.filter((l) => l.n >= first && l.n <= last && l.done).length;
+            const here = world.key === w.key;
+            return (
+              <button key={w.key} role="tab" aria-selected={here} onClick={() => scrollToY((pos(first).y + pos(last).y) / 2)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-2.5 py-1 text-[11px] font-bold transition active:scale-[0.97] ${here ? 'bg-white shadow-sm' : 'opacity-75 hover:opacity-100'}`}
+                style={{ color: w.ink }}>
+                <Glyph name={w.glyph} size={18} /> {w.name}
+                <span className="tabular-nums text-ink-faint font-semibold">{cleared}/{last - first + 1}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* The map */}
-      <div ref={scroller} className="relative h-[420px] lg:h-[560px] overflow-y-auto overflow-x-hidden pw-deck" aria-label="Level map">
+      <div ref={scroller} className="relative h-[440px] lg:h-[560px] overflow-y-auto overflow-x-hidden pw-deck cursor-grab select-none" aria-label="Level map">
         {levels.length === 0 ? (
-          <p className="p-6 text-sm text-ink-soft text-center">Your levels appear here as NeoDreams finds steps for you.</p>
+          <div className="p-6 text-center">
+            <NeoMascot size={84} />
+            <p className="text-sm text-ink-soft mt-2">Your levels appear here as NeoDreams finds steps for you.</p>
+          </div>
         ) : (
           <div className="relative mx-auto" style={{ width: W, height }}>
-            {/* world bands with scenery */}
-            {Array.from({ length: Math.ceil(levels.length / PER_WORLD) }).map((_, w) => {
+            {Array.from({ length: worldCount }).map((_, w) => {
               const first = w * PER_WORLD + 1, last = Math.min(levels.length, first + PER_WORLD - 1);
-              const top = w === Math.ceil(levels.length / PER_WORLD) - 1 ? 0 : pos(last).y - GAP / 2;
+              const top = w === worldCount - 1 ? 0 : pos(last).y - GAP / 2;
               const bottom = w === 0 ? height : pos(first).y + GAP / 2;
-              const wd = WORLDS[Math.min(WORLDS.length - 1, w)];
-              return (
-                <div key={w} className="absolute -left-40 -right-40 overflow-hidden" style={{ top, height: bottom - top, background: `linear-gradient(180deg, ${wd.to}, ${wd.from})` }}>
-                  {wd.deco.map((d, i) => (
-                    <span key={i} className="absolute text-2xl select-none nd-float" aria-hidden
-                      style={{ left: `calc(50% + ${(i % 2 ? 1 : -1) * (150 + (i * 23) % 40)}px)`, top: `${12 + ((i * 37) % 76)}%`, opacity: 0.55, animationDelay: `${i * 0.7}s` }}>{d}</span>
-                  ))}
-                  <span className="absolute left-1/2 -translate-x-1/2 bottom-2 rounded-full bg-white/85 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.16em] shadow-sm" style={{ color: wd.ink }}>{wd.emoji} {wd.name}</span>
-                </div>
-              );
+              return <WorldScene key={w} world={QUEST_WORLDS[Math.min(QUEST_WORLDS.length - 1, w)]} top={top} height={bottom - top} seed={w}
+                pathX={(y) => W / 2 + Math.sin(((height - BOTTOM_PAD - (top + y)) / GAP) * 1.1) * AMP} />;
             })}
             <svg className="absolute inset-0 overflow-visible" width={W} height={height} aria-hidden>
               <defs>
-                <linearGradient id="nd-road-done" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#2FBC9B" /><stop offset="1" stopColor="#E0A23B" /></linearGradient>
+                <linearGradient id="nd-road-done" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#FFB547" /><stop offset="1" stopColor="#FF7A5C" /></linearGradient>
               </defs>
-              <path d={path.all} fill="none" stroke="rgba(11,47,42,.10)" strokeWidth={26} strokeLinecap="round" transform="translate(0,4)" />
-              <path d={path.all} fill="none" stroke="#FFFFFF" strokeWidth={22} strokeLinecap="round" />
-              <path d={path.all} fill="none" stroke="#E7E2D6" strokeWidth={4} strokeDasharray="1 14" strokeLinecap="round" />
-              <path d={path.done} fill="none" stroke="url(#nd-road-done)" strokeWidth={14} strokeLinecap="round" className="pw-quest-path" />
+              <path d={path.all} fill="none" stroke="rgba(26,36,33,.14)" strokeWidth={30} strokeLinecap="round" transform="translate(0,5)" />
+              <path d={path.all} fill="none" stroke="#1A2421" strokeWidth={28} strokeLinecap="round" />
+              <path d={path.all} fill="none" stroke="#FFF8EC" strokeWidth={23} strokeLinecap="round" />
+              <path d={path.all} fill="none" stroke="#E9DFC9" strokeWidth={3.5} strokeDasharray="2 14" strokeLinecap="round" />
+              <path d={path.done} fill="none" stroke="url(#nd-road-done)" strokeWidth={12} strokeLinecap="round" className="pw-quest-path" />
             </svg>
-            {levels.map((l) => {
-              const p = pos(l.n);
-              const isCur = current?.id === l.id;
-              const golden = l.n % PER_WORLD === 0;
-              const card = byLevel.get(l.n);
-              const size = isCur ? R * 2.6 : R * 2.1;
-              return (
-                <div key={l.id} className="group/lvl absolute -translate-x-1/2 -translate-y-1/2" style={{ left: p.x, top: p.y }}>
-                  {isCur && (
-                    <span className="absolute left-1/2 -translate-x-1/2 -top-14 pw-quest-pin z-10" aria-hidden>
-                      <span className="relative block rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-pine-800 shadow-lg whitespace-nowrap">You are here
-                        <span className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45 bg-white" /></span>
-                    </span>
-                  )}
-                  <button onClick={() => onPick(l.id)} title={`Level ${l.n}: ${l.title}`} className="group relative focus:outline-none">
-                    {isCur && <span className="absolute inset-0 rounded-full nd-ping" aria-hidden />}
-                    <span className={`relative grid place-items-center rounded-full font-display font-bold transition-transform group-hover:scale-110 group-active:scale-95
-                      ${l.done ? 'text-white' : isCur ? 'text-white pw-quest-cur' : 'text-ink-faint'}`}
-                      style={{
-                        width: size, height: size, fontSize: isCur ? 22 : 16,
-                        background: l.done ? 'radial-gradient(circle at 35% 30%, #FDE68A, #E0A23B 55%, #B7791F)' : isCur ? 'radial-gradient(circle at 35% 30%, #83DEC7, #2FBC9B 50%, #16544B)' : 'radial-gradient(circle at 35% 30%, #FFFFFF, #F2EFE8)',
-                        boxShadow: l.done ? '0 6px 0 #9A6B12, 0 10px 18px rgba(154,107,18,.35)' : isCur ? '0 6px 0 #0B2F2A, 0 12px 24px rgba(47,188,155,.45)' : '0 5px 0 #D9D3C4, 0 8px 14px rgba(26,36,33,.10)',
-                        border: '3px solid rgba(255,255,255,.9)',
-                      }}>
-                      {l.done ? '★' : l.n}
-                    </span>
-                    {l.done && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 flex gap-0.5 text-[11px] drop-shadow" aria-hidden>
-                        <span className="-rotate-12 translate-y-0.5">⭐</span><span>⭐</span><span className="rotate-12 translate-y-0.5">⭐</span>
-                      </span>
-                    )}
-                    {!l.done && !isCur && <span className="absolute -bottom-1 -right-1 text-[12px]" aria-hidden>🔒</span>}
-                  </button>
-                  {/* rewards on the map */}
-                  {card && card.status === 'new' ? (
-                    <button onClick={() => onOpenReward?.(card)} className="absolute -right-11 top-1/2 -translate-y-1/2 text-2xl nd-bob drop-shadow-md" title="Scratch your card">{golden ? '🏆' : '🎟️'}</button>
-                  ) : !l.done ? (
-                    <span className={`absolute -right-9 top-1/2 -translate-y-1/2 ${golden ? 'text-2xl' : 'text-base opacity-80'}`} title={golden ? 'Golden card' : 'Scratch card'} aria-hidden>{golden ? '🏆' : '🎁'}</span>
-                  ) : null}
-                  <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 w-44 text-center text-[10.5px] leading-tight font-semibold text-ink-soft bg-white/95 rounded-lg px-2 py-1 shadow opacity-0 transition-opacity group-hover/lvl:opacity-100">
-                    Level {l.n}: {l.title}
-                  </span>
-                </div>
-              );
-            })}
+            {levels.map((l) => (
+              <LevelNode key={l.id} l={l} p={pos(l.n)} isCur={current?.id === l.id} world={worldOf(l.n)} card={byLevel.get(l.n)}
+                onPick={onPick} onOpenReward={onOpenReward} />
+            ))}
+            {curPos && (
+              <div className="absolute z-20 nd-neo-walk" style={{ left: curPos.x + (curPos.x > W / 2 ? -86 : 30), top: curPos.y - 60, transition: 'left .9s cubic-bezier(.32,.72,0,1), top .9s cubic-bezier(.32,.72,0,1)' }}>
+                <NeoMascot size={58} mood={burst ? 'cheer' : 'idle'} key={`neo-${burst}`} />
+              </div>
+            )}
+            {burst > 0 && curPos && (
+              <div key={`b${burst}`} className="absolute z-30 -translate-x-1/2 -translate-y-1/2" style={{ left: curPos.x, top: curPos.y, width: 240, height: 240 }}>
+                <LottieFx name="levelup" />
+              </div>
+            )}
           </div>
         )}
       </div>
-      {celebrate ? <Confetti key={celebrate} /> : null}
+      {rain > 0 && <div key={`r${rain}`} className="absolute inset-0 z-40 pointer-events-none"><LottieFx name="confetti" style={{ width: '100%', height: '100%' }} /></div>}
       {current && (
         <div className="p-4 border-t border-paper-100 bg-paper-50">
           <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-faint">Next up · Level {current.n}</p>
           <button onClick={() => onPick(current.id)} className="mt-1 text-sm font-bold text-left hover:text-pine-700">{current.title} →</button>
-          <p className="text-[11px] text-ink-soft mt-1">+{current.points} score points · wins a {current.n % PER_WORLD === 0 ? '🏆 golden card' : '🎟️ scratch card'}</p>
+          <p className="text-[11px] text-ink-soft mt-1 inline-flex items-center gap-1">+{current.points} score points · wins a
+            <Glyph name={current.n % PER_WORLD === 0 ? 'trophy' : 'ticket'} size={14} /> {current.n % PER_WORLD === 0 ? 'golden card' : 'scratch card'}</p>
         </div>
       )}
-      <Link href="/rewards" className="block text-center text-xs font-bold text-pine-700 py-3 border-t border-paper-100 hover:bg-paper-50">🎁 My rewards & badges →</Link>
+      <Link href="/rewards" className="flex items-center justify-center gap-1.5 text-xs font-bold text-pine-700 py-3 border-t border-paper-100 hover:bg-paper-50">
+        <Glyph name="gift" size={16} /> My rewards & badges →
+      </Link>
     </aside>
   );
 }
 
-function Confetti() {
-  const bits = Array.from({ length: 32 });
-  const colors = ['#2FBC9B', '#E0A23B', '#E5484D', '#2E86C1', '#8E5FD0'];
+function LevelNode({ l, p, isCur, world, card, onPick, onOpenReward }: {
+  l: Level; p: { x: number; y: number }; isCur: boolean; world: QuestWorld; card?: Reward; onPick: (id: string) => void; onOpenReward?: (r: Reward) => void;
+}) {
+  const golden = l.n % PER_WORLD === 0;
+  const size = isCur ? R * 2.7 : R * 2.15;
+  const prizeLeft = p.x > W / 2;   // keep the prize on the open side of the road
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      {bits.map((_, i) => (
-        <span key={i} className="pw-confetti absolute top-0 w-2 h-3 rounded-sm"
-          style={{ left: `${(i * 37) % 100}%`, background: colors[i % colors.length], animationDelay: `${(i % 7) * 60}ms`, transform: `rotate(${i * 29}deg)` }} />
+    <div className="group/lvl absolute -translate-x-1/2 -translate-y-1/2 z-10" style={{ left: p.x, top: p.y }}>
+      <button onClick={() => onPick(l.id)} title={`Level ${l.n}: ${l.title}`} className="group relative block focus:outline-none" aria-label={`Level ${l.n}: ${l.title}${l.done ? ' (done)' : ''}`}>
+        {isCur && <span className="absolute inset-0 rounded-full nd-ping" style={{ background: world.node[1] }} aria-hidden />}
+        <span className={`relative grid place-items-center rounded-full font-display font-bold transition-transform duration-200 group-hover:scale-110 group-active:scale-95 ${isCur ? 'nd-node-bob' : ''}`}
+          style={{
+            width: size, height: size, fontSize: isCur ? 24 : 17, color: l.done || isCur ? '#fff' : '#9AA5A2',
+            background: l.done ? 'radial-gradient(circle at 35% 28%, #FFE9A8, #FFB547 55%, #E08B1E)'
+              : isCur ? `radial-gradient(circle at 35% 28%, ${world.node[0]}, ${world.node[1]} 58%, ${world.node[2]})`
+              : 'radial-gradient(circle at 35% 28%, #FFFFFF, #EFEAE0)',
+            boxShadow: l.done ? '0 5px 0 #A8600B, 0 10px 18px rgba(168,96,11,.3)' : isCur ? `0 6px 0 ${world.node[2]}, 0 12px 24px ${world.node[1]}66` : '0 5px 0 #D6CFBF, 0 8px 14px rgba(26,36,33,.10)',
+            border: '3px solid #1A2421',
+            textShadow: l.done || isCur ? '0 2px 0 rgba(0,0,0,.25)' : undefined,
+          }}>
+          {l.done ? <Glyph name="star" size={size * 0.5} /> : l.n}
+        </span>
+        {!l.done && !isCur && <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-white p-0.5 shadow" aria-hidden><Glyph name="lock" size={14} /></span>}
+      </button>
+      {card && card.status === 'new' ? (
+        <button onClick={() => onOpenReward?.(card)} className={`absolute top-1/2 -translate-y-1/2 nd-bob drop-shadow-md ${prizeLeft ? '-left-12' : '-right-12'}`} title="Scratch your card">
+          <Glyph name={golden ? 'trophy' : 'ticket'} size={34} />
+        </button>
+      ) : !l.done ? (
+        <span className={`absolute top-1/2 -translate-y-1/2 ${prizeLeft ? '-left-10' : '-right-10'} ${golden ? '' : 'opacity-90'}`} title={golden ? 'Golden card' : 'Scratch card'} aria-hidden>
+          <Glyph name={golden ? 'trophy' : 'gift'} size={golden ? 30 : 22} />
+        </span>
+      ) : null}
+      <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2.5 w-44 text-center text-[10.5px] leading-tight font-semibold text-ink-soft bg-white/95 rounded-lg px-2 py-1 shadow opacity-0 transition-opacity group-hover/lvl:opacity-100 z-20">
+        Level {l.n}: {l.title}
+      </span>
+    </div>
+  );
+}
+
+/** A painted world band: sky, sun, drifting clouds, three hill layers and floating glyph props off the road. */
+function WorldScene({ world, top, height, seed, pathX }: { world: QuestWorld; top: number; height: number; seed: number; pathX: (y: number) => number }) {
+  const bw = W + BLEED * 2;
+  const hill = (base: number, amp: number, phase: number) => {
+    const y0 = height * base; let d = `M0 ${height} L0 ${y0}`;
+    for (let x = 0; x <= bw; x += 40) d += ` L${x} ${y0 + Math.sin(x / 70 + phase) * amp + Math.sin(x / 23 + phase * 2) * amp * 0.25}`;
+    return `${d} L${bw} ${height} Z`;
+  };
+  const props = world.props.map((g, i) => {
+    const y = height * (0.08 + ((i + seed) % world.props.length) * 0.135);
+    const rx = pathX(y);                                  // road x at this height (map coords)
+    const side = rx > W / 2 ? -1 : 1;                     // put the prop on the open side
+    const x = side < 0 ? 14 + (i % 3) * 10 : W - 42 - (i % 3) * 10;
+    return { g, x, y, size: 26 + ((i * 7) % 12), delay: i * 0.6 };
+  });
+  return (
+    <div className="absolute overflow-hidden pointer-events-none" style={{ top, height, left: -BLEED, width: bw, background: `linear-gradient(180deg, ${world.sky[0]}, ${world.sky[1]})` }} aria-hidden>
+      <svg className="absolute inset-0" width={bw} height={height}>
+        <circle cx={BLEED + W - 30} cy={height * 0.16} r={26} fill="#FFF3C4" />
+        <circle cx={BLEED + W - 30} cy={height * 0.16} r={18} fill="#FFE08A" />
+        <path d={hill(0.62, 16, seed)} fill={world.hills[0]} />
+        <path d={hill(0.74, 12, seed + 1.7)} fill={world.hills[1]} opacity={0.85} />
+        <path d={hill(0.86, 9, seed + 3.1)} fill={world.hills[2]} opacity={0.75} />
+      </svg>
+      {[0, 1].map((c) => (
+        <svg key={c} className="absolute nd-cloud" width="76" height="30" viewBox="0 0 76 30" style={{ top: height * (0.08 + c * 0.3), left: BLEED + (c ? 170 : -10), animationDelay: `${c * -9}s` }}>
+          <path d="M14 28C6 28 2 23 4 18C6 13 12 12 15 13C17 6 24 3 31 5C36 1 46 2 49 9C56 7 64 11 64 17C71 17 74 22 72 26C71 28 68 28 66 28Z" fill="#fff" opacity=".9" />
+        </svg>
       ))}
+      {props.map((p, i) => (
+        <span key={i} className="absolute nd-float" style={{ left: BLEED + p.x, top: p.y, animationDelay: `${p.delay}s` }}>
+          <Glyph name={p.g} size={p.size} />
+        </span>
+      ))}
+      <span className="absolute left-1/2 -translate-x-1/2 bottom-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.14em] shadow-sm" style={{ color: world.ink }}>
+        <Glyph name={world.glyph} size={14} /> {world.name}
+      </span>
     </div>
   );
 }

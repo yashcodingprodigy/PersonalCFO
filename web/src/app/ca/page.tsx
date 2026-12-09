@@ -53,7 +53,7 @@ export default function CaHome() {
 
       <div className="max-w-3xl mx-auto px-5 py-8 space-y-6">
         <div>
-          <h1 className="font-display text-3xl font-medium">Hi, {ca.name?.replace(/^CA\s+/i, '') || 'there'} 👋</h1>
+          <h1 className="font-display text-3xl font-medium">Hi, {ca.name?.replace(/^CA\s+/i, '') || 'there'}</h1>
           <p className="text-sm text-ink-soft mt-1">{ca.firm_name ? `${ca.firm_name} · ` : ''}{ca.city || ''}{ca.icai_number ? ` · ICAI ${ca.icai_number}` : ''}</p>
         </div>
 

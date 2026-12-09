@@ -4,14 +4,24 @@
 // "Reveal" button for keyboard / accessibility. Perks are applied with "Use now"; sample coupons show a code.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { post } from '@/lib/api';
+import { Glyph, type GlyphName } from '@/components/Glyph';
+import { GLYPHS } from '@/lib/glyphs';
 
 export interface Reward {
   id: string; level: number; tier: 'level' | 'golden'; status: 'new' | 'revealed' | 'used';
-  world?: { key: string; name: string; emoji: string; badge: string };
+  world?: { key: string; name: string; glyph?: string; badge: string };
   kind?: string; title?: string; body?: string; value?: any; expires_at?: string | null;
 }
 
 const W = 300, H = 300;
+
+/** Which glyph shows a reward (new cards carry value.glyph; older ones fall back by kind). */
+export function rewardGlyph(r: { kind?: string; tier?: string; value?: any }): GlyphName {
+  const g = r.value?.glyph;
+  if (g && g in GLYPHS) return g as GlyphName;
+  return r.kind === 'ai_reads' ? 'doc' : r.kind === 'ai_chats' ? 'chat' : r.kind === 'pro_week' ? 'mic' : r.kind === 'coupon' ? 'ticket' : r.tier === 'golden' ? 'trophy' : 'gift';
+}
+
 
 export function ScratchCardModal({ reward, onClose, onChange }: { reward: Reward; onClose: () => void; onChange?: (r: Reward) => void }) {
   const [r, setR] = useState<Reward>(reward);
@@ -80,7 +90,7 @@ export function ScratchCardModal({ reward, onClose, onChange }: { reward: Reward
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-pine-950/80 backdrop-blur-sm pw-login-in" role="dialog" aria-modal="true" aria-label="Scratch card" onClick={onClose}>
       <div className="relative w-full max-w-sm text-center" onClick={(e) => e.stopPropagation()}>
-        <p className="text-[11px] font-extrabold uppercase tracking-[.3em] text-mint-300">{golden ? `${r.world?.emoji || '🏆'} World cleared!` : `Level ${r.level} cleared`}</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-[.3em] text-mint-300 inline-flex items-center gap-1.5">{golden ? <><Glyph name={(r.world?.glyph && r.world.glyph in GLYPHS ? r.world.glyph : 'trophy') as GlyphName} size={16} tone="dark" /> {r.world?.name || 'World'} cleared!</> : `Level ${r.level} cleared`}</p>
         <h2 className="font-display text-3xl text-white mt-1">{revealed ? 'You won!' : 'Scratch to reveal'}</h2>
 
         <div className={`relative mx-auto mt-5 rounded-[28px] overflow-hidden shadow-2xl ${golden ? 'ring-4 ring-gold-500/70' : 'ring-4 ring-mint-400/40'}`} style={{ width: W, height: H, maxWidth: '100%' }}>
@@ -88,10 +98,10 @@ export function ScratchCardModal({ reward, onClose, onChange }: { reward: Reward
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-white">
             {r.title ? (
               <>
-                <div className="w-20 h-20 rounded-3xl grid place-items-center text-4xl shadow-inner" style={{ background: v.color ? `${v.color}22` : golden ? '#FAEFD6' : '#DFF5EE' }}>{v.emoji || '🎁'}</div>
+                <div className="w-20 h-20 rounded-3xl grid place-items-center shadow-inner" style={{ background: v.color ? `${v.color}22` : golden ? '#FAEFD6' : '#DFF5EE' }}><Glyph name={rewardGlyph(r)} size={48} /></div>
                 <p className="font-display text-2xl font-semibold mt-4 leading-tight text-ink">{r.title}</p>
                 <p className="text-xs text-ink-soft mt-2 leading-relaxed">{r.body}</p>
-                {v.badge && <p className="mt-3 chip bg-gold-100 text-gold-700">🏅 Badge unlocked: {v.badge}</p>}
+                {v.badge && <p className="mt-3 chip bg-gold-100 text-gold-700 inline-flex items-center gap-1"><Glyph name="medal" size={14} /> Badge unlocked: {v.badge}</p>}
               </>
             ) : <span className="w-8 h-8 rounded-full border-4 border-mint-100 border-t-mint-500 animate-spin" aria-label="Loading" />}
           </div>
@@ -172,7 +182,7 @@ export function RewardTile({ r, onOpen }: { r: Reward; onOpen: () => void }) {
       <button onClick={onOpen} className={`relative aspect-square rounded-3xl overflow-hidden text-white shadow-lift transition active:scale-[0.97] hover:-translate-y-0.5 nd-foil ${golden ? 'nd-foil-gold' : ''}`}>
         <span className="absolute inset-0 nd-foil-shine" aria-hidden />
         <span className="relative flex h-full flex-col items-center justify-center gap-1 p-3">
-          <span className="text-3xl nd-bob">{golden ? '🏆' : '🎟️'}</span>
+          <span className="nd-bob"><Glyph name={golden ? 'trophy' : 'ticket'} size={40} tone="dark" /></span>
           <span className="text-sm font-extrabold tracking-wide">{golden ? 'Golden card' : 'Scratch me'}</span>
           <span className="text-[11px] text-white/80">Level {r.level}</span>
         </span>
@@ -182,7 +192,7 @@ export function RewardTile({ r, onOpen }: { r: Reward; onOpen: () => void }) {
   const v = r.value || {};
   return (
     <button onClick={onOpen} className={`relative aspect-square rounded-3xl bg-white border p-3 text-left flex flex-col shadow-card transition hover:-translate-y-0.5 ${golden ? 'border-gold-500/50' : 'border-paper-200'} ${r.status === 'used' ? 'opacity-70' : ''}`}>
-      <span className="text-2xl">{v.emoji || '🎁'}</span>
+      <Glyph name={rewardGlyph(r)} size={32} />
       <span className="mt-auto text-sm font-bold leading-tight text-ink line-clamp-2">{r.title}</span>
       <span className="text-[11px] text-ink-faint mt-1">{r.status === 'used' ? (r.kind === 'coupon' ? 'Code shown' : 'Used ✓') : r.kind === 'coupon' ? (v.sample ? 'Sample coupon' : 'Coupon') : 'Tap to use'}</span>
     </button>

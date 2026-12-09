@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ItrDocPrep } from '@/components/ItrDocPrep';
 import { swr } from '@/lib/api';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export default function FilePage() {
   const d = new Date();
@@ -27,13 +28,13 @@ export default function FilePage() {
       <div className="grid sm:grid-cols-2 gap-3">
         <Link href="/advisor" className={`card p-5 relative hover:shadow-card transition-all ${push === 'ca' ? on : off}`}>
           {push === 'ca' && <span className="absolute -top-2.5 right-3 chip bg-pine-900 text-white text-[10px]">Recommended for you</span>}
-          <p className="text-2xl">🤝</p>
+          <Glyph name="people" size={32} />
           <p className="text-sm font-bold mt-1">Hand it to your CA</p>
           <p className="text-xs text-ink-faint mt-0.5">Gather the docs below and send them to your CA in a tap.</p>
         </Link>
         <Link href="/file/self" className={`card p-5 relative hover:shadow-card transition-all ${push === 'self' ? on : off}`}>
           {push === 'self' && <span className="absolute -top-2.5 right-3 chip bg-pine-900 text-white text-[10px]">Recommended for you</span>}
-          <p className="text-2xl">🧭</p>
+          <Glyph name="compass" size={32} />
           <p className="text-sm font-bold mt-1">File it yourself →</p>
           <p className="text-xs text-ink-faint mt-0.5">A simple, step-by-step guide to file your own ITR on the government portal.</p>
         </Link>
@@ -41,7 +42,7 @@ export default function FilePage() {
 
       {/* Documents to prepare — upload, store & send to your CA */}
       <div className="card p-5">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint mb-1">📋 Documents to prepare</h2>
+        <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint mb-1 inline-flex items-center gap-1.5"><Glyph name="clipboard" size={16} /> Documents to prepare</h2>
         <p className="text-xs text-ink-soft mb-3">Tap <strong>+</strong> on any document to upload it (encrypted) or send it to your CA. Sent items tick off automatically in your shared checklist.</p>
         <ItrDocPrep />
       </div>

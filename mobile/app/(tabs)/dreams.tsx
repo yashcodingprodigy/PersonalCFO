@@ -14,6 +14,7 @@ import { PriceGuide } from '@/components/brain';
 import { PICKS as BASE_PICKS, orderedPicks } from '@/lib/dreamPicks';
 import { LoanMixView, ShareDreamButton } from '@/components/growth';
 import { useAuth } from '@/lib/auth';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const PRIORITY = [{ v: 1, label: 'Must-have' }, { v: 2, label: 'Important' }, { v: 3, label: 'Nice to have' }];
 const PICKS = BASE_PICKS; // shared list; re-ordered by the user's segment below (D-73)
@@ -142,7 +143,7 @@ export default function Dreams() {
                     <Chip noTr label={t(`st.${it.status}` as TKey)} bg={st.bg} color={st.fg} />
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
-                    <Ring value={it.virtual ? 0 : progress} size={70} stroke={7} color={st.color}><Num style={{ fontWeight: '700' }}>{it.virtual ? '🛟' : `${Math.round(progress * 100)}%`}</Num></Ring>
+                    <Ring value={it.virtual ? 0 : progress} size={70} stroke={7} color={st.color}><Num style={{ fontWeight: '700' }}>{it.virtual ? <Glyph name="lifebuoy" size={22} /> : `${Math.round(progress * 100)}%`}</Num></Ring>
                     <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
                       {[['Target', inr(it.adjustedTarget)], ['Done by', it.status === 'achieved' ? 'Now' : prettyMonth(it.projectedDate, lang)], ['Needs', `${inr(it.need)}/mo`], ['Plan sets aside', `${inr(it.allocated)}/mo`]].map(([k, v], i) => (
                         <View key={k} style={{ width: '50%' }}>
@@ -185,7 +186,7 @@ export default function Dreams() {
           {picks.map((p) => (
             <Pressable key={p.key} onPress={() => { setPick(p); setName(p.name); }} accessibilityRole="radio" accessibilityState={{ selected: pick.key === p.key }}
               style={{ borderRadius: R.pill, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, borderColor: pick.key === p.key ? C.pine900 : C.paper200, backgroundColor: pick.key === p.key ? C.pine900 : C.white }}>
-              <Txt style={{ fontSize: 14, color: pick.key === p.key ? C.white : C.ink }}>{`${p.emoji} ${p.label}`}</Txt>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Glyph name={p.glyph} size={18} tone={pick.key === p.key ? 'dark' : 'light'} /><Txt style={{ fontSize: 14, color: pick.key === p.key ? C.white : C.ink }}>{p.label}</Txt></View>
             </Pressable>
           ))}
         </View>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { get, post } from '@/lib/api';
 import { inr, rupeesToPaise, groupDigits } from '@/lib/format';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export function CheckinCard({ onDone }: { onDone?: () => void }) {
   const [s, setS] = useState<any>(null);
@@ -36,7 +37,7 @@ export function CheckinCard({ onDone }: { onDone?: () => void }) {
           {!done && <p className="text-sm text-ink-soft mt-1">Your plan needs about <strong>{inr(s.weeklyTarget)}</strong> a week across your dreams.</p>}
         </div>
         <div className="text-center">
-          <p className="font-display text-4xl tabular-nums">{s.streak}<span className="text-2xl">🔥</span></p>
+          <p className="font-display text-4xl tabular-nums">{s.streak}<Glyph name="fire" size={30} className="ml-1" /></p>
           <p className="text-[11px] text-ink-faint">week streak{s.best > s.streak ? ` · best ${s.best}` : ''}</p>
         </div>
       </div>

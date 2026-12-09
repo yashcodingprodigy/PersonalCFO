@@ -53,7 +53,7 @@ export default function Home() {
               <View style={{ alignItems: 'center', marginVertical: 6 }}>
                 <Pressable onPress={openVoice} accessibilityRole="button" accessibilityLabel={t('home.tellDream')}><Orb size={130} /></Pressable>
               </View>
-              <Txt noTr style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>{t('home.hi')}{first ? `, ${first}` : ''} 👋</Txt>
+              <Txt noTr style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>{t('home.hi')}{first ? `, ${first}` : ''}</Txt>
               <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 30, lineHeight: 36, marginTop: 4 }}>{headline}</Txt>
               <Txt noTr style={{ color: 'rgba(255,255,255,0.65)', fontSize: 15, lineHeight: 22, marginTop: 8 }}>{n ? t('home.working') : t('home.idle')}</Txt>
               <Pressable onPress={openVoice} accessibilityRole="button" style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.mint500, borderRadius: R.pill, paddingVertical: 10, paddingHorizontal: 16, alignSelf: 'flex-start' }}>

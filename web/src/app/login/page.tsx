@@ -10,6 +10,7 @@ import { AnimatedLogo } from '@/components/AnimatedLogo';
 import { resetGreeting } from '@/components/WelcomeSplash';
 import { api, setTokens, getTokens, clearCache } from '@/lib/api';
 import { useLang } from '@/lib/i18n';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 type Method = 'email' | 'mobile';
 type Step = 'enter' | 'otp' | 'done';
@@ -17,14 +18,14 @@ type Step = 'enter' | 'otp' | 'done';
 const COPY = {
   en: {
     ca: 'I’m a CA', step: 'Step {n} of 2',
-    hello: 'Let’s plan your', words: ['Goa trip ✈️', 'first home 🏡', 'own café ☕', 'new bike 🏍️', 'MacBook 💻', 'parents’ cover ❤️'],
+    hello: 'Let’s plan your', words: ['Goa trip', 'first home', 'own café', 'new bike', 'MacBook', 'parents’ cover'],
     sub: 'Sign in or create your account with one code. No password, ever.',
     emailLabel: 'Your email', emailPh: 'you@example.com', mobileLabel: 'Your mobile number', mobilePh: '98765 43210',
     send: 'Send my code', sending: 'Sending…', useMobile: 'Use my mobile number instead', useEmail: 'Use my email instead',
     smsNote: 'SMS codes are rolling out — if yours doesn’t arrive, use email.',
-    trust: ['🔒 Encrypted', '🙅 No bank passwords', '🇮🇳 Data stays in India'],
+    trust: ['Encrypted', 'No bank passwords', 'Data stays in India'],
     terms1: 'By continuing you agree to our', terms: 'Terms', and: 'and', privacy: 'Privacy Policy',
-    inbox: 'Check your inbox 📬', inboxMobile: 'Check your messages 💬', sentTo: 'We sent a 6-digit code to', change: 'Change',
+    inbox: 'Check your inbox', inboxMobile: 'Check your messages', sentTo: 'We sent a 6-digit code to', change: 'Change',
     verifying: 'Checking your code…', verify: 'Let me in', resendIn: 'Resend code in {s}s', resend: 'Resend code', spam: 'Can’t see it? Check spam or promotions.',
     done: 'You’re in!', doneSub: 'Opening your dreams…',
     looking: 'Just looking around?', demo: 'Try the live demo', demoSub: 'One tap, no sign-up · example data, fresh every time', pick: 'or pick someone like you',
@@ -32,14 +33,14 @@ const COPY = {
   },
   hi: {
     ca: 'मैं CA हूँ', step: 'स्टेप {n} / 2',
-    hello: 'चलिए प्लान करें आपका', words: ['गोवा ट्रिप ✈️', 'पहला घर 🏡', 'अपना कैफ़े ☕', 'नई बाइक 🏍️', 'MacBook 💻', 'माता-पिता का कवर ❤️'],
+    hello: 'चलिए प्लान करें आपका', words: ['गोवा ट्रिप', 'पहला घर', 'अपना कैफ़े', 'नई बाइक', 'MacBook', 'माता-पिता का कवर'],
     sub: 'एक कोड से साइन इन करें या अकाउंट बनाएँ। कोई पासवर्ड नहीं।',
     emailLabel: 'आपका ईमेल', emailPh: 'you@example.com', mobileLabel: 'आपका मोबाइल नंबर', mobilePh: '98765 43210',
     send: 'मेरा कोड भेजें', sending: 'भेज रहे हैं…', useMobile: 'मोबाइल नंबर से करें', useEmail: 'ईमेल से करें',
     smsNote: 'SMS कोड शुरू हो रहे हैं — न आए तो ईमेल इस्तेमाल करें।',
-    trust: ['🔒 एन्क्रिप्टेड', '🙅 बैंक पासवर्ड नहीं', '🇮🇳 डेटा भारत में'],
+    trust: ['एन्क्रिप्टेड', 'बैंक पासवर्ड नहीं', 'डेटा भारत में'],
     terms1: 'आगे बढ़कर आप हमारी', terms: 'शर्तें', and: 'और', privacy: 'प्राइवेसी पॉलिसी',
-    inbox: 'अपना इनबॉक्स देखें 📬', inboxMobile: 'अपने मैसेज देखें 💬', sentTo: 'हमने 6 अंकों का कोड भेजा है:', change: 'बदलें',
+    inbox: 'अपना इनबॉक्स देखें', inboxMobile: 'अपने मैसेज देखें', sentTo: 'हमने 6 अंकों का कोड भेजा है:', change: 'बदलें',
     verifying: 'कोड जाँच रहे हैं…', verify: 'अंदर चलें', resendIn: '{s} सेकंड में दोबारा भेजें', resend: 'कोड दोबारा भेजें', spam: 'नहीं दिखा? स्पैम या प्रमोशन फ़ोल्डर देखें।',
     done: 'आप अंदर हैं!', doneSub: 'आपके सपने खुल रहे हैं…',
     looking: 'बस देख रहे हैं?', demo: 'लाइव डेमो देखें', demoSub: 'एक टैप, कोई साइन-अप नहीं · उदाहरण डेटा', pick: 'या अपने जैसा कोई चुनें',
@@ -47,21 +48,21 @@ const COPY = {
   },
 };
 
-const PERSONAS: { k?: string; emoji: string; name: string; en: string; hi: string }[] = [
-  { emoji: '👩‍💻', name: 'Riya', en: '25 · first job', hi: '25 · पहली नौकरी' },
-  { k: 'aarav', emoji: '🧑‍💻', name: 'Aarav', en: '26 · techie', hi: '26 · टेकी' },
-  { k: 'sneha', emoji: '🎓', name: 'Sneha', en: '22 · student', hi: '22 · स्टूडेंट' },
-  { k: 'priya', emoji: '👨‍👩‍👧', name: 'Priya', en: '34 · family', hi: '34 · परिवार' },
-  { k: 'arjun', emoji: '🧓', name: 'Arjun', en: '52 · retiring soon', hi: '52 · रिटायरमेंट क़रीब' },
+const PERSONAS: { k?: string; emoji: GlyphName; name: string; en: string; hi: string }[] = [
+  { emoji: 'laptop', name: 'Riya', en: '25 · first job', hi: '25 · पहली नौकरी' },
+  { k: 'aarav', emoji: 'rocket', name: 'Aarav', en: '26 · techie', hi: '26 · टेकी' },
+  { k: 'sneha', emoji: 'gradCap', name: 'Sneha', en: '22 · student', hi: '22 · स्टूडेंट' },
+  { k: 'priya', emoji: 'people', name: 'Priya', en: '34 · family', hi: '34 · परिवार' },
+  { k: 'arjun', emoji: 'sunrise', name: 'Arjun', en: '52 · retiring soon', hi: '52 · रिटायरमेंट क़रीब' },
 ];
 
 // Floating dream cards behind the form (desktop) — the "why" of signing in.
-const FLOATERS = [
-  { t: 'Goa trip', e: '✈️', p: 72, pos: 'left-[6%] top-[18%]', d: '0s', dur: '7s' },
-  { t: 'Parents’ health cover', e: '❤️', p: 48, pos: 'left-[9%] bottom-[18%]', d: '1.2s', dur: '8s' },
-  { t: 'First home', e: '🏡', p: 22, pos: 'right-[7%] top-[22%]', d: '.6s', dur: '9s' },
-  { t: 'My own café', e: '☕', p: 35, pos: 'right-[10%] bottom-[16%]', d: '1.8s', dur: '7.5s' },
-  { t: 'Royal Enfield', e: '🏍️', p: 88, pos: 'left-[20%] top-[52%]', d: '2.4s', dur: '8.5s' },
+const FLOATERS: { t: string; e: GlyphName; p: number; pos: string; d: string; dur: string }[] = [
+  { t: 'Goa trip', e: 'plane', p: 72, pos: 'left-[6%] top-[18%]', d: '0s', dur: '7s' },
+  { t: 'Parents’ health cover', e: 'heart', p: 48, pos: 'left-[9%] bottom-[18%]', d: '1.2s', dur: '8s' },
+  { t: 'First home', e: 'home', p: 22, pos: 'right-[7%] top-[22%]', d: '.6s', dur: '9s' },
+  { t: 'My own café', e: 'coffee', p: 35, pos: 'right-[10%] bottom-[16%]', d: '1.8s', dur: '7.5s' },
+  { t: 'Royal Enfield', e: 'bike', p: 88, pos: 'left-[20%] top-[52%]', d: '2.4s', dur: '8.5s' },
 ];
 
 export default function Login() {
@@ -155,7 +156,7 @@ export default function Login() {
           <div key={f.t} className={`absolute ${f.pos} pw-float2`} style={{ animationDelay: f.d, animationDuration: f.dur }}>
             <div className="pw-glass rounded-2xl px-4 py-3 w-56 shadow-2xl shadow-black/20">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-xl bg-mint-500/20 grid place-items-center text-base">{f.e}</span>
+                <span className="w-9 h-9 rounded-xl bg-white/90 grid place-items-center"><Glyph name={f.e} size={24} /></span>
                 <span className="text-sm font-bold">{f.t}</span>
               </div>
               <div className="mt-2.5 flex items-center gap-2">
@@ -207,7 +208,7 @@ export default function Login() {
               <label className="block mt-7 text-xs font-bold uppercase tracking-wider text-ink-soft" htmlFor="id">{method === 'email' ? c.emailLabel : c.mobileLabel}</label>
               <div className="mt-2 flex items-stretch rounded-2xl border-2 border-paper-200 bg-paper-50 focus-within:border-mint-500 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(47,188,155,0.15)] transition">
                 {method === 'email'
-                  ? <span className="pl-4 grid place-items-center text-lg" aria-hidden>✉️</span>
+                  ? <span className="pl-4 grid place-items-center" aria-hidden><Glyph name="mail" size={22} /></span>
                   : <span className="pl-4 pr-1 grid place-items-center text-sm font-bold text-ink-soft">+91</span>}
                 {method === 'email' ? (
                   <input id="id" type="email" autoComplete="email" autoFocus placeholder={c.emailPh}
@@ -232,7 +233,7 @@ export default function Login() {
               </button>
 
               <div className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-ink-faint">
-                {c.trust.map((t) => <span key={t}>{t}</span>)}
+                {c.trust.map((t, i) => <span key={t} className="inline-flex items-center gap-1"><Glyph name={(['lock', 'shield', 'pin'] as GlyphName[])[i]} size={14} />{t}</span>)}
               </div>
               <p className="text-[11px] text-ink-faint text-center mt-3 leading-relaxed">
                 {c.terms1} <Link className="underline" href="/legal/terms">{c.terms}</Link> {c.and} <Link className="underline" href="/legal/privacy">{c.privacy}</Link>.
@@ -270,7 +271,7 @@ export default function Login() {
               {err && <p className="text-sm text-signal-red mt-3" role="alert">{err}</p>}
               <button disabled={busy || otp.length !== 6}
                 className="mt-6 w-full min-h-[54px] rounded-2xl font-bold text-base bg-pine-900 text-white transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 inline-flex items-center justify-center gap-2">
-                {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{c.verifying}</> : <>{c.verify} <span aria-hidden>🚀</span></>}
+                {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{c.verifying}</> : <>{c.verify} <Glyph name="rocket" size={20} tone="dark" /></>}
               </button>
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span className="text-xs text-ink-faint">{method === 'email' ? c.spam : ''}</span>
@@ -284,7 +285,7 @@ export default function Login() {
           {step === 'done' && (
             <div className="py-10 flex flex-col items-center text-center pw-login-in">
               <AnimatedLogo size={96} once />
-              <h1 className="font-display text-3xl font-medium mt-6">{c.done} 🎉</h1>
+              <h1 className="font-display text-3xl font-medium mt-6">{c.done}</h1>
               <p className="text-sm text-ink-soft mt-2">{c.doneSub}</p>
               <div className="mt-6 h-1.5 w-40 rounded-full bg-paper-100 overflow-hidden"><div className="h-full bg-mint-500 rounded-full pw-login-load" /></div>
             </div>
@@ -297,7 +298,7 @@ export default function Login() {
             <div className="flex items-center gap-3 text-xs text-white/50 font-semibold"><span className="h-px flex-1 bg-white/15" />{c.looking}<span className="h-px flex-1 bg-white/15" /></div>
             <button type="button" onClick={() => tryDemo()} disabled={!!demoBusy}
               className="mt-4 w-full rounded-2xl pw-glass px-5 py-4 text-left hover:bg-white/10 transition active:scale-[0.98] disabled:opacity-60 flex items-center gap-4">
-              <span className="w-11 h-11 rounded-2xl bg-mint-500/20 grid place-items-center text-xl shrink-0">👀</span>
+              <span className="w-11 h-11 rounded-2xl bg-white/90 grid place-items-center shrink-0"><Glyph name="eye" size={28} /></span>
               <span className="flex-1">
                 <span className="block font-bold">{demoBusy ? c.opening : c.demo} <span aria-hidden>→</span></span>
                 <span className="block text-xs text-white/60 mt-0.5">{c.demoSub}</span>
@@ -309,7 +310,7 @@ export default function Login() {
                 <button key={p.name} type="button" disabled={!!demoBusy} onClick={() => tryDemo(p.k)}
                   className={`group rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 inline-flex items-center gap-1.5 disabled:opacity-60
                     ${demoBusy === (p.k || 'riya') ? 'border-mint-400 bg-mint-500/20 text-white' : 'border-white/15 text-white/75 hover:border-mint-400 hover:text-white'}`}>
-                  <span className="text-sm group-hover:scale-125 transition-transform">{p.emoji}</span>{p.name} · {lang === 'hi' ? p.hi : p.en}
+                  <span className="group-hover:scale-125 transition-transform inline-flex"><Glyph name={p.emoji} size={18} tone="dark" /></span>{p.name} · {lang === 'hi' ? p.hi : p.en}
                 </button>
               ))}
             </div>

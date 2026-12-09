@@ -237,6 +237,7 @@ const CHAT_STYLE = `HOW TO WRITE (this is a chat — sound like one):
 - Use a short bullet list ("- ") only when listing 2+ options or steps; otherwise write in plain sentences.
 - Use **bold** sparingly for the one or two key numbers or the bottom line.
 - Plain, beginner-friendly English. Explain any jargon in a few words the first time.
+- No emoji (brand rule — the app draws its own icons).
 - Do NOT put source tags like [IT Act] or [Standard rule] in the text — the app shows sources separately below your message.
 - End with a brief, concrete next step or a follow-up question, like a real advisor would.`;
 

@@ -33,6 +33,7 @@ export default function Actions() {
   const [type, setType] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [celebrate, setCelebrate] = useState(0);
 
   const all: any[] = Array.isArray(list.data) ? list.data : list.data?.actions || [];
   let visible = all.filter((a) => status === 'all' ? true : status === 'done' ? a.status === 'done' : ['pending', 'in_progress', 'deferred'].includes(a.status));
@@ -45,7 +46,8 @@ export default function Actions() {
       const res: any = await post(`/actions/${a.action_id}/complete`, body); setConfirm(null);
       const next = buildLevels(all.map((x) => (x.action_id === a.action_id ? { ...x, status: 'done', completed_at: new Date().toISOString() } : x)));
       const cur = next.find((l) => !l.done);
-      setMsg(`★ Level up! You're on Level ${cur ? cur.n : next.length} — and you won a scratch card 🎟️`); setTimeout(() => setMsg(''), 4000);
+      setMsg(`★ Level up! You're on Level ${cur ? cur.n : next.length} — and you won a scratch card.`); setTimeout(() => setMsg(''), 4000);
+      setCelebrate((c) => c + 1);
       list.reload(); stats.reload(); rw.reload();
       // A cleared level earns a scratch card (D-85).
       const won: Reward[] = res?.rewards_new || [];
@@ -64,7 +66,7 @@ export default function Actions() {
         </View>
       )}
       <Gap h={SP.lg} />
-      {all.length ? <LevelMap actions={all} rewards={rewards} onOpenReward={setScratch} onPick={(id) => {
+      {all.length ? <LevelMap actions={all} rewards={rewards} celebrate={celebrate} onOpenReward={setScratch} onPick={(id) => {
         const a = all.find((x) => x.action_id === id);
         if (a?.status === 'done' && status === 'open') setStatus('all');
         setPri('all'); setOpen(id);

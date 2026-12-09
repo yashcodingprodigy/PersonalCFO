@@ -16,6 +16,7 @@ import { compareRegimes, taxCalendarEntries, currentFY, taxReductionPlan, taxCop
 import { prepareFiling, FilingInputs, assembleFilingInputs, fullFiling } from '../services/taxFiling';
 import { analyseInsurance } from '../services/insurance';
 import { buildInvestmentGuidance, allocationAnalysis } from '../services/investment';
+import { advisorEnabled, buildAdvisorPlan, simulateOrders, DEMO_BROKERS } from '../services/investAdvisor';
 import { analyzeStatement } from '../services/statement';
 import { analyzeHoldings } from '../services/holdings';
 import { getMarketPage } from '../services/market';
@@ -345,7 +346,39 @@ insightsRouter.post('/tax/filing/compute', rateLimit({ windowMs: 60_000, max: 60
 insightsRouter.get('/invest', async (req: AuthedRequest, res) => {
   const p = await loadProfileData(req.userId!);
   if (!p) return res.status(404).json({ error: 'not_found' });
-  res.json(buildInvestmentGuidance(p));
+  const u = await one<{ mobile: string | null }>(`SELECT mobile FROM users WHERE user_id = $1`, [req.userId]);
+  res.json({ ...buildInvestmentGuidance(p), advisorDemo: advisorEnabled(u?.mobile) });
+});
+
+// ── Personal advisor PREVIEW (D-92): demo accounts / INVEST_ADVISOR_DEMO=on only. Broker connect + orders are simulated.
+async function advisorAllowed(userId: string) {
+  const u = await one<{ mobile: string | null }>(`SELECT mobile FROM users WHERE user_id = $1`, [userId]);
+  return advisorEnabled(u?.mobile);
+}
+insightsRouter.get('/invest/advisor', async (req: AuthedRequest, res) => {
+  if (!(await advisorAllowed(req.userId!))) return res.status(403).json({ error: 'advisor_preview_only', message: 'The personal investment plan is a preview for demo accounts until NeoDreams is SEBI-registered.' });
+  const p = await loadProfileData(req.userId!);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  const goals = await query<any>(`SELECT goal_id, name, target_amount, current_amount, target_date FROM goals WHERE user_id = $1 AND COALESCE(meta->>'status','') NOT IN ('achieved','archived') ORDER BY target_date NULLS LAST LIMIT 12`, [req.userId]);
+  res.json(buildAdvisorPlan(p, goals.map((g) => ({ id: g.goal_id, name: g.name, target: Number(g.target_amount), saved: Number(g.current_amount), targetDate: g.target_date ? new Date(g.target_date).toISOString().slice(0, 10) : null }))));
+});
+insightsRouter.post('/invest/advisor/connect', async (req: AuthedRequest, res) => {
+  if (!(await advisorAllowed(req.userId!))) return res.status(403).json({ error: 'advisor_preview_only' });
+  const b = DEMO_BROKERS.find((x) => x.id === String(req.body?.brokerId || ''));
+  if (!b) return res.status(400).json({ error: 'unknown_broker' });
+  const tail = String(1000 + (parseInt(String(req.userId).replace(/\D/g, '').slice(-4) || '0', 10) % 9000)).padStart(4, '0');
+  res.json({ connected: true, simulated: true, broker: b, account: `${b.initials}••••${tail}`, connectedAt: new Date().toISOString(),
+    permissions: ['See your holdings and orders', 'Place orders you approve, one basket at a time', 'Set up SIP mandates you approve'],
+    never: ['Move money out of your account', 'Place an order without your tap', 'Share your data with anyone else'] });
+});
+insightsRouter.post('/invest/advisor/orders', async (req: AuthedRequest, res) => {
+  if (!(await advisorAllowed(req.userId!))) return res.status(403).json({ error: 'advisor_preview_only' });
+  const schema = z.object({ brokerId: z.string().max(40), basket: z.array(z.object({ fundId: z.string().max(60), amount: z.number().int().positive().max(1000000000), type: z.enum(['sip', 'lumpsum']), sipDate: z.number().int().min(1).max(28).optional() })).min(1).max(20) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
+  const r = simulateOrders(parsed.data.brokerId, parsed.data.basket);
+  if (!r.ok) return res.status(400).json(r);
+  res.json(r);
 });
 
 // POST /invest/started — user records they've acted on a recommendation:

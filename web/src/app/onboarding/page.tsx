@@ -10,6 +10,7 @@ import { rupeesToPaise, inr, groupDigits } from '@/lib/format';
 import { orderedPicks, PICKS, DreamPick } from '@/lib/dreamPicks';
 import { PriceGuide } from '@/components/PriceGuide';
 import { LoanMix } from '@/components/dreams/LoanMix';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const WHEN = [
   { m: 6, label: '6 months' }, { m: 12, label: '1 year' }, { m: 24, label: '2 years' },
@@ -21,7 +22,7 @@ const WORK = [
 ];
 const STATUS: Record<string, { label: string; cls: string }> = {
   on_track: { label: 'On track ✓', cls: 'bg-mint-100 text-pine-800' },
-  achieved: { label: 'Already there 🎉', cls: 'bg-mint-100 text-pine-800' },
+  achieved: { label: 'Already there', cls: 'bg-mint-100 text-pine-800' },
   stretch: { label: 'A stretch — doable', cls: 'bg-signal-amber/15 text-ink' },
   needs_tradeoff: { label: 'Needs a trade-off', cls: 'bg-signal-red/10 text-signal-red' },
 };
@@ -185,7 +186,7 @@ export default function QuickOnboarding() {
               {picks.map((p) => (
                 <button type="button" key={p.key} onClick={() => { setPick(p); setDreamName(p.name); }}
                   className={`rounded-full px-3.5 py-1.5 text-sm border transition-colors ${pick?.key === p.key ? 'bg-pine-900 text-white border-pine-900' : 'bg-white border-paper-200 hover:border-pine-600'}`}>
-                  <span className="mr-1">{p.emoji}</span>{p.label}
+                  <Glyph name={p.glyph} size={18} tone={pick?.key === p.key ? 'dark' : 'light'} className="mr-1.5" />{p.label}
                 </button>
               ))}
             </div>
@@ -236,10 +237,10 @@ export default function QuickOnboarding() {
             <section className="card p-6">
               <p className="font-bold">What NeoDreams does from here</p>
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
-                <li>✅ A 2-minute <strong>weekly check-in</strong> that moves your dream forward and keeps your streak.</li>
-                <li>🔔 <strong>Alerts</strong> before tax deadlines, renewals and when a dream slips.</li>
-                <li>🧠 Tax, insurance and investing handled in the background — in plain words.</li>
-                <li>💬 Ask anything, in English or Hindi.</li>
+                <li className="flex gap-2"><Glyph name="check" size={18} /><span>A 2-minute <strong>weekly check-in</strong> that moves your dream forward and keeps your streak.</span></li>
+                <li className="flex gap-2"><Glyph name="bell" size={18} /><span><strong>Alerts</strong> before tax deadlines, renewals and when a dream slips.</span></li>
+                <li className="flex gap-2"><Glyph name="brain" size={18} /><span>Tax, insurance and investing handled in the background — in plain words.</span></li>
+                <li className="flex gap-2"><Glyph name="chat" size={18} /><span>Ask anything, in English or Hindi.</span></li>
               </ul>
               <button onClick={() => router.push('/plans?from=onboarding')} className="btn-primary w-full mt-5">Start my plan</button>
               <p className="text-[11px] text-ink-faint mt-2 text-center">Plans from ₹99/month. Educational planning — not investment advice.</p>

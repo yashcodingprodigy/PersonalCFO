@@ -8,21 +8,22 @@ import { fileToBase64 } from '@/components/CaThread';
 import { readPdfText } from '@/lib/statementParse';
 import { toast, PROFILE_UPDATED } from '@/lib/toast';
 import { insCatColor } from '@/lib/colors';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 // Insurance categories the user can upload. Mirrors the server enum.
-const CATS: { key: string; icon: string; label: string }[] = [
-  { key: 'term_life', icon: '🛡️', label: 'Term life' },
-  { key: 'health', icon: '🩺', label: 'Health' },
-  { key: 'motor', icon: '🚗', label: 'Motor (car / bike)' },
-  { key: 'personal_accident', icon: '🦺', label: 'Personal accident' },
-  { key: 'critical_illness', icon: '❤️‍🩹', label: 'Critical illness' },
-  { key: 'home', icon: '🏠', label: 'Home / property' },
-  { key: 'travel', icon: '✈️', label: 'Travel' },
-  { key: 'life_endowment', icon: '📜', label: 'Endowment / ULIP' },
-  { key: 'other', icon: '📄', label: 'Other' },
+const CATS: { key: string; icon: GlyphName; label: string }[] = [
+  { key: 'term_life', icon: 'shield', label: 'Term life' },
+  { key: 'health', icon: 'health', label: 'Health' },
+  { key: 'motor', icon: 'car', label: 'Motor (car / bike)' },
+  { key: 'personal_accident', icon: 'shield', label: 'Personal accident' },
+  { key: 'critical_illness', icon: 'heart', label: 'Critical illness' },
+  { key: 'home', icon: 'home', label: 'Home / property' },
+  { key: 'travel', icon: 'plane', label: 'Travel' },
+  { key: 'life_endowment', icon: 'doc', label: 'Endowment / ULIP' },
+  { key: 'other', icon: 'doc', label: 'Other' },
 ];
 const catLabel = (k: string) => CATS.find((c) => c.key === k)?.label || k;
-const catIcon = (k: string) => CATS.find((c) => c.key === k)?.icon || '📄';
+const catIcon = (k: string, size = 20) => <Glyph name={CATS.find((c) => c.key === k)?.icon || 'doc'} size={size} />;
 
 const RUPn = (n: any) => { const x = Number(n); return isFinite(x) && x > 0 ? Math.round(x * 100) : null; };
 const isoOk = (s: any) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s : null;
@@ -185,7 +186,7 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
             return (
               <button key={c.key} onClick={() => pick(c.key)} disabled={busy}
                 className="group flex items-center gap-3 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/10 px-3.5 py-3 text-left transition-colors disabled:opacity-50">
-                <span className="grid place-items-center w-9 h-9 rounded-full bg-white/15 text-lg shrink-0">{reading ? '…' : c.icon}</span>
+                <span className="grid place-items-center w-9 h-9 rounded-full bg-white/15 text-lg shrink-0">{reading ? '…' : <Glyph name={c.icon} size={20} tone="dark" />}</span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold leading-tight">{c.label}</span>
                   <span className="block text-[10px] text-white/60 group-hover:text-mint-300">{reading ? 'Reading…' : '+ Upload PDF'}</span>
@@ -209,16 +210,16 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
       {staged && (
         <div ref={stagedRef} className={`card p-5 border-2 space-y-3 scroll-mt-20 ${staged.invalid ? 'border-signal-red/60 bg-signal-red/5' : 'border-mint-500/60 bg-mint-50'}`}>
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <p className="font-bold text-sm">{catIcon(staged.category)} Review your {catLabel(staged.category).toLowerCase()} policy</p>
+            <p className="font-bold text-sm inline-flex items-center gap-1.5">{catIcon(staged.category, 18)} Review your {catLabel(staged.category).toLowerCase()} policy</p>
             <span className="flex items-center gap-2 text-[11px] text-ink-faint">
-              {staged.engine === 'ai' && <span className="chip bg-pine-900 text-white text-[10px]">✨ Read by AI</span>}
-              📎 {staged.file.name}
+              {staged.engine === 'ai' && <span className="chip bg-pine-900 text-white text-[10px] gap-1"><Glyph name="sparkle" size={12} tone="dark" /> Read by AI</span>}
+              <Glyph name="clip" size={14} /> {staged.file.name}
             </span>
           </div>
 
           {staged.invalid && (
             <div className="rounded-lg bg-signal-red/10 border border-signal-red/40 px-3 py-2.5">
-              <p className="text-sm font-bold text-signal-red">{staged.unreadable ? '⚠ We couldn’t read this file clearly.' : '⚠ This doesn’t look like an insurance policy.'}</p>
+              <p className="text-sm font-bold text-signal-red">{staged.unreadable ? 'We couldn’t read this file clearly.' : 'This doesn’t look like an insurance policy.'}</p>
               <p className="text-xs text-ink-soft mt-1">{staged.aiReason || 'Please check it’s the right document.'} You can fix the details below and save anyway, or choose another file.</p>
               <button onClick={() => pick(staged.category)} className="mt-2 rounded-full bg-signal-red text-white px-4 py-1.5 text-[11px] font-bold">Choose a different file</button>
             </div>
@@ -249,14 +250,14 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
             <button onClick={save} disabled={saving} className="btn-primary disabled:opacity-50">{saving ? 'Saving…' : 'Save policy'}</button>
             <button onClick={() => setStaged(null)} disabled={saving} className="text-sm text-ink-faint underline">Cancel</button>
           </div>
-          <p className="text-[11px] text-ink-faint">🔒 The policy file is AES-256 encrypted. We’ll remind you in Alerts before it’s due for renewal — and update your cover when you upload the renewed policy.</p>
+          <p className="text-[11px] text-ink-faint"><Glyph name="lock" size={12} /> The policy file is AES-256 encrypted. We’ll remind you in Alerts before it’s due for renewal — and update your cover when you upload the renewed policy.</p>
         </div>
       )}
 
       {/* Empty state — encourage the first upload */}
       {policies.length === 0 && !staged && (
         <div className="card p-8 text-center border-dashed">
-          <p className="text-3xl">🛡️</p>
+          <Glyph name="shield" size={44} />
           <p className="text-sm font-bold mt-2">No policies added yet</p>
           <p className="text-xs text-ink-soft mt-1 max-w-sm mx-auto">Add even one above and NeoDreams will track its renewal, fold it into your cover analysis, and sharpen your Money Score. The more you add, the more accurate your guidance.</p>
         </div>
@@ -287,7 +288,7 @@ export function InsurancePolicies({ onChange }: { onChange?: () => void }) {
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 text-[11px] shrink-0">
-                    {p.has_file && <button onClick={() => downloadFile(`/insurance/policies/${p.policy_id}/file`, p.file_name || 'policy')} className="text-pine-700 underline">📎 File</button>}
+                    {p.has_file && <button onClick={() => downloadFile(`/insurance/policies/${p.policy_id}/file`, p.file_name || 'policy')} className="text-pine-700 underline"><Glyph name="clip" size={12} /> File</button>}
                     <button onClick={() => router.push(`/insurance/market?category=${p.category}`)} className="text-pine-700 underline">Renew</button>
                     {confirmId === p.policy_id ? (
                       <span className="flex items-center gap-2">

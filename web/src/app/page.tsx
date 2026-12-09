@@ -34,8 +34,8 @@ const COPY = {
     sayK: 'Just say it', sayH: 'Say it like you’d tell a friend.',
     saySub: 'Type it or say it — in English, Hindi or Hinglish. The brain works out the cost, the date, and where the money comes from.',
     chat: [
-      { u: 'I want to go to Bali next year with my friends', b: '✨ Added **Bali trip** — about ₹1.5L. I’ve set aside ₹40,000 of your spare cash; ₹9,000 a month gets you there by July 2027.' },
-      { u: 'mujhe 6 mahine me 80k ka laptop lena hai', b: '✨ Added **Laptop** — ₹80,000. ₹13,300 a month and it’s yours by April. Nothing else slips.' },
+      { u: 'I want to go to Bali next year with my friends', b: 'Added **Bali trip** — about ₹1.5L. I’ve set aside ₹40,000 of your spare cash; ₹9,000 a month gets you there by July 2027.' },
+      { u: 'mujhe 6 mahine me 80k ka laptop lena hai', b: 'Added **Laptop** — ₹80,000. ₹13,300 a month and it’s yours by April. Nothing else slips.' },
       { u: 'Can I afford a ₹2L bike this year?', b: 'It’s a stretch — it would push Bali back by 3 months. Wait till March, or put ₹50k down now and it’s a yes.' },
     ],
     dreamsK: 'Your dreams', dreamsH: 'Every dream gets a plan, a date and a status.',
@@ -77,8 +77,8 @@ const COPY = {
     sayK: 'बस बोल दीजिए', sayH: 'जैसे दोस्त को बताते हैं, वैसे ही बताइए।',
     saySub: 'लिखिए या बोलिए — अंग्रेज़ी, हिंदी या हिंग्लिश में। ब्रेन ख़ुद क़ीमत, तारीख़ और पैसा कहाँ से आएगा, सब तय कर देता है।',
     chat: [
-      { u: 'अगले साल दोस्तों के साथ बाली जाना है', b: '✨ **बाली ट्रिप** जोड़ दी — लगभग ₹1.5 लाख। आपके अतिरिक्त पैसे में से ₹40,000 अलग रख दिए; हर महीने ₹9,000 से जुलाई 2027 तक हो जाएगा।' },
-      { u: 'mujhe 6 mahine me 80k ka laptop lena hai', b: '✨ **लैपटॉप** ₹80,000 जोड़ दिया। हर महीने ₹13,300 — अप्रैल तक आपका। बाक़ी कोई सपना पीछे नहीं होगा।' },
+      { u: 'अगले साल दोस्तों के साथ बाली जाना है', b: '**बाली ट्रिप** जोड़ दी — लगभग ₹1.5 लाख। आपके अतिरिक्त पैसे में से ₹40,000 अलग रख दिए; हर महीने ₹9,000 से जुलाई 2027 तक हो जाएगा।' },
+      { u: 'mujhe 6 mahine me 80k ka laptop lena hai', b: '**लैपटॉप** ₹80,000 जोड़ दिया। हर महीने ₹13,300 — अप्रैल तक आपका। बाक़ी कोई सपना पीछे नहीं होगा।' },
       { u: 'क्या मैं इस साल ₹2 लाख की बाइक ले सकता हूँ?', b: 'थोड़ा मुश्किल है — बाली ट्रिप 3 महीने आगे खिसक जाएगी। मार्च तक रुकिए, या अभी ₹50 हज़ार डाउन पेमेंट दीजिए तो हाँ।' },
     ],
     dreamsK: 'आपके सपने', dreamsH: 'हर सपने को मिलता है प्लान, तारीख़ और स्टेटस।',

@@ -8,14 +8,24 @@ import Svg, { Defs, G, LinearGradient, Mask, Path, Rect, Stop, Text as SvgText }
 import { post } from '@/lib/api';
 import { C } from '@/lib/theme';
 import { Button, Txt, Tiny, Small } from './ui';
+import { Glyph, type GlyphName } from './Glyph';
+import { GLYPHS } from '@/lib/glyphs';
 
 export interface Reward {
   id: string; level: number; tier: 'level' | 'golden'; status: 'new' | 'revealed' | 'used';
-  world?: { key: string; name: string; emoji: string; badge: string };
+  world?: { key: string; name: string; glyph?: string; badge: string };
   kind?: string; title?: string; body?: string; value?: any; expires_at?: string | null;
 }
 
 const S = 280, CELLS = 12;
+
+/** Which glyph shows a reward (new cards carry value.glyph; older ones fall back by kind). */
+export function rewardGlyph(r: { kind?: string; tier?: string; value?: any }): GlyphName {
+  const g = r.value?.glyph;
+  if (g && g in GLYPHS) return g as GlyphName;
+  return r.kind === 'ai_reads' ? 'doc' : r.kind === 'ai_chats' ? 'chat' : r.kind === 'pro_week' ? 'mic' : r.kind === 'coupon' ? 'ticket' : r.tier === 'golden' ? 'trophy' : 'gift';
+}
+
 
 export function ScratchCardModal({ reward, onClose, onChange }: { reward: Reward | null; onClose: () => void; onChange?: (r: Reward) => void }) {
   if (!reward) return null;
@@ -80,7 +90,10 @@ function Inner({ reward, onClose, onChange }: { reward: Reward; onClose: () => v
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: 'rgba(7,33,29,0.88)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-        <Tiny noTr style={{ color: C.mint300, fontWeight: '800', letterSpacing: 2.5 }}>{golden ? `${r.world?.emoji || '🏆'} WORLD CLEARED!` : `LEVEL ${r.level} CLEARED`}</Tiny>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {golden ? <Glyph name={(r.world?.glyph && r.world.glyph in GLYPHS ? r.world.glyph : 'trophy') as GlyphName} size={16} tone="dark" /> : null}
+          <Tiny noTr style={{ color: C.mint300, fontWeight: '800', letterSpacing: 2.5 }}>{golden ? `${(r.world?.name || 'World').toUpperCase()} CLEARED!` : `LEVEL ${r.level} CLEARED`}</Tiny>
+        </View>
         <Txt style={{ color: C.white, fontSize: 28, fontWeight: '800', marginTop: 4 }}>{revealed ? 'You won!' : 'Scratch to reveal'}</Txt>
 
         <View style={{ width: S, height: S, marginTop: 18, borderRadius: 28, borderCurve: 'continuous', overflow: 'hidden', borderWidth: 4, borderColor: golden ? C.gold : 'rgba(78,204,174,0.5)', backgroundColor: C.white }}>
@@ -88,11 +101,11 @@ function Inner({ reward, onClose, onChange }: { reward: Reward; onClose: () => v
             {r.title ? (
               <>
                 <View style={{ width: 76, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: golden ? C.gold100 : C.mint100 }}>
-                  <Txt noTr style={{ fontSize: 38 }}>{v.emoji || '🎁'}</Txt>
+                  <Glyph name={rewardGlyph(r)} size={48} />
                 </View>
                 <Txt style={{ fontSize: 21, fontWeight: '800', color: C.ink, textAlign: 'center', marginTop: 12 }}>{r.title}</Txt>
                 <Small style={{ textAlign: 'center', marginTop: 6 }}>{r.body}</Small>
-                {v.badge ? <Tiny style={{ marginTop: 8, color: C.gold700, fontWeight: '800' }}>{`🏅 Badge unlocked: ${v.badge}`}</Tiny> : null}
+                {v.badge ? <Tiny style={{ marginTop: 8, color: C.gold700, fontWeight: '800' }}>{`Badge unlocked: ${v.badge}`}</Tiny> : null}
               </>
             ) : <Small>Getting your prize…</Small>}
           </View>
@@ -159,13 +172,13 @@ export function RewardTile({ r, onOpen, size }: { r: Reward; onOpen: () => void;
         alignItems: covered ? 'center' : 'flex-start', justifyContent: covered ? 'center' : 'space-between' })}>
       {covered ? (
         <>
-          <Txt noTr style={{ fontSize: 30 }}>{golden ? '🏆' : '🎟️'}</Txt>
+          <Glyph name={golden ? 'trophy' : 'ticket'} size={36} tone="dark" />
           <Txt style={{ color: C.white, fontWeight: '800', marginTop: 4 }}>{golden ? 'Golden card' : 'Scratch me'}</Txt>
           <Tiny noTr style={{ color: 'rgba(255,255,255,0.8)' }}>{`Level ${r.level}`}</Tiny>
         </>
       ) : (
         <>
-          <Txt noTr style={{ fontSize: 24 }}>{v.emoji || '🎁'}</Txt>
+          <Glyph name={rewardGlyph(r)} size={30} />
           <View>
             <Txt numberOfLines={2} style={{ fontWeight: '800', color: C.ink, fontSize: 14 }}>{r.title}</Txt>
             <Tiny>{r.status === 'used' ? (r.kind === 'coupon' ? 'Code shown' : 'Used ✓') : r.kind === 'coupon' ? (v.sample ? 'Sample coupon' : 'Coupon') : 'Tap to use'}</Tiny>

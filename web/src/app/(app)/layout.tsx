@@ -12,6 +12,7 @@ import { WelcomeSplash } from '@/components/WelcomeSplash';
 import { NavTransition } from '@/components/NavTransition';
 import { AssistantProvider, useAssistant } from '@/components/assistant/Assistant';
 import { useLang, useSyncLangFromUser, LanguageChooser, AutoTranslate, TKey } from '@/lib/i18n';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const ASK_ICON = 'M4 4h16v12H7l-3 3V4Zm4 5h8v2H8V9Z';
 
@@ -138,7 +139,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="p-4 border-t border-white/10 space-y-3">
           <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} className="w-full rounded-lg bg-white/5 hover:bg-white/10 text-white/80 text-xs font-bold py-2 transition-colors">
-            🌐 {t('lang.switch')}
+            <Glyph name="globe" size={16} tone="dark" /> {t('lang.switch')}
           </button>
           {user && !(user.access?.active && (user.plan === 'pro' || user.access?.reason === 'demo')) && (
             <Link href="/plans" className="block rounded-lg bg-mint-500 text-pine-950 text-center text-xs font-bold py-2 hover:bg-mint-400 transition-colors">
@@ -200,7 +201,7 @@ function Shell({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
             <div className="p-4 border-t border-white/10 space-y-3">
-              <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} className="w-full rounded-lg bg-white/5 text-white/80 text-xs font-bold py-2">🌐 {t('lang.switch')}</button>
+              <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} className="w-full rounded-lg bg-white/5 text-white/80 text-xs font-bold py-2"><Glyph name="globe" size={16} tone="dark" /> {t('lang.switch')}</button>
               {user && !isPaid && (
                 <Link href="/plans" className="block rounded-lg bg-mint-500 text-pine-950 text-center text-xs font-bold py-2">{t('shell.upgrade')}</Link>
               )}
@@ -239,7 +240,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </button>
       </nav>
 
-      <main className="flex-1 md:ml-60 px-4 sm:px-8 pt-16 md:pt-8 pb-24 md:pb-12 max-w-6xl">{children}</main>
+      <main className="flex-1 min-w-0 w-full md:ml-60 px-4 sm:px-8 pt-16 md:pt-8 pb-24 md:pb-12 max-w-6xl">{children}</main>
 
       {/* Floating "Ask Neo" — opens Talk / Type right here, on this page */}
       {!locked && (

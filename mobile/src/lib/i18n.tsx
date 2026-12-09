@@ -32,7 +32,7 @@ const D = {
   'home.awayEmpty': ['Nothing new yet — I’ll note everything I do for you here.', 'अभी कुछ नया नहीं — जो भी करूँगा, यहाँ लिखूँगा।'],
   'home.moves': ['Your next moves', 'आपके अगले कदम'], 'home.future': ['Future you', 'भविष्य के आप'], 'home.health': ['Money Health Score', 'मनी हेल्थ स्कोर'],
   'home.networth': ['Net worth', 'नेट वर्थ'], 'home.perMonth': ['/mo', '/माह'], 'home.doneBy': ['Done by', 'कब तक'], 'home.planned': ['Planned', 'प्लान में'], 'home.ready': ['Ready', 'तैयार'],
-  'st.on_track': ['On track', 'सही राह पर'], 'st.stretch': ['A stretch', 'थोड़ा मुश्किल'], 'st.needs_tradeoff': ['Needs a decision', 'फ़ैसला चाहिए'], 'st.achieved': ['Done 🎉', 'पूरा 🎉'],
+  'st.on_track': ['On track', 'सही राह पर'], 'st.stretch': ['A stretch', 'थोड़ा मुश्किल'], 'st.needs_tradeoff': ['Needs a decision', 'फ़ैसला चाहिए'], 'st.achieved': ['Done', 'पूरा'],
   'flow.income': ['Take-home', 'हाथ में आय'], 'flow.life': ['Living costs', 'रोज़ का ख़र्च'], 'flow.sip': ['Investing', 'निवेश'], 'flow.safety': ['Safety net', 'सेफ़्टी नेट'], 'flow.dreams': ['Dreams', 'सपने'], 'flow.joy': ['Guilt-free', 'बेफ़िक्र ख़र्च'],
   'as.howTalk': ['How do you want to talk?', 'कैसे बात करना चाहेंगे?'], 'as.voice': ['Talk', 'बोलकर'], 'as.voiceSub': ['Hands-free, like a call', 'कॉल की तरह, बिना हाथ लगाए'],
   'as.chat': ['Type', 'लिखकर'], 'as.chatSub': ['Chat in text', 'टेक्स्ट में चैट'], 'as.newChat': ['Start a new conversation', 'नई बातचीत शुरू करें'],

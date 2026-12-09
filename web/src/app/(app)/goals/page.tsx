@@ -15,9 +15,10 @@ import { Ring, C } from '@/components/kit';
 import { PICKS as BASE_PICKS, orderedPicks } from '@/lib/dreamPicks';
 import { LoanMix } from '@/components/dreams/LoanMix';
 import { ShareDream } from '@/components/dreams/ShareDream';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const STATUS: Record<string, { label: string; cls: string; color: string }> = {
-  achieved: { label: 'Done 🎉', cls: 'bg-signal-green/10 text-signal-green', color: C.green },
+  achieved: { label: 'Done', cls: 'bg-signal-green/10 text-signal-green', color: C.green },
   on_track: { label: 'On track', cls: 'bg-mint-100 text-pine-800', color: C.pine700 },
   stretch: { label: 'A stretch', cls: 'bg-signal-amber/10 text-signal-amber', color: C.amber },
   needs_tradeoff: { label: 'Needs a decision', cls: 'bg-signal-red/10 text-signal-red', color: C.red },
@@ -152,7 +153,7 @@ export default function DreamsPage() {
               {picks.map((p) => (
                 <button type="button" key={p.key} onClick={() => { setPick(p); setName(p.name); }}
                   className={`rounded-full px-3.5 py-1.5 text-sm border transition-colors ${pick.key === p.key ? 'bg-pine-900 text-white border-pine-900' : 'bg-white border-paper-200 hover:border-pine-600'}`}>
-                  <span className="mr-1">{p.emoji}</span>{p.label}
+                  <Glyph name={p.glyph} size={18} tone={pick.key === p.key ? 'dark' : 'light'} className="mr-1.5" />{p.label}
                 </button>
               ))}
             </div>
@@ -237,7 +238,7 @@ export default function DreamsPage() {
               </div>
               <div className="mt-4 flex items-center gap-4">
                 <Ring pct={it.virtual ? 0 : progress} size={84} color={st.color}>
-                  <span className="font-display text-sm font-semibold tabular-nums">{it.virtual ? '🛟' : `${Math.round(progress)}%`}</span>
+                  <span className="font-display text-sm font-semibold tabular-nums">{it.virtual ? <Glyph name="lifebuoy" size={20} /> : `${Math.round(progress)}%`}</span>
                 </Ring>
                 <dl className="grid grid-cols-2 gap-x-5 gap-y-2 text-sm flex-1">
                   <div><dt className="text-[11px] text-ink-faint">Target</dt><dd className="font-bold tabular-nums">{inr(it.adjustedTarget)}</dd></div>

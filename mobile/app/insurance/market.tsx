@@ -10,6 +10,7 @@ import { inr, rupeesToPaise, prettyDate } from '@/lib/format';
 import { C, FONT, R, SP } from '@/lib/theme';
 import { Bullets, Button, Card, Check, Chip, Disclaimer, Input, Label, Loading, MoneyInput, Num, Orb, Screen, Sheet, Small, Soft, Tiny, Txt, H2, H3, Icon, Gap } from '@/components/ui';
 import { PALETTE } from '@/components/charts';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const ICON: Record<string, any> = { term_life: 'shield-checkmark', health: 'medkit', personal_accident: 'body', critical_illness: 'heart', motor: 'car-sport', home: 'home', travel: 'airplane' };
 const GST = 0.18;
@@ -138,7 +139,7 @@ function PlanCard({ p, coverages, per, cheapest, inCompare, onCompare, onSelect 
           <View style={{ width: 42, height: 42, borderRadius: 10, backgroundColor: m.color, alignItems: 'center', justifyContent: 'center' }}><Txt noTr style={{ color: C.white, fontWeight: '800' }}>{m.initials}</Txt></View>
           <View style={{ flex: 1 }}><Tiny noTr>{p.insurer}</Tiny><Txt noTr style={{ fontWeight: '700' }}>{p.plan}</Txt></View>
         </View>
-        {cheapest && <Chip label="💰 Lowest indicative premium here" style={{ marginTop: 10 }} />}
+        {cheapest && <Chip label="Lowest indicative premium here" style={{ marginTop: 10 }} />}
         {p.claimRatioPct ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}><Small>Claim settlement</Small><Num style={{ fontWeight: '700' }}>{`${p.claimRatioPct}%`}</Num></View> : null}
         {(p.reasons || []).slice(0, 2).map((r: string, i: number) => <Small key={i} style={{ color: C.pine800, marginTop: 4 }}>{`✓ ${r}`}</Small>)}
         <Pressable onPress={() => setOpen(!open)} style={{ marginTop: 8 }}><Txt style={{ color: C.ocean, fontWeight: '700', fontSize: 14 }}>{open ? 'Hide benefits' : 'View benefits'}</Txt></Pressable>
@@ -196,7 +197,7 @@ function Checkout({ plan, category, cover, addOns, onClose }: any) {
       {plan && phase === 'calculating' && <View style={{ alignItems: 'center', paddingVertical: 50, gap: 12 }}><Orb size={90} mode="thinking" /><Soft>Calculating your final premium…</Soft></View>}
       {plan && phase === 'done' && (
         <View style={{ alignItems: 'center', gap: 10, paddingVertical: 20 }}>
-          <Txt noTr style={{ fontSize: 44 }}>🎉</Txt>
+          <Glyph name="party" size={52} />
           <H3>Application started</H3>
           <Soft style={{ textAlign: 'center' }}>We’ll arrange it through our IRDAI-licensed insurer partner, who confirms the exact premium and completes KYC.</Soft>
           <Card tone="mint"><Small>Issuance & payment are activating soon — no premium has been collected. Track it under Insurance → My policies.</Small></Card>

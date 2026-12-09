@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export interface Msg { message_id: string; sender: 'ca' | 'user'; body: string; created_at: string }
 export interface Doc { document_id: string; uploaded_by: 'ca' | 'user'; file_name: string; size_bytes?: number; created_at: string }
@@ -56,7 +57,7 @@ export function CaThread({ role, messages, onSend, docs, onUpload, onDownload, o
       <div className="card p-0 flex flex-col h-[26rem]">
         <p className="text-sm font-bold uppercase tracking-widest text-ink-faint px-5 pt-4 pb-2">Messages</p>
         <div className="flex-1 overflow-y-auto px-4 space-y-3 pb-3">
-          {messages.length === 0 && <p className="text-sm text-ink-faint text-center mt-8">No messages yet. Say hello 👋</p>}
+          {messages.length === 0 && <p className="text-sm text-ink-faint text-center mt-8">No messages yet. Say hello.</p>}
           {messages.map((m) => (
             <div key={m.message_id} className={`flex ${m.sender === role ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.sender === role ? 'bg-pine-900 text-white rounded-br-md' : 'bg-paper-50 border border-paper-200 rounded-bl-md'}`}>{m.body}</div>
@@ -65,7 +66,7 @@ export function CaThread({ role, messages, onSend, docs, onUpload, onDownload, o
         </div>
         {drafted && (
           <div className="mx-3 mb-1 rounded-lg bg-mint-100 border border-mint-500/40 px-3 py-2 flex items-center justify-between gap-2 animate-pulse">
-            <span className="text-xs font-semibold text-pine-800">✏️ Your message is ready — just press Send →</span>
+            <span className="text-xs font-semibold text-pine-800">Your message is ready — just press Send →</span>
             <button onClick={() => setDrafted(false)} className="text-[11px] text-ink-faint underline shrink-0">dismiss</button>
           </div>
         )}
@@ -85,7 +86,7 @@ export function CaThread({ role, messages, onSend, docs, onUpload, onDownload, o
         {/* Staged file — review before sending */}
         {pending && (
           <div className="flex items-center justify-between gap-2 mb-2 rounded-lg bg-paper-50 border border-paper-200 px-3 py-2">
-            <span className="text-xs truncate flex-1">📎 {pending.name} <span className="text-ink-faint">({fmtSize(pending.size)})</span></span>
+            <span className="text-xs truncate flex-1"><Glyph name="clip" size={14} /> {pending.name} <span className="text-ink-faint">({fmtSize(pending.size)})</span></span>
             <div className="flex gap-2 shrink-0">
               <button onClick={sendFile} disabled={upBusy} className="rounded-full bg-mint-500 text-pine-950 px-4 py-1 text-xs font-bold hover:bg-mint-400 disabled:opacity-50">{upBusy ? 'Sending…' : 'Send'}</button>
               <button onClick={clearPending} disabled={upBusy} className="text-xs text-ink-faint underline">Cancel</button>

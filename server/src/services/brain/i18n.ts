@@ -109,7 +109,7 @@ export function M(lang: Lang) {
     actOnTrack: (n: string) => hi ? `${n} अब ट्रैक पर है` : `${n} is now on track`,
     actWorse: (n: string) => hi ? `${n} को एक फ़ैसले की ज़रूरत है` : `${n} needs a decision`,
     actWorseBody: hi ? 'आपके आँकड़े बदले हैं — "हाँ" बनाने के तरीके देखें।' : 'Your numbers changed — see the options that keep it a yes.',
-    actAchieved: (n: string) => hi ? `🎉 ${n} के लिए पूरा पैसा तैयार है — जब चाहें` : `🎉 ${n} is fully funded — ready when you are`,
+    actAchieved: (n: string) => hi ? `${n} के लिए पूरा पैसा तैयार है — जब चाहें` : `${n} is fully funded — ready when you are`,
     actSooner: (n: string, ym: string) => hi ? `${n} अब जल्दी — ${d(ym)} तक` : `${n} moved earlier — ${d(ym)}`,
     actLater: (n: string, ym: string) => hi ? `${n} अब ${d(ym)} तक खिसका` : `${n} moved to ${d(ym)}`,
     actFree: (a: string, b: string) => hi ? `आपका मासिक बचत-पैसा ${a} से ${b} हुआ — प्लान अपने-आप अपडेट हो गया` : `Your monthly free money changed from ${a} to ${b} — plan updated automatically`,

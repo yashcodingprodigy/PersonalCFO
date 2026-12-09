@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { inr } from '@/lib/format';
 import { useLang, TKey } from '@/lib/i18n';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 /* ── scroll reveal ─────────────────────────────────────────────────────── */
 export function useReveal<T extends HTMLElement>() {
@@ -131,7 +132,7 @@ export function DreamCard({ d, onOpen }: { d: any; onOpen?: () => void }) {
           </div>
         </div>
         {d.earmarked > 0 && (
-          <p className="mt-3 text-[11px] text-pine-700 font-semibold">✨ {inr(d.earmarked)} {t('ov.setAside')}</p>
+          <p className="mt-3 text-[11px] text-pine-700 font-semibold inline-flex items-center gap-1"><Glyph name="sparkle" size={14} /> {inr(d.earmarked)} {t('ov.setAside')}</p>
         )}
       </div>
     </Tilt>
@@ -191,10 +192,7 @@ export function MoneyFlow({ map, plan }: { map: any; plan: any }) {
 }
 
 /* ── autopilot feed ─────────────────────────────────────────────────────── */
-const KIND_ICON: Record<string, string> = {
-  dream_captured: '✨', earmark: '🪙', dream_done: '🎉', dream_better: '📈', dream_worse: '⚠️',
-  sooner: '⏩', later: '⏳', free_change: '💸', life_event: '🔔', plan_built: '🧠',
-};
+const KIND_ICON: Record<string, GlyphName> = { dream_captured: 'sparkle', earmark: 'coin', dream_done: 'party', dream_better: 'chartUp', dream_worse: 'warning', sooner: 'rocket', later: 'hourglass', free_change: 'cash', life_event: 'bell', plan_built: 'brain' };
 function ago(iso: string, lang: string) {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
   const rtf = new Intl.RelativeTimeFormat(lang === 'hi' ? 'hi' : 'en', { numeric: 'auto' });
@@ -210,7 +208,7 @@ export function AwayFeed({ items }: { items: any[] }) {
       <span className="absolute left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-mint-500/60 to-transparent" aria-hidden />
       {items.slice(0, 6).map((a) => (
         <li key={a.id} className="relative pb-4">
-          <span className="absolute -left-6 top-0.5 w-6 h-6 rounded-full bg-white shadow-card grid place-items-center text-[12px]">{KIND_ICON[a.kind] || '•'}</span>
+          <span className="absolute -left-6 top-0.5 w-6 h-6 rounded-full bg-white shadow-card grid place-items-center"><Glyph name={KIND_ICON[a.kind] || 'sparkle'} size={16} /></span>
           <p className="text-sm font-semibold leading-snug">{a.title}</p>
           {a.body && <p className="text-xs text-ink-soft mt-0.5 leading-relaxed">{a.body}</p>}
           <p className="text-[10px] text-ink-faint mt-1">{ago(a.created_at, lang)}</p>

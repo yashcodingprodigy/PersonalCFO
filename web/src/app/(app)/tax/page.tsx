@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { Disclosure, Section, Pill, C } from '@/components/kit';
 import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { ItrDocPrep } from '@/components/ItrDocPrep';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const TAX_TABS = [
   { id: 'story', label: 'Your tax' },
@@ -276,7 +277,7 @@ function ItrPackActions({ caLinkId, compact = false }: { caLinkId: string | null
   async function send() { if (!caLinkId) return; setBusy('send'); setErr(''); try { const r = await post(`/user/ca/links/${caLinkId}/itr-pack`, {}); setMsg(`Sent to your CA — ${r.included.length} sections.${r.missing.length ? ` Not in NeoDreams yet: ${r.missing.join(', ')}.` : ''}`); } catch (e: any) { setErr(e.message); } finally { setBusy(''); } }
   return (
     <div className={compact ? '' : 'card p-5 bg-pine-950 text-white'}>
-      {!compact && <><p className="text-sm font-bold text-mint-300">📦 Your ITR pack, in one click</p>
+      {!compact && <><p className="text-sm font-bold text-mint-300 inline-flex items-center gap-1.5"><Glyph name="box" size={18} tone="dark" /> Your ITR pack, in one click</p>
         <p className="text-xs text-white/75 mt-1 leading-relaxed">Your tax computation plus Form 16, 26AS/AIS, payslips, interest certificates, capital gains, deduction proofs and policies — one zip, in numbered folders, with a list of anything missing.</p></>}
       <div className="mt-3 flex flex-wrap gap-2">
         {caLinkId
@@ -578,18 +579,18 @@ export default function TaxPage() {
           {story && <ItrPackActions caLinkId={story.caLinkId} />}
           <div className="grid sm:grid-cols-2 gap-3">
             <Link href="/advisor" className="card p-5 hover:border-pine-600 hover:shadow-card transition-all">
-              <p className="text-2xl">🤝</p>
+              <Glyph name="people" size={32} />
               <p className="text-sm font-bold mt-1">Hand it to your CA</p>
               <p className="text-xs text-ink-faint mt-0.5">Gather the docs below and send them to your CA in a tap.</p>
             </Link>
             <Link href="/file/self" className="card p-5 border-pine-600/40 bg-mint-50 hover:shadow-card transition-all">
-              <p className="text-2xl">🧭</p>
+              <Glyph name="compass" size={32} />
               <p className="text-sm font-bold mt-1">File it yourself →</p>
               <p className="text-xs text-ink-faint mt-0.5">A simple, step-by-step guide to file your own ITR on the government portal.</p>
             </Link>
           </div>
           <div className="card p-5">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint mb-1">📋 Documents to prepare</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint mb-1 inline-flex items-center gap-1.5"><Glyph name="clipboard" size={16} /> Documents to prepare</h2>
             <p className="text-xs text-ink-soft mb-3">Tap <strong>+</strong> on any document to upload it (encrypted) or send it to your CA.</p>
             <ItrDocPrep />
           </div>

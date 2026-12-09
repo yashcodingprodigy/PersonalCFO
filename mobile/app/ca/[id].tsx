@@ -128,7 +128,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
   }
   async function pack() {
     setBusy('pack'); setMsg('');
-    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`📦 Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in NeoDreams yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
+    try { const r = await post(`/user/ca/links/${id}/itr-pack`, {}); setMsg(`Sent your ITR pack (FY ${r.fy}) — ${r.included.length} sections.${r.missing.length ? ` Not in NeoDreams yet: ${r.missing.join(', ')}.` : ''}`); onDone(); } catch (e: any) { setMsg(e.message); } finally { setBusy(''); }
   }
   return (
     <View style={{ paddingHorizontal: SP.lg, gap: 8 }}>
@@ -136,7 +136,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
         <Card key={r.request_id} style={{ borderLeftWidth: 4, borderLeftColor: C.amber }}>
           <Label>Your CA asked for</Label>
           <Small noTr style={{ marginTop: 4, color: C.ink }}>{r.items.map((i: any) => i.label).join(' · ')}</Small>
-          <Button small title={busy === r.request_id ? 'Finding your documents…' : '✨ Let Neo send them'} loading={busy === r.request_id} onPress={() => fulfil(r.request_id)} style={{ marginTop: 10 }} />
+          <Button small title={busy === r.request_id ? 'Finding your documents…' : 'Let Neo send them'} loading={busy === r.request_id} onPress={() => fulfil(r.request_id)} style={{ marginTop: 10 }} />
           <Tiny style={{ marginTop: 6 }}>Or tell Ask Neo: “send my CA what he asked for”.</Tiny>
         </Card>
       ))}

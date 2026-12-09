@@ -205,7 +205,7 @@ export default function Onboarding() {
             </div>
             {isStudent ? (
               <div className="rounded-lg bg-mint-100 px-4 py-3 text-[12px] text-pine-800 leading-relaxed">
-                <strong>Welcome 👋</strong> No big salary, loans or insurance yet? Totally fine — NeoDreams is built to grow with you. Just tell us what you get each month and we&apos;ll start with the basics: saving a little and investing early (which matters more than the amount).
+                <strong>Welcome.</strong> No big salary, loans or insurance yet? Totally fine — NeoDreams is built to grow with you. Just tell us what you get each month and we&apos;ll start with the basics: saving a little and investing early (which matters more than the amount).
               </div>
             ) : (
               <div>

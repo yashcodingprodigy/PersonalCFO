@@ -12,6 +12,7 @@ import { Bar, Bullets, Button, Card, Check, Chip, H1, Input, MoneyInput, Screen,
 import { PriceGuide } from '@/components/brain';
 import { LoanMixView } from '@/components/growth';
 import { DreamPick, orderedPicks, PICKS } from '@/lib/dreamPicks';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 const WORK = [
   { k: 'salaried', label: 'I have a job' }, { k: 'student', label: 'I’m a student' },
@@ -20,11 +21,14 @@ const WORK = [
 const WHEN = [{ m: 6, label: '6 months' }, { m: 12, label: '1 year' }, { m: 24, label: '2 years' }, { m: 36, label: '3 years' }, { m: 60, label: '5 years' }, { m: 120, label: '10 years' }];
 const addMonths = (n: number) => { const d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
 
-function Pill({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+function Pill({ on, label, onPress, glyph }: { on: boolean; label: string; onPress: () => void; glyph?: GlyphName }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
       style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: R.pill, borderWidth: 1, borderColor: on ? C.pine900 : C.paper200, backgroundColor: on ? C.pine900 : C.white }}>
-      <Txt noTr style={{ fontSize: 14, fontWeight: '600', color: on ? C.white : C.ink }}>{label}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {glyph ? <Glyph name={glyph} size={18} tone={on ? 'dark' : 'light'} /> : null}
+        <Txt noTr style={{ fontSize: 14, fontWeight: '600', color: on ? C.white : C.ink }}>{label}</Txt>
+      </View>
     </Pressable>
   );
 }
@@ -129,7 +133,7 @@ export default function Onboarding() {
           <H1>What’s your dream?</H1>
           <Soft>Pick one to start. You can add more later.</Soft>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {picks.map((p) => <Pill key={p.key} on={pick?.key === p.key} label={`${p.emoji} ${p.label}`} onPress={() => { setPick(p); setDreamName(p.name); }} />)}
+            {picks.map((p) => <Pill key={p.key} on={pick?.key === p.key} glyph={p.glyph} label={p.label} onPress={() => { setPick(p); setDreamName(p.name); }} />)}
           </View>
           {pick && (
             <>

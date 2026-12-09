@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 // A guided first-run tour. Each step navigates to the relevant page, then a
 // floating card explains what's on it. Rendered in the app layout so it
 // survives navigation. Shows once per device (localStorage flag).
 const STEPS = [
-  { href: '/dashboard', emoji: '📊', title: 'Your Overview', body: 'Your Money Health Score, net worth, and your single most important move this month — all on one screen.' },
-  { href: '/actions', emoji: '✅', title: 'Actions', body: 'A prioritised to-do list with exact rupee amounts. Tick one off and watch your score move.' },
-  { href: '/tax', emoji: '🧾', title: 'Tax', body: 'See exactly how to cut your tax — regime choice, deductions and advance tax, all in plain English.' },
-  { href: '/file', emoji: '📄', title: 'File your ITR', body: 'A guided wizard computes your whole return, then either walks you through filing it yourself or hands your CA a ready-to-file pack.' },
-  { href: '/invest', emoji: '📈', title: 'Invest', body: 'A personalised plan for where to put your money, matched to your age and risk. Categories, never specific tips.' },
-  { href: '/alerts', emoji: '🔔', title: 'Alerts', body: 'NeoDreams keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
-  { href: '/dashboard', emoji: '🎉', title: "You're all set!", body: 'Every feature lives in the menu — the ☰ button (top-left) on mobile, the sidebar on desktop. Enjoy!' },
+  { href: '/dashboard', emoji: 'bars', title: 'Your Overview', body: 'Your Money Health Score, net worth, and your single most important move this month — all on one screen.' },
+  { href: '/actions', emoji: 'check', title: 'Actions', body: 'A prioritised to-do list with exact rupee amounts. Tick one off and watch your score move.' },
+  { href: '/tax', emoji: 'receipt', title: 'Tax', body: 'See exactly how to cut your tax — regime choice, deductions and advance tax, all in plain English.' },
+  { href: '/file', emoji: 'doc', title: 'File your ITR', body: 'A guided wizard computes your whole return, then either walks you through filing it yourself or hands your CA a ready-to-file pack.' },
+  { href: '/invest', emoji: 'chartUp', title: 'Invest', body: 'A personalised plan for where to put your money, matched to your age and risk. Categories, never specific tips.' },
+  { href: '/alerts', emoji: 'bell', title: 'Alerts', body: 'NeoDreams keeps watching your money and pings you before deadlines, spending spikes and gaps bite.' },
+  { href: '/dashboard', emoji: 'party', title: "You're all set!", body: 'Every feature lives in the menu — the ☰ button (top-left) on mobile, the sidebar on desktop. Enjoy!' },
 ];
 
 export function Walkthrough() {
@@ -50,7 +51,7 @@ export function Walkthrough() {
     <div className="fixed inset-x-0 bottom-0 z-[90] flex justify-center px-4 pb-4 no-print pointer-events-none">
       <div className="card bg-pine-950 text-white p-5 max-w-md w-full shadow-lift pointer-events-auto">
         <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2"><span className="text-2xl">{s.emoji}</span><span className="text-[11px] uppercase tracking-wider text-mint-300 font-bold">Tour · {i + 1}/{STEPS.length}</span></div>
+          <div className="flex items-center gap-2"><Glyph name={s.emoji as GlyphName} size={30} tone="dark" /><span className="text-[11px] uppercase tracking-wider text-mint-300 font-bold">Tour · {i + 1}/{STEPS.length}</span></div>
           <button onClick={done} className="text-xs text-white/50 underline">Skip tour</button>
         </div>
         <h2 className="font-display text-lg font-semibold mt-2">{s.title}</h2>

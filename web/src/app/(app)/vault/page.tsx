@@ -5,6 +5,7 @@ import { get, post, patch, del, downloadFile } from '@/lib/api';
 import { fileToBase64 } from '@/components/CaThread';
 import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { toast, PROFILE_UPDATED } from '@/lib/toast';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 
 export default function VaultPage() {
   const [slots, setSlots] = useState<any[]>([]);
@@ -95,7 +96,7 @@ export default function VaultPage() {
                 <ul className="mt-3 ml-9 space-y-1.5">
                   {files.map((d) => (
                     <li key={d.id} className="flex items-center justify-between gap-3 text-xs">
-                      <button onClick={() => downloadFile(`/documents/${d.id}/file`, d.file_name).catch(() => toast('Download failed'))} className="text-pine-700 hover:underline font-semibold truncate">📎 {d.file_name}</button>
+                      <button onClick={() => downloadFile(`/documents/${d.id}/file`, d.file_name).catch(() => toast('Download failed'))} className="text-pine-700 hover:underline font-semibold truncate"><Glyph name="clip" size={12} /> {d.file_name}</button>
                       {confirmId === d.id ? (
                         <span className="flex items-center gap-2 shrink-0">
                           <span className="text-ink-soft">Remove?</span>

@@ -168,7 +168,7 @@ export async function planActions(userId: string, question: string, p: ProfileDa
         import('./brain/autopilot').then((m) => m.scheduleBrainTick(userId, 'dream_updated', 300)).catch(() => {});
         actions.push({ type: 'refresh' });
         const what = [amt > 0 ? inrIN(amt) : '', months != null ? (hi ? `${months} महीने में` : `in ${months} months`) : ''].filter(Boolean).join(hi ? ', ' : ', ');
-        confirm = hi ? `✅ **${g.name}** अपडेट कर दिया — ${what}। प्लान अपने-आप बदल गया है।` : `✅ Updated **${g.name}** — ${what}. Your plan has re-planned itself.`;
+        confirm = hi ? `**${g.name}** अपडेट कर दिया — ${what}। प्लान अपने-आप बदल गया है।` : `Updated **${g.name}** — ${what}. Your plan has re-planned itself.`;
         notes.push(`Updated the dream "${g.name}" (${what}).`);
       }
     }

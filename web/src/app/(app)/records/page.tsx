@@ -7,6 +7,7 @@ import { inr, groupDigits } from '@/lib/format';
 import { fileToBase64 } from '@/components/CaThread';
 import { toast, PROFILE_UPDATED } from '@/lib/toast';
 import { recCatColor } from '@/lib/colors';
+import { Glyph, type GlyphName } from '@/components/Glyph';
 import {
   readPdfText, parsePayslip, parseForm16, parseStatementFile, parseHoldingsFile, parseCapitalGainsCsv,
 } from '@/lib/statementParse';
@@ -14,7 +15,7 @@ import {
 // ── The recurring documents we collect each month ───────────────────────────
 // `formats` is enforced on upload so a blurry photo can't corrupt the numbers.
 type DocType = {
-  type: string; icon: string; label: string; sub: string;
+  type: string; icon: GlyphName; label: string; sub: string;
   formats: string[]; cadence: string; category: string; salary?: 'monthly' | 'annual';
 };
 // Categories rendered in this order. The full set mirrors what an Indian
@@ -26,37 +27,37 @@ const CATEGORIES = [
 ];
 const DOC_TYPES: DocType[] = [
   // Income & salary
-  { type: 'employment_contract', icon: '📜', label: 'Employment contract / offer letter', sub: 'Role, joining date and the CTC you agreed.', formats: ['pdf'], cadence: 'Once', category: 'Income & salary' },
-  { type: 'employment_letter', icon: '📃', label: 'Salary structure / breakup letter', sub: 'Your CTC broken into basic, HRA and allowances.', formats: ['pdf'], cadence: 'Yearly', category: 'Income & salary', salary: 'annual' },
-  { type: 'payslip', icon: '🧾', label: 'Monthly payslip', sub: 'Including reimbursements. We read it to project your tax.', formats: ['pdf'], cadence: 'Monthly', category: 'Income & salary', salary: 'monthly' },
-  { type: 'form16', icon: '📄', label: 'Form 16 (TDS certificate)', sub: 'Your employer’s year-end salary & tax certificate.', formats: ['pdf'], cadence: 'Yearly', category: 'Income & salary', salary: 'annual' },
-  { type: 'form16a', icon: '📑', label: 'Form 16A (non-salary TDS)', sub: 'TDS on FD/RD interest, professional fees, etc.', formats: ['pdf'], cadence: 'Quarterly', category: 'Income & salary' },
+  { type: 'employment_contract', icon: 'doc', label: 'Employment contract / offer letter', sub: 'Role, joining date and the CTC you agreed.', formats: ['pdf'], cadence: 'Once', category: 'Income & salary' },
+  { type: 'employment_letter', icon: 'doc', label: 'Salary structure / breakup letter', sub: 'Your CTC broken into basic, HRA and allowances.', formats: ['pdf'], cadence: 'Yearly', category: 'Income & salary', salary: 'annual' },
+  { type: 'payslip', icon: 'receipt', label: 'Monthly payslip', sub: 'Including reimbursements. We read it to project your tax.', formats: ['pdf'], cadence: 'Monthly', category: 'Income & salary', salary: 'monthly' },
+  { type: 'form16', icon: 'doc', label: 'Form 16 (TDS certificate)', sub: 'Your employer’s year-end salary & tax certificate.', formats: ['pdf'], cadence: 'Yearly', category: 'Income & salary', salary: 'annual' },
+  { type: 'form16a', icon: 'doc', label: 'Form 16A (non-salary TDS)', sub: 'TDS on FD/RD interest, professional fees, etc.', formats: ['pdf'], cadence: 'Quarterly', category: 'Income & salary' },
   // Tax statements
-  { type: 'form26as_ais', icon: '📊', label: 'Form 26AS & AIS', sub: 'The tax dept’s record of your income & TDS — to cross-check.', formats: ['pdf'], cadence: 'Quarterly', category: 'Tax statements' },
+  { type: 'form26as_ais', icon: 'bars', label: 'Form 26AS & AIS', sub: 'The tax dept’s record of your income & TDS — to cross-check.', formats: ['pdf'], cadence: 'Quarterly', category: 'Tax statements' },
   // Banking & spending
-  { type: 'bank_statement', icon: '🏦', label: 'Bank statement', sub: 'We read every transaction to map your money flow.', formats: ['pdf', 'xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Banking & spending' },
-  { type: 'credit_card_statement', icon: '💳', label: 'Credit-card statement', sub: 'Adds your card spending to the picture.', formats: ['pdf', 'xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Banking & spending' },
+  { type: 'bank_statement', icon: 'bank', label: 'Bank statement', sub: 'We read every transaction to map your money flow.', formats: ['pdf', 'xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Banking & spending' },
+  { type: 'credit_card_statement', icon: 'card', label: 'Credit-card statement', sub: 'Adds your card spending to the picture.', formats: ['pdf', 'xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Banking & spending' },
   // Investments
-  { type: 'demat_holdings', icon: '📈', label: 'Demat / MF holdings', sub: 'A look-through of what you own and how diversified you are.', formats: ['xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Investments' },
-  { type: 'mutual_fund_cas', icon: '🗂️', label: 'Mutual-fund statement (CAS)', sub: 'CAMS/KFintech consolidated statement of all your funds.', formats: ['pdf'], cadence: 'Monthly', category: 'Investments' },
-  { type: 'capital_gains', icon: '💹', label: 'Capital-gains statement', sub: 'Realised short- and long-term gains from your broker P&L.', formats: ['xlsx', 'xls', 'csv'], cadence: 'Yearly', category: 'Investments' },
-  { type: 'dividend_statement', icon: '💰', label: 'Dividend statement', sub: 'Dividends received — taxable as other income.', formats: ['pdf'], cadence: 'Yearly', category: 'Investments' },
-  { type: 'interest_certificate', icon: '🪙', label: 'Bank / FD interest certificate', sub: 'Savings + FD interest and any TDS on it.', formats: ['pdf'], cadence: 'Yearly', category: 'Investments' },
+  { type: 'demat_holdings', icon: 'chartUp', label: 'Demat / MF holdings', sub: 'A look-through of what you own and how diversified you are.', formats: ['xlsx', 'xls', 'csv'], cadence: 'Monthly', category: 'Investments' },
+  { type: 'mutual_fund_cas', icon: 'folder', label: 'Mutual-fund statement (CAS)', sub: 'CAMS/KFintech consolidated statement of all your funds.', formats: ['pdf'], cadence: 'Monthly', category: 'Investments' },
+  { type: 'capital_gains', icon: 'chartUp', label: 'Capital-gains statement', sub: 'Realised short- and long-term gains from your broker P&L.', formats: ['xlsx', 'xls', 'csv'], cadence: 'Yearly', category: 'Investments' },
+  { type: 'dividend_statement', icon: 'moneyBag', label: 'Dividend statement', sub: 'Dividends received — taxable as other income.', formats: ['pdf'], cadence: 'Yearly', category: 'Investments' },
+  { type: 'interest_certificate', icon: 'coin', label: 'Bank / FD interest certificate', sub: 'Savings + FD interest and any TDS on it.', formats: ['pdf'], cadence: 'Yearly', category: 'Investments' },
   // Loans
-  { type: 'home_loan_certificate', icon: '🏠', label: 'Home-loan interest certificate', sub: 'Principal (80C) and interest (24b) split — big deductions.', formats: ['pdf'], cadence: 'Yearly', category: 'Loans' },
-  { type: 'other_loan_statement', icon: '💸', label: 'Other loan certificate', sub: 'Education (80E), personal or car loan interest statement.', formats: ['pdf'], cadence: 'Yearly', category: 'Loans' },
+  { type: 'home_loan_certificate', icon: 'home', label: 'Home-loan interest certificate', sub: 'Principal (80C) and interest (24b) split — big deductions.', formats: ['pdf'], cadence: 'Yearly', category: 'Loans' },
+  { type: 'other_loan_statement', icon: 'cash', label: 'Other loan certificate', sub: 'Education (80E), personal or car loan interest statement.', formats: ['pdf'], cadence: 'Yearly', category: 'Loans' },
   // Deductions & tax-saving proofs
-  { type: 'rent_receipts', icon: '🏘️', label: 'Rent receipts + landlord PAN', sub: 'For HRA. Landlord PAN needed if rent > ₹1L/yr.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
-  { type: 'tax_saving_80c', icon: '🧮', label: '80C proofs', sub: 'PPF, ELSS, LIC, tuition fees, tax-saver FD receipts.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
-  { type: 'health_insurance_80d', icon: '🩺', label: 'Health-insurance premium (80D)', sub: 'Premium receipt for you and your family/parents.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
-  { type: 'nps_statement', icon: '🏛️', label: 'NPS statement (80CCD)', sub: 'Your NPS contributions — extra ₹50k deduction.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
-  { type: 'donation_80g', icon: '🎁', label: 'Donation receipts (80G)', sub: 'Eligible donations with the donee’s PAN.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
+  { type: 'rent_receipts', icon: 'home', label: 'Rent receipts + landlord PAN', sub: 'For HRA. Landlord PAN needed if rent > ₹1L/yr.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
+  { type: 'tax_saving_80c', icon: 'calculator', label: '80C proofs', sub: 'PPF, ELSS, LIC, tuition fees, tax-saver FD receipts.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
+  { type: 'health_insurance_80d', icon: 'health', label: 'Health-insurance premium (80D)', sub: 'Premium receipt for you and your family/parents.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
+  { type: 'nps_statement', icon: 'bank', label: 'NPS statement (80CCD)', sub: 'Your NPS contributions — extra ₹50k deduction.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
+  { type: 'donation_80g', icon: 'gift', label: 'Donation receipts (80G)', sub: 'Eligible donations with the donee’s PAN.', formats: ['pdf'], cadence: 'Yearly', category: 'Deductions & tax-saving proofs' },
   // Insurance & property
-  { type: 'insurance_policy', icon: '🛡️', label: 'Insurance policy', sub: 'Life or health policy — for your cover analysis.', formats: ['pdf'], cadence: 'Once', category: 'Insurance & property' },
-  { type: 'property_papers', icon: '🏡', label: 'Property deed / agreement', sub: 'Sale/purchase deed — needed for property capital gains.', formats: ['pdf'], cadence: 'Once', category: 'Insurance & property' },
+  { type: 'insurance_policy', icon: 'shield', label: 'Insurance policy', sub: 'Life or health policy — for your cover analysis.', formats: ['pdf'], cadence: 'Once', category: 'Insurance & property' },
+  { type: 'property_papers', icon: 'home', label: 'Property deed / agreement', sub: 'Sale/purchase deed — needed for property capital gains.', formats: ['pdf'], cadence: 'Once', category: 'Insurance & property' },
   // Business & self-employed
-  { type: 'gst_returns', icon: '🏢', label: 'GST return (GSTR-1 / 3B)', sub: 'For business income — turnover and tax paid.', formats: ['pdf'], cadence: 'Monthly', category: 'Business & self-employed' },
-  { type: 'profit_loss', icon: '📉', label: 'Profit & loss / balance sheet', sub: 'Your business’s yearly accounts.', formats: ['pdf'], cadence: 'Yearly', category: 'Business & self-employed' },
+  { type: 'gst_returns', icon: 'building', label: 'GST return (GSTR-1 / 3B)', sub: 'For business income — turnover and tax paid.', formats: ['pdf'], cadence: 'Monthly', category: 'Business & self-employed' },
+  { type: 'profit_loss', icon: 'chartDown', label: 'Profit & loss / balance sheet', sub: 'Your business’s yearly accounts.', formats: ['pdf'], cadence: 'Yearly', category: 'Business & self-employed' },
 ];
 
 const FMT_NAME: Record<string, string> = { pdf: 'PDF', xlsx: 'Excel', xls: 'Excel', csv: 'CSV' };
@@ -379,7 +380,7 @@ export default function MonthlyRecords() {
             </div>
             <div className="h-2.5 bg-white/15 rounded-full overflow-hidden"><div className="h-full bg-mint-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} /></div>
             <p className="text-xs text-white/70 mt-2">{left === 0
-              ? '🎉 Everything’s in for this month — your tax estimate, actions and advice are as sharp as they get.'
+              ? 'Everything’s in for this month — your tax estimate, actions and advice are as sharp as they get.'
               : 'The more documents you add, the more accurate your tax estimate, Money Score, actions and advice become.'}</p>
           </div>
         );
@@ -391,17 +392,17 @@ export default function MonthlyRecords() {
       {staged && (
         <div ref={stagedRef} className={`card p-5 border-2 space-y-3 scroll-mt-20 ${staged.invalid ? 'border-signal-red/60 bg-signal-red/5' : 'border-mint-500/60 bg-mint-50'}`}>
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <p className="font-bold text-sm">{staged.dt.icon} Review your {staged.dt.label.toLowerCase()}</p>
+            <p className="font-bold text-sm inline-flex items-center gap-1.5"><Glyph name={staged.dt.icon} size={18} /> Review your {staged.dt.label.toLowerCase()}</p>
             <span className="flex items-center gap-2 text-[11px] text-ink-faint">
-              {staged.engine === 'ai' && <span className="chip bg-pine-900 text-white text-[10px]">✨ Read by AI</span>}
-              📎 {staged.file.name}
+              {staged.engine === 'ai' && <span className="chip bg-pine-900 text-white text-[10px] gap-1"><Glyph name="sparkle" size={12} tone="dark" /> Read by AI</span>}
+              <Glyph name="clip" size={14} /> {staged.file.name}
             </span>
           </div>
 
           {/* Poor-quality / unreadable flag (blurry scan, photo, no text layer) */}
           {staged.invalid && staged.unreadable && (
             <div className="rounded-lg bg-signal-red/10 border border-signal-red/40 px-3 py-2.5">
-              <p className="text-sm font-bold text-signal-red">⚠ We couldn’t read this file clearly.</p>
+              <p className="text-sm font-bold text-signal-red inline-flex items-center gap-1.5"><Glyph name="warning" size={16} /> We couldn’t read this file clearly.</p>
               <p className="text-xs text-ink-soft mt-1">{staged.aiReason || 'It looks like a blurry or low-quality scan.'} Please upload a clearer, text-based PDF — ideally the original digital document from your payroll/HR portal or bank, not a photo or screenshot of it.</p>
               <button onClick={() => pick(staged.dt)} className="mt-2 rounded-full bg-signal-red text-white px-4 py-1.5 text-xs font-bold">Upload a better-quality file</button>
             </div>
@@ -410,14 +411,14 @@ export default function MonthlyRecords() {
           {/* Wrong-document flag from the AI reader */}
           {staged.invalid && !staged.unreadable && (
             <div className="rounded-lg bg-signal-red/10 border border-signal-red/40 px-3 py-2.5">
-              <p className="text-sm font-bold text-signal-red">⚠ This doesn’t look like a {staged.dt.label.toLowerCase()}.</p>
+              <p className="text-sm font-bold text-signal-red inline-flex items-center gap-1.5"><Glyph name="warning" size={16} /> This doesn’t look like a {staged.dt.label.toLowerCase()}.</p>
               <p className="text-xs text-ink-soft mt-1">{staged.aiReason || (staged.detected && staged.detected !== 'other' ? `It looks more like a ${staged.detected.replace(/_/g, ' ')}.` : 'We couldn’t confirm it’s the right document.')} Please upload the correct file — or save it anyway if you’re sure.</p>
               <button onClick={() => pick(staged.dt)} className="mt-2 rounded-full bg-signal-red text-white px-4 py-1.5 text-xs font-bold">Choose a different file</button>
             </div>
           )}
 
           <p className="text-sm text-ink-soft">{staged.summary}</p>
-          {staged.note && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">⚠ {staged.note}</p>}
+          {staged.note && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex gap-1.5"><Glyph name="warning" size={14} className="mt-0.5" />{staged.note}</p>}
 
           {/* Salary docs: editable annual gross + live tax window */}
           {(staged.dt.salary) && (
@@ -432,7 +433,7 @@ export default function MonthlyRecords() {
               {staged.tax && <TaxWindow tax={staged.tax} />}
               {staged.form16 && (
                 <div className="rounded-xl bg-white border border-paper-200 p-4 text-sm">
-                  <p className="font-bold mb-2">📄 Figures read from your Form 16</p>
+                  <p className="font-bold mb-2 inline-flex items-center gap-1.5"><Glyph name="doc" size={16} /> Figures read from your Form 16</p>
                   <dl className="grid grid-cols-2 gap-x-6 gap-y-1">
                     {([['Gross salary', 'grossSalary'], ['Standard deduction', 'standardDeduction'], ['Taxable income', 'taxableIncome'], ['Tax on income', 'taxOnIncome'], ['Tax payable', 'taxPayable'], ['TDS deducted', 'tds']] as const).map(([lbl, key]) =>
                       staged.form16[key] != null ? (
@@ -461,7 +462,7 @@ export default function MonthlyRecords() {
               {saving ? 'Saving…' : staged.invalid ? 'Save anyway' : 'Confirm & save'}</button>
             <button onClick={() => setStaged(null)} disabled={saving} className="text-sm text-ink-faint underline">Cancel</button>
           </div>
-          <p className="text-[11px] text-ink-faint">🔒 The file is AES-256 encrypted before it’s stored. {staged.engine === 'ai' ? 'AI reads it to fill these in and checks it’s the right document — but you confirm before anything is saved.' : 'We never trust extracted numbers blindly — please check them above.'}</p>
+          <p className="text-[11px] text-ink-faint"><Glyph name="lock" size={12} /> The file is AES-256 encrypted before it’s stored. {staged.engine === 'ai' ? 'AI reads it to fill these in and checks it’s the right document — but you confirm before anything is saved.' : 'We never trust extracted numbers blindly — please check them above.'}</p>
         </div>
       )}
 
@@ -482,7 +483,7 @@ export default function MonthlyRecords() {
                   return (
               <div key={dt.type} className={`rounded-xl border p-3 ${has ? 'border-mint-500/60 bg-mint-50' : 'border-paper-200 bg-white'}`}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid place-items-center w-10 h-10 rounded-full text-lg shrink-0 ${has ? 'bg-mint-500 text-pine-950' : cc.bg}`}>{has ? '✓' : dt.icon}</span>
+                  <span className={`grid place-items-center w-10 h-10 rounded-full text-lg shrink-0 ${has ? 'bg-mint-500 text-pine-950' : cc.bg}`}>{has ? '✓' : <Glyph name={dt.icon} size={22} />}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold flex items-center gap-2 flex-wrap">{dt.label}
                       <span className="chip bg-paper-100 text-ink-faint text-[10px]">{dt.cadence}</span>
@@ -501,7 +502,7 @@ export default function MonthlyRecords() {
                       <div key={r.record_id} className="text-[11px]">
                         <div className="flex items-center justify-between gap-3">
                           {r.has_file
-                            ? <button onClick={() => downloadFile(`/records/${r.record_id}/file`, r.file_name || 'document')} className="text-pine-700 underline truncate">📎 {r.file_name}</button>
+                            ? <button onClick={() => downloadFile(`/records/${r.record_id}/file`, r.file_name || 'document')} className="text-pine-700 underline truncate"><Glyph name="clip" size={12} /> {r.file_name}</button>
                             : <span className="text-ink-faint truncate">Saved (no file attached)</span>}
                           {confirmId !== r.record_id && <button onClick={() => setConfirmId(r.record_id)} className="text-signal-red underline shrink-0">Remove</button>}
                         </div>
@@ -560,7 +561,7 @@ function TaxWindow({ tax }: { tax: any }) {
         <div><p className="text-[10px] uppercase tracking-wider text-ink-faint">≈ TDS/mo</p><p className="font-display text-lg font-semibold">{inr(r.monthlyTds)}</p></div>
         <div><p className="text-[10px] uppercase tracking-wider text-ink-faint">Marginal rate</p><p className="font-display text-lg font-semibold">{r.marginalRatePct}%</p></div>
       </div>
-      <table className="w-full text-xs">
+      <div className="overflow-x-auto -mx-1 px-1"><table className="w-full text-xs">
         <thead><tr className="text-ink-faint text-left"><th className="font-medium py-1">Income slab</th><th className="font-medium text-center">Rate</th><th className="font-medium text-right">Tax on slab</th></tr></thead>
         <tbody>
           {r.bands.filter((b: any) => b.taxedAmount > 0).map((b: any, i: number) => (
@@ -571,7 +572,7 @@ function TaxWindow({ tax }: { tax: any }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <p className="text-[10px] text-ink-faint mt-2">Taxable after ₹{Math.round(r.standardDeduction / 100).toLocaleString('en-IN')} standard deduction{r.rebate > 0 ? ' · 87A rebate applied (nil tax)' : ''}. {tax.disclaimer}</p>
     </div>
   );

@@ -108,7 +108,7 @@ function Plans() {
       </div>
 
       {data.discount && !active && (
-        <div className="rounded-xl bg-mint-100 px-4 py-3 text-sm text-pine-800">🎉 <strong>{data.discount.employer}</strong> employee price: <strong>{data.discount.pct}% off</strong> — already applied below.</div>
+        <div className="rounded-xl bg-mint-100 px-4 py-3 text-sm text-pine-800"><strong>{data.discount.employer}</strong> employee price: <strong>{data.discount.pct}% off</strong> — already applied below.</div>
       )}
 
       {usage && active && (

@@ -9,6 +9,7 @@ import { pickFile, parseOnServer, openProtectedFile, Picked } from '@/lib/files'
 import { CATEGORIES, DOC_TYPES, DocType } from '@/lib/recordTypes';
 import { C, R, SP } from '@/lib/theme';
 import { Bar, Button, Card, Chip, Disclaimer, Label, MoneyInput, Num, Screen, Segmented, Sheet, Small, Soft, Tiny, Txt, H3, Icon } from '@/components/ui';
+import { Glyph } from '@/components/Glyph';
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function lastMonths(n: number) {
@@ -171,7 +172,7 @@ export default function Records() {
             return (
               <Card key={dt.type}>
                 <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                  <Txt noTr style={{ fontSize: 24 }}>{dt.icon}</Txt>
+                  <Glyph name={dt.icon} size={28} />
                   <View style={{ flex: 1 }}>
                     <Txt style={{ fontWeight: '700' }}>{dt.label}</Txt>
                     <Small>{dt.sub}</Small>

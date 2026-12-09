@@ -10,6 +10,7 @@ import { pickFile, parseOnServer, TYPES } from '@/lib/files';
 import { C, FONT, SP } from '@/lib/theme';
 import { Bar, Bullets, Button, Card, Chip, Disclaimer, Disclosure, ErrorBox, Label, Loading, Num, Screen, Section, Small, Soft, Tiny, Txt, H2 } from '@/components/ui';
 import { Donut, Legend, PALETTE } from '@/components/charts';
+import { InvestAdvisor } from '@/components/InvestAdvisor';
 
 const BUCKET_COLOR: Record<string, string> = { equity: C.pine700, debt: C.mint500, gold: C.amber };
 const BUCKET_LABEL: Record<string, string> = { equity: 'Equity (growth)', debt: 'Debt (stability)', gold: 'Gold (cushion)' };
@@ -20,9 +21,11 @@ export default function Invest() {
   const { data: g, loading, error, reload, refreshing } = useApi<any>('/invest');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
+  const [education, setEducation] = useState(false);
   if (loading && !g) return <Screen><Loading /></Screen>;
   if (!g) return <Screen><ErrorBox message={error || 'Could not load'} onRetry={reload} /></Screen>;
   if (!g.hasIncome) return <Screen><Card><Soft>{g.investableExplanation}</Soft><Button title="Add my income" style={{ marginTop: 12 }} onPress={() => router.push('/settings')} /></Card></Screen>;
+  if (g.advisorDemo && !education) return <Screen onRefresh={reload} refreshing={refreshing}><InvestAdvisor onShowEducation={() => setEducation(true)} /></Screen>;
   const t = g.targetAllocation;
   const donut = (['equity', 'debt', 'gold'] as const).filter((k) => t[k] > 0).map((k) => ({ label: BUCKET_LABEL[k], value: t[k], color: BUCKET_COLOR[k] }));
 
@@ -33,6 +36,7 @@ export default function Invest() {
 
   return (
     <Screen onRefresh={reload} refreshing={refreshing}>
+      {g.advisorDemo ? <Button small kind="secondary" title="← Back to the personal plan preview" onPress={() => setEducation(false)} style={{ marginBottom: 10, alignSelf: 'flex-start' }} /> : null}
       <Soft>A personalised, beginner-friendly plan — fund categories, never specific products.</Soft>
       {err ? <Small style={{ color: C.red, marginTop: 6 }}>{err}</Small> : null}
       {(g.emergencyFirst || g.highCostDebtFirst) && (
@@ -72,7 +76,7 @@ export default function Invest() {
       </Section>
 
       <Section title="Your monthly plan" sub="Tap any item for the why & how.">
-        {g.recommendations.length === 0 && <Card><Soft>You’ve recorded everything in this plan. 🎉 Update income or risk in Settings for a fresh plan.</Soft></Card>}
+        {g.recommendations.length === 0 && <Card><Soft>You’ve recorded everything in this plan. Update income or risk in Settings for a fresh plan.</Soft></Card>}
         <View style={{ gap: 10 }}>
           {g.recommendations.map((r: any, i: number) => (
             <Disclosure key={i} title={r.category} subtitle={`${r.allocationPct}% of plan`}

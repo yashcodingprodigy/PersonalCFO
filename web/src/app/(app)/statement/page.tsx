@@ -91,7 +91,7 @@ export default function StatementPage() {
           {parsed.length > 0 && (
             <>
               <div className="max-h-48 overflow-auto rounded-lg border border-paper-200 text-xs">
-                <table className="w-full">
+                <div className="overflow-x-auto -mx-1 px-1"><table className="w-full">
                   <thead className="bg-paper-100 text-ink-faint sticky top-0"><tr><th className="text-left px-3 py-2">Date</th><th className="text-left px-3 py-2">Description</th><th className="text-right px-3 py-2">Amount</th></tr></thead>
                   <tbody>
                     {parsed.slice(0, 50).map((t, i) => (
@@ -102,7 +102,7 @@ export default function StatementPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
               <label className="flex items-center gap-2 text-xs text-ink-soft">
                 <input type="checkbox" checked={persist} onChange={(e) => setPersist(e.target.checked)} />
