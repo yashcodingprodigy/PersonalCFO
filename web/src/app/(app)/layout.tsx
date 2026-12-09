@@ -118,14 +118,14 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="px-5 py-6"><Link href="/?home=1" aria-label="NeoDreams home" className="inline-flex transition-opacity hover:opacity-80"><Wordmark dark size="sm" plus={!!isPaid} /></Link></div>
         <nav className="flex-1 min-h-0 overflow-y-auto px-3 space-y-0.5 py-1">
           {NAV.map((n) => (n as any).accent ? (
-            <button key={n.href} onClick={() => openAssistant('chooser')}
+            <button key={n.href} data-tour={`nav-${n.href}`} onClick={() => openAssistant('chooser')}
               className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors bg-mint-500/15 text-mint-300 ring-1 ring-mint-500/40 hover:bg-mint-500/25 text-left">
               <span className="w-[17px] h-[17px] rounded-full pw-orb-mini shrink-0" aria-hidden />
               <span className="flex-1">{label(n.href, n.label)}</span>
               <span className="text-[9px] font-bold uppercase tracking-wider opacity-80">AI</span>
             </button>
           ) : (
-            <Link key={n.href} href={n.href}
+            <Link key={n.href} href={n.href} data-tour={`nav-${n.href}`}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors
                 ${path?.startsWith(n.href) ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={n.icon} /></svg>
@@ -227,7 +227,7 @@ function Shell({ children }: { children: React.ReactNode }) {
               <span className="text-[10px] font-bold mt-0.5 text-pine-700">{t('nav.ask_short')}</span>
             </button>
           ) : (
-            <Link key={n.href} href={n.href}
+            <Link key={n.href} href={n.href} data-tour={`nav-${n.href}`}
               className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${path?.startsWith(n.href) ? 'text-pine-800' : 'text-ink-faint'}`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={n.icon} /></svg>
               {label(n.href, n.label).split(' ')[0]}
@@ -244,7 +244,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Floating "Ask Neo" — opens Talk / Type right here, on this page */}
       {!locked && (
-        <button onClick={() => openAssistant('chooser')} aria-label={t('nav./ask')}
+        <button onClick={() => openAssistant('chooser')} aria-label={t('nav./ask')} data-tour="nav-/ask"
           className="fixed z-30 right-4 bottom-20 md:right-6 md:bottom-6 no-print flex items-center gap-2.5 rounded-full bg-pine-950 text-white shadow-lift pl-2 pr-4 py-2 text-sm font-bold hover:bg-pine-900 transition-colors pw-fab">
           <span className="w-9 h-9 rounded-full pw-orb-mini" aria-hidden />
           <span className="hidden sm:inline">{t('nav./ask')}</span>
@@ -255,7 +255,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <Toaster />
 
       {/* Guided first-run tour (persists across navigation) */}
-      {!locked && <Walkthrough />}
+      {!locked && <Walkthrough name={user?.name} ready={!!user && (!!user.access?.active || !user.access?.paywallEnabled)} />}
 
       {/* "Hello, {name}" welcome splash — plays once per app-open, then lifts away */}
       {!locked && <WelcomeSplash name={user?.name || user?.mobile || user?.email} />}

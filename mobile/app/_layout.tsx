@@ -15,6 +15,7 @@ import { C } from '@/lib/theme';
 import { BIOLOCK_KEY } from '@/lib/prefs';
 import { Button, H2, Soft } from '@/components/ui';
 import { GuideCard } from '@/components/GuideCard';
+import { FirstRunTour } from '@/components/FirstRunTour';
 import { registerPush } from '@/lib/push';
 import { AnimatedBrandMark } from '@/components/AnimatedBrandMark';
 
@@ -23,7 +24,7 @@ SystemUI.setBackgroundColorAsync(C.paper).catch(() => {});
 
 
 function Gate() {
-  const { status, needsOnboarding, needsPlan } = useAuth();
+  const { status, needsOnboarding, needsPlan, me } = useAuth();
   const { lang } = useLang();
   const inAppEarly = status === 'in' && !needsOnboarding;
   useEffect(() => { if (status !== 'loading') SplashScreen.hideAsync().catch(() => {}); }, [status]);
@@ -70,6 +71,7 @@ function Gate() {
         <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
       </Stack>
       {inApp && <GuideCard bottomOffset={70} />}
+      <FirstRunTour enabled={inApp} name={me?.name} />
       <BiometricLock enabled={inApp} />
     </>
   );

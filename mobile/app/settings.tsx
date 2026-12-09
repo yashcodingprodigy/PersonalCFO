@@ -15,6 +15,8 @@ import { BIOLOCK_KEY } from '@/lib/prefs';
 import { C, SP } from '@/lib/theme';
 import { Button, Card, Disclaimer, Input, Label, Loading, MoneyInput, Row, Screen, Segmented, Select, Small, Soft, Tiny, Txt, H3, Icon } from '@/components/ui';
 import { BRAND } from '@/lib/brand';
+import { startTour } from '@/components/FirstRunTour';
+import { GlyphTile } from '@/components/Glyph';
 
 type Tab = 'you' | 'money' | 'tax' | 'work' | 'app';
 
@@ -191,6 +193,16 @@ function AppPrefs({ lang, setLang, title, me, signOut, flash }: any) {
       <Card>
         <Label style={{ marginBottom: 8 }}>{title}</Label>
         <Segmented value={lang} onChange={setLang} options={[{ v: 'en', label: 'English' }, { v: 'hi', label: 'हिंदी' }]} />
+      </Card>
+      <Card onPress={startTour} accessibilityLabel="Replay the app tour">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <GlyphTile name="compass" size={42} />
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: '700' }}>{lang === 'hi' ? 'ऐप टूर दोबारा देखें' : 'Replay the app tour'}</Txt>
+            <Tiny>{lang === 'hi' ? 'Neo आपको हर हिस्सा एक मिनट में दिखाएगा।' : 'Neo shows you every part of the app in about a minute.'}</Tiny>
+          </View>
+          <Icon name="chevron-forward" size={18} color={C.inkFaint} />
+        </View>
       </Card>
       <Card>
         <Label style={{ marginBottom: 4 }}>Security</Label>

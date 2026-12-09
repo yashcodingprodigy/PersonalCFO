@@ -690,10 +690,23 @@ checks). Routes `GET /invest/advisor`, `POST /invest/advisor/connect|orders` (40
 returns, ratings, "best fund" claims. Every screen says preview / not advice / orders simulated. **Why:** investors need to
 see the product as it will be after SEBI RIA + broker tie-ups; gating keeps today's app inside the education lane (D-72/D-76).
 
+### D-93 — New first-run app tour, web + mobile (9 Dec 2026)
+**Decision:** Replace the old 7-card web tour with one tour written once in `lib/tourSteps.ts` (same file web + mobile,
+English + Hindi): Neo says hello (name, what NeoDreams is, 3 promises) → 10 chapters (Overview, Dreams, Ask Neo, Money
+Quest, Alerts, Tax, Invest, Insurance, Papers/records, Settings), each with a glyph, a plain-words explanation and 2–3 "you
+can" lines → finish with confetti and two start buttons (Add a dream / Play level 1). **Web** (`components/Walkthrough.tsx`):
+opens each page and spotlights the matching spot (`data-tour` on sidebar items, bottom bar, floating Ask button and the
+quest map), card sits beside the sidebar on desktop and as a bottom sheet on phones; keys →/←/Esc; shows after the welcome
+splash, only for users who can use the app (paid/demo). **Mobile** (`components/FirstRunTour.tsx`): full-screen swipeable
+deck with a glyph scene per chapter, "Show me" opens that screen, haptics, Lottie confetti. Seen-flag `neodreams_tour_v2`
+(localStorage / SecureStore) so everyone sees the new tour once; replay from Settings (`startTour()`). **Why:** the old tour
+described the app as it was in July (6 pages, no dreams, no Neo, no quest) and only existed on web.
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-93 replaces the original first-run Walkthrough (7 web-only cards, key `neodreams_toured`) with the shared web + mobile tour.
 - **Dec 2026:** D-91 renames D-60/D-85's Money Quest worlds (Sprout Valley… Freedom Peak → Safety Net… Financial Freedom) and bans OS emoji in the UI.
 - **Dec 2026:** D-92 adds a demo-only personal-advice Invest view that names real funds — an exception to the category-only rule, allowed only for demo accounts until RIA registration.
 - **Dec 2026:** D-90 supersedes D-79's funding numbers (≤₹60L iSAFE at ₹4 Cr cap) with ₹3 Cr pre-seed + ₹11 Cr seed on realistic costs.

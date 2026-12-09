@@ -88,7 +88,7 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
   const curPos = current ? pos(current.n) : null;
 
   return (
-    <aside className="card overflow-hidden relative lg:sticky lg:top-6 !p-0">
+    <aside data-tour="quest" className="card overflow-hidden relative lg:sticky lg:top-6 !p-0">
       {/* Header — painted in the current world's colours */}
       <div className="p-5 relative overflow-hidden" style={{ background: `linear-gradient(160deg, ${world.node[1]} 0%, ${world.node[2]} 100%)`, color: '#fff' }}>
         <svg className="absolute -right-6 -bottom-8 opacity-25" width="170" height="120" viewBox="0 0 170 120" aria-hidden>

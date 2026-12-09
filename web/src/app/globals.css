@@ -377,3 +377,15 @@ p, li { text-wrap: pretty; }
 .nd-cloud { animation: nd-cloud 26s linear infinite; }
 @keyframes nd-cloud { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
 @media (prefers-reduced-motion: reduce) { .nd-neo-tail, .nd-neo-eyes, .nd-neo-breathe, .nd-neo-hop, .nd-node-bob, .nd-cloud, .nd-neo-say { animation: none !important; } }
+
+/* First-run tour (D-93) */
+.nd-tour-spot { transition: left .45s cubic-bezier(.32,.72,0,1), top .45s cubic-bezier(.32,.72,0,1), width .45s cubic-bezier(.32,.72,0,1), height .45s cubic-bezier(.32,.72,0,1); }
+.nd-tour-card { animation: nd-tour-card .35s cubic-bezier(.32,.72,0,1) both; transition: left .45s cubic-bezier(.32,.72,0,1), top .45s cubic-bezier(.32,.72,0,1); }
+@keyframes nd-tour-card { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.nd-tour-pop { animation: nd-tour-pop .45s cubic-bezier(.32,.72,0,1) both; }
+@keyframes nd-tour-pop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+.nd-tour-rise { animation: nd-tour-rise .4s cubic-bezier(.32,.72,0,1) both; }
+@keyframes nd-tour-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.nd-tour-glyph { animation: nd-tour-glyph .5s cubic-bezier(.32,.72,0,1) both; }
+@keyframes nd-tour-glyph { 0% { transform: scale(.6) rotate(-12deg); } 60% { transform: scale(1.08) rotate(3deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nd-tour-spot, .nd-tour-card, .nd-tour-pop, .nd-tour-rise, .nd-tour-glyph { animation: none !important; transition: none !important; } }

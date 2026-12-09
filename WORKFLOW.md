@@ -247,7 +247,7 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 - **Share:** POST `/share/plan` → `runBrain` item → snapshot (first name, dream, amount, date, monthly, progress) → `plan_shares` token → text + wa.me URL → reader opens `/share?t=` → GET `/public/share/:token` (views++) → "Get NeoDreams".
 - **Loan mix:** `runBrain` → for each real plan item `loanMix(goal, item, map)` → category by goal type/name → own share saved by target date + EMI vs take-home.
 
-## 8c. December 2026 flows (D-80 … D-92)
+## 8c. December 2026 flows (D-80 … D-93)
 - **Plans + limits (D-80/D-84):** `GET /billing/plans` → `config.PLANS` (Plan ₹249/mo · ₹1,999/yr · 60 questions · 20 doc reads ·
   no voice; Pro ₹399/mo · ₹3,499/yr · voice 200 replies · 1,000 questions · 100 doc reads; Student ₹100/mo · ₹799/yr, college
   email) + `usage`, `annual_saving`, `guarantee_days`. Every metered call → `entitlements.useQuota(user, kind)` → row in
@@ -287,6 +287,10 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
   `InvestAdvisor` instead of the education page (toggle back available) → `GET /invest/advisor` → `buildAdvisorPlan(profile,
   goals)` → connect: `POST /invest/advisor/connect {brokerId}` (simulated consent result) → basket → `POST /invest/advisor/orders
   {brokerId, basket[]}` → `simulateOrders` slips. Nothing is stored; no real broker call.
+- **First-run tour (D-93):** app shell loads `/user/me` → `Walkthrough ready` (paid/demo) → no `neodreams_tour_v2` flag (or
+  `?welcome=1`) → after the splash, intro → each step `router.push(href)` → finds `[data-tour=…]` (page target first, then the
+  nav item) → spotlight box + card follow resize/scroll → finish → flag saved → `/goals` or `/actions`. Mobile: root layout
+  `<FirstRunTour enabled={inApp}>` → SecureStore flag → modal deck; "Show me" saves the flag and opens the route.
 
 ## 9. Future flows (fill in as built)
 - **AIS/26AS JSON import & reconciliation** → new parser → merge into `tax_data` → same recalc loop.

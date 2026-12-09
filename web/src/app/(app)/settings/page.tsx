@@ -8,6 +8,9 @@ import { get, post, patch, put, del, api, clearTokens } from '@/lib/api';
 import { inr, rupeesToPaise, groupDigits } from '@/lib/format';
 import { STATES, citiesForState } from '@/lib/india';
 import { useLang } from '@/lib/i18n';
+import { startTour } from '@/components/Walkthrough';
+import { GlyphTile } from '@/components/Glyph';
+import { TOUR_UI } from '@/lib/tourSteps';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -463,7 +466,9 @@ export default function SettingsPage() {
 
 function LanguageRow() {
   const { lang, setLang, t } = useLang();
+  const L = (v: { en: string; hi: string }) => (lang === 'hi' ? v.hi : v.en);
   return (
+    <>
     <section className="card p-6 mb-6 flex items-center justify-between gap-4 flex-wrap">
       <div>
         <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint">{t('ov.settings.lang')}</h2>
@@ -475,5 +480,16 @@ function LanguageRow() {
         ))}
       </div>
     </section>
+    <section className="card p-6 mb-6 flex items-center justify-between gap-4 flex-wrap">
+      <div className="flex items-center gap-3 min-w-0">
+        <GlyphTile name="compass" size={44} />
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-ink-faint">{L(TOUR_UI.replay)}</h2>
+          <p className="text-xs text-ink-soft mt-1">{lang === 'hi' ? 'Neo आपको हर पेज एक मिनट में घुमा देगा।' : 'Neo walks you through every page in about a minute.'}</p>
+        </div>
+      </div>
+      <button onClick={startTour} className="btn-secondary">{lang === 'hi' ? 'टूर शुरू करें' : 'Start tour'}</button>
+    </section>
+    </>
   );
 }
