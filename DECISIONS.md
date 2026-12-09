@@ -710,10 +710,24 @@ the tour intro and finish show the orb. Deleted `NeoMascot.tsx` + `lib/neoMascot
 cartoon dog read as childish for a money app — people need to take it seriously. Glyphs (D-91) stay; they are icons, not a
 character. Don't add character/mascot art without a new decision.
 
+### D-95 — Pricing clarity: what's missing, a Plan-vs-Pro compare, honest yearly wording (10 Dec 2026)
+**Decision:** (1) Every plan card ends with a **Not included** list (Plan: voice assistant, unlimited chat — stops at 60/month,
+more doc reads — stops at 20/month, priority support; Student: voice, >5 dreams, >40 questions / 5 reads). (2) A **Compare** pill
+sits on the gap between the Plan and Pro cards (between the stacked cards on phones) and opens a side-by-side pop-up:
+yearly/monthly switch, "show only differences", each row tagged *Pro only* / *5× more* / *Same in both*, Pro's cell highlighted,
+the yearly price gap in one line ("Pro costs ₹1,500 more a year, ₹125 a month, for voice and more AI") and both choose
+buttons. Rows live in `COMPARE_ROWS` (`web/src/lib/pricing.ts`; mobile copy `mobile/src/lib/planCompare.ts`, shown in a Sheet on
+the Plans screen without prices — store rules). (3) **No "4 months free".** The toggle says "Yearly · save 33%"; cards say
+"₹1,999 charged once for 12 months" and "You save ₹989 a year"; the Plan card explains "Charged ₹1,999 up front for all 12
+months. Paying monthly would cost ₹2,988 (₹249 × 12), so you save ₹989 — about 4 months' worth. Nothing is free." Landing page
+sub-line updated the same way. **Why:** users read "4 months free" as "not charged for 4 months" (misleading; also a CCPA
+dark-pattern risk), and the difference between Plan and Pro wasn't obvious enough to choose with confidence.
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-95 replaces D-80's "4 months free" yearly label with "save 33% · charged once for 12 months".
 - **Dec 2026:** D-94 removes D-91's dog mascot — Neo is only the green orb.
 - **Dec 2026:** D-93 replaces the original first-run Walkthrough (7 web-only cards, key `neodreams_toured`) with the shared web + mobile tour.
 - **Dec 2026:** D-91 renames D-60/D-85's Money Quest worlds (Sprout Valley… Freedom Peak → Safety Net… Financial Freedom) and bans OS emoji in the UI.

@@ -19,12 +19,14 @@ export const LIST_PRICES: Record<PlanKey, { monthly: number; annual: number }> =
 
 export const GUARANTEE_DAYS = 30;
 
-/** Months of monthly billing that the yearly price saves (₹989 ÷ ₹249 = 3.97 → "4 months free"). */
+/** How many months of the monthly price the yearly saving is worth (₹989 ÷ ₹249 = 3.97 → "about 4 months' worth").
+ *  Never call this "free months": yearly is charged up front for all 12 months (D-95). */
+export const savingPct = (p: { monthly: number; annual: number }) => Math.round(((p.monthly * 12 - p.annual) / (p.monthly * 12)) * 100);
 export const freeMonths = (p: { monthly: number; annual: number }) => Math.round((p.monthly * 12 - p.annual) / p.monthly);
 export const yearlySaving = (p: { monthly: number; annual: number }) => p.monthly * 12 - p.annual;
 export const perMonth = (annual: number) => Math.round(annual / 12 / 100) * 100;
 
-interface Copy { name: string; tag: string; feats: string[] }
+interface Copy { name: string; tag: string; feats: string[]; missing?: string[] }
 export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
   en: {
     plan: {
@@ -37,6 +39,12 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'Weekly check-in, Money Quest and smart alerts',
         'Ask Neo by chat: 60 questions a month (English & हिंदी)',
         '20 AI document reads a month (payslips, Form 16, policies)',
+      ],
+      missing: [
+        'Voice assistant (talk to Neo out loud)',
+        'Unlimited Ask Neo chat — Plan stops at 60 a month',
+        'More AI document reads — Plan stops at 20 a month',
+        'Priority support',
       ],
     },
     pro: {
@@ -57,6 +65,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         '40 Ask Neo questions and 5 AI document reads a month',
         'Re-verify your college email once a year',
       ],
+      missing: ['Voice assistant', 'More than 5 dreams', 'More than 40 questions or 5 document reads a month'],
     },
     enterprise: {
       name: 'Enterprise', tag: 'Give NeoDreams to your team',
@@ -80,6 +89,12 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'चैट में Neo से हर महीने 60 सवाल (English और हिंदी)',
         'हर महीने 20 AI डॉक्यूमेंट रीड (पे-स्लिप, Form 16, पॉलिसी)',
       ],
+      missing: [
+        'वॉइस असिस्टेंट (Neo से बोलकर बात)',
+        'असीमित चैट — Plan में हर महीने 60 सवाल तक',
+        'ज़्यादा AI डॉक्यूमेंट रीड — Plan में हर महीने 20 तक',
+        'प्रायोरिटी सपोर्ट',
+      ],
     },
     pro: {
       name: 'Pro', tag: 'Neo से बात कीजिए, जैसे कोई पैसों वाला दोस्त',
@@ -99,6 +114,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'हर महीने 40 सवाल और 5 AI डॉक्यूमेंट रीड',
         'साल में एक बार कॉलेज ईमेल दोबारा वेरिफ़ाई करें',
       ],
+      missing: ['वॉइस असिस्टेंट', '5 से ज़्यादा सपने', 'हर महीने 40 से ज़्यादा सवाल या 5 से ज़्यादा डॉक्यूमेंट रीड'],
     },
     enterprise: {
       name: 'Enterprise', tag: 'अपनी टीम को NeoDreams दीजिए',
@@ -114,9 +130,15 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
 
 export const UI: Record<Lang, Record<string, string>> = {
   en: {
-    yearly: 'Yearly', monthly: 'Monthly', freeMonths: '{n} months free', popular: 'Most popular',
-    perMonth: '/month', billedYearly: '{total} billed yearly', billedMonthly: 'billed monthly · {total} a year',
-    sameFree: 'Same plan as monthly. {n} months free.', switchYearly: 'Pay yearly and save {save} ({n} months free)',
+    yearly: 'Yearly', monthly: 'Monthly', savePct: 'save {pct}%', popular: 'Most popular',
+    perMonth: '/month', billedYearly: '{total} charged once for 12 months', billedMonthly: 'billed monthly · {total} a year',
+    saveChip: 'You save {save} a year',
+    yearlyExplain: 'Charged {annual} up front for all 12 months. Paying monthly would cost {twelve} ({monthly} × 12), so you save {save} — about {n} months’ worth. Nothing is free; it’s a lower price for paying once.',
+    switchYearly: 'Pay yearly: {annual} for 12 months instead of {twelve} — save {save} (about {n} months’ worth)',
+    notIncluded: 'Not included', compare: 'Compare', compareTitle: 'Plan vs Pro', compareSub: 'Same NeoDreams. Pro adds voice and more AI.',
+    onlyDiff: 'Show only differences', feature: 'What you get', proOnly: 'Pro only', more: '{x}× more', same: 'Same in both',
+    diffLine: 'Pro costs {diff} more a year ({perMonth} a month) for the voice assistant and more AI.',
+    choose: 'Choose {name}', close: 'Close',
     contact: 'Contact us', custom: 'Custom', perSeat: 'per-seat quote',
     student: 'I’m a student', studentHide: 'Hide student pricing',
     guarantee: '{d}-day money-back guarantee', gst: 'Prices include 18% GST', cancel: 'Cancel anytime in one tap',
@@ -124,9 +146,15 @@ export const UI: Record<Lang, Record<string, string>> = {
     noCommission: 'We earn only from your subscription. No commissions, no ads, your data is never sold.',
   },
   hi: {
-    yearly: 'सालाना', monthly: 'मासिक', freeMonths: '{n} महीने मुफ़्त', popular: 'सबसे लोकप्रिय',
-    perMonth: '/महीना', billedYearly: '{total} सालाना', billedMonthly: 'हर महीने · साल में {total}',
-    sameFree: 'मासिक वाला ही प्लान। {n} महीने मुफ़्त।', switchYearly: 'सालाना लें और {save} बचाएँ ({n} महीने मुफ़्त)',
+    yearly: 'सालाना', monthly: 'मासिक', savePct: '{pct}% बचत', popular: 'सबसे लोकप्रिय',
+    perMonth: '/महीना', billedYearly: '12 महीनों के लिए एक बार में {total}', billedMonthly: 'हर महीने · साल में {total}',
+    saveChip: 'साल में {save} की बचत',
+    yearlyExplain: 'पूरे 12 महीनों के लिए {annual} एक बार में लिए जाते हैं। हर महीने देने पर {twelve} ({monthly} × 12) लगते, यानी आप {save} बचाते हैं — लगभग {n} महीनों के बराबर। कुछ भी मुफ़्त नहीं; एक बार देने पर क़ीमत कम है।',
+    switchYearly: 'सालाना लें: {twelve} की जगह 12 महीनों के {annual} — {save} बचत (लगभग {n} महीनों के बराबर)',
+    notIncluded: 'शामिल नहीं', compare: 'तुलना करें', compareTitle: 'Plan बनाम Pro', compareSub: 'वही NeoDreams। Pro में वॉइस और ज़्यादा AI।',
+    onlyDiff: 'सिर्फ़ फ़र्क़ दिखाएँ', feature: 'आपको क्या मिलता है', proOnly: 'सिर्फ़ Pro', more: '{x}× ज़्यादा', same: 'दोनों में एक जैसा',
+    diffLine: 'वॉइस असिस्टेंट और ज़्यादा AI के लिए Pro साल में {diff} ({perMonth} महीना) ज़्यादा है।',
+    choose: '{name} चुनें', close: 'बंद करें',
     contact: 'संपर्क करें', custom: 'कस्टम', perSeat: 'प्रति सीट क़ीमत',
     student: 'मैं स्टूडेंट हूँ', studentHide: 'स्टूडेंट क़ीमत छिपाएँ',
     guarantee: '{d} दिन मनी-बैक गारंटी', gst: 'क़ीमतों में 18% GST शामिल', cancel: 'एक टैप में कभी भी कैंसल करें',
@@ -134,5 +162,21 @@ export const UI: Record<Lang, Record<string, string>> = {
     noCommission: 'हम सिर्फ़ आपके सब्सक्रिप्शन से कमाते हैं। कोई कमीशन नहीं, कोई ऐड नहीं, आपका डेटा कभी नहीं बिकता।',
   },
 };
+
+/** Plan vs Pro, row by row, for the compare pop-up (D-95). `diff`: 'pro' = only Pro has it, 'more' = Pro has more, 'same'. */
+export interface CompareRow { label: { en: string; hi: string }; plan: { en: string; hi: string } | boolean; pro: { en: string; hi: string } | boolean; diff: 'pro' | 'more' | 'same'; x?: number; glyph: string }
+const L = (en: string, hi: string) => ({ en, hi });
+export const COMPARE_ROWS: CompareRow[] = [
+  { glyph: 'mic', label: L('Voice assistant (talk to Neo)', 'वॉइस असिस्टेंट (Neo से बोलें)'), plan: false, pro: L('Up to 200 voice replies a month', 'हर महीने 200 वॉइस जवाब तक'), diff: 'pro' },
+  { glyph: 'chat', label: L('Ask Neo by chat', 'चैट में Neo से सवाल'), plan: L('60 questions a month', 'हर महीने 60 सवाल'), pro: L('Unlimited (fair use)', 'असीमित (फ़ेयर यूज़)'), diff: 'more' },
+  { glyph: 'doc', label: L('AI document reads', 'AI डॉक्यूमेंट रीड'), plan: L('20 a month', 'हर महीने 20'), pro: L('100 a month', 'हर महीने 100'), diff: 'more', x: 5 },
+  { glyph: 'bolt', label: L('Priority support', 'प्रायोरिटी सपोर्ट'), plan: false, pro: true, diff: 'pro' },
+  { glyph: 'plane', label: L('Dreams with a plan, date and monthly amount', 'तारीख़ और मासिक रक़म वाले सपने'), plan: L('Unlimited', 'असीमित'), pro: L('Unlimited', 'असीमित'), diff: 'same' },
+  { glyph: 'receipt', label: L('Tax in plain words · ITR pack for your CA', 'आसान टैक्स · CA के लिए ITR पैक'), plan: true, pro: true, diff: 'same' },
+  { glyph: 'shield', label: L('Insurance check · policy vault · renewal alerts', 'इंश्योरेंस चेक · पॉलिसी वॉल्ट · रिन्यूअल अलर्ट'), plan: true, pro: true, diff: 'same' },
+  { glyph: 'chartUp', label: L('Investing guidance · portfolio X-ray', 'निवेश गाइडेंस · पोर्टफ़ोलियो X-ray'), plan: true, pro: true, diff: 'same' },
+  { glyph: 'trophy', label: L('Weekly check-in · Money Quest · smart alerts', 'वीकली चेक-इन · मनी क्वेस्ट · स्मार्ट अलर्ट'), plan: true, pro: true, diff: 'same' },
+  { glyph: 'globe', label: L('English and हिंदी', 'English और हिंदी'), plan: true, pro: true, diff: 'same' },
+];
 
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
