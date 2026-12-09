@@ -279,8 +279,8 @@ back = personal meaning + CTA + publisher link) → web `FlipDeck.tsx` / mobile 
 - **Glyphs (D-91):** `python3 brand/glyphs/build_glyphs.py .` → `web|mobile/src/lib/glyphs.ts` (paths + palette) →
   `<Glyph name size tone>` renders ink outline + off-register colour body (web `components/Glyph.tsx`, mobile same name).
   Data maps (dream picks, record types, insurance categories, autopilot feed kinds, walkthrough) store glyph names, not emoji.
-- **Money Quest v3 (D-91):** `/actions` → `buildLevels(actions)` (`lib/questWorlds.ts`) → world scenes per 5 levels → Neo sits
-  at the current level. Mark done → `celebrate` +1 → Lottie `levelup` burst + Neo hop (world finished → `confetti`) → scratch
+- **Money Quest v3 (D-91):** `/actions` → `buildLevels(actions)` (`lib/questWorlds.ts`) → world scenes per 5 levels → "You are
+  here" pill on the current level. Mark done → `celebrate` +1 → Lottie `levelup` burst (world finished → `confetti`) → scratch
   card from `rewards_new`. Lottie JSON from `brand/lottie/build_lottie.py` → `web/public/lottie/*.json` (fetched lazily) and
   `mobile/assets/lottie/*.json` (bundled).
 - **Invest advisor preview (D-92):** `GET /invest` returns `advisorDemo` (`advisorEnabled(mobile)`) → web/mobile show

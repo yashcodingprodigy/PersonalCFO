@@ -1,4 +1,4 @@
-// First-run app tour (native, D-93). A swipeable deck: Neo says hello → one card per part of the app (glyph scene, what
+// First-run app tour (native, D-93). A swipeable deck: Neo (the orb) says hello → one card per part of the app (glyph scene, what
 // it does, 2–3 "you can" lines, "Show me" opens that screen) → confetti finish with two "start here" buttons.
 // Shows once per install (SecureStore TOUR_KEY). Replay: startTour() from Settings. Content = lib/tourSteps.ts (shared).
 import React, { useEffect, useRef, useState } from 'react';
@@ -10,9 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LottieView from 'lottie-react-native';
 import { C, FONT } from '@/lib/theme';
 import { useLang } from '@/lib/i18n';
-import { Txt, Tiny, Small } from '@/components/ui';
+import { Txt, Tiny, Small, Orb } from '@/components/ui';
 import { Glyph, type GlyphName } from '@/components/Glyph';
-import { NeoMascot } from '@/components/NeoMascot';
 import { TOUR_INTRO, TOUR_KEY, TOUR_OUTRO, TOUR_STEPS, TOUR_UI, type TourStep } from '@/lib/tourSteps';
 
 const CONFETTI = require('../../assets/lottie/confetti.json');
@@ -77,7 +76,7 @@ export function FirstRunTour({ enabled, name }: { enabled: boolean; name?: strin
           onMomentumScrollEnd={(e) => { const p = Math.round(e.nativeEvent.contentOffset.x / width); if (p !== page) { setPage(p); Haptics.selectionAsync().catch(() => {}); } }}>
           {/* Intro */}
           <View style={{ width, paddingHorizontal: 24, justifyContent: 'center', alignItems: 'center' }}>
-            <NeoMascot size={150} cheer={page === 0 ? 1 : 0} talk={false} />
+            <Orb size={110} mode={page === 0 ? 'speaking' : 'idle'} />
             <Txt style={{ color: C.white, fontFamily: FONT.display, fontSize: 30, textAlign: 'center', marginTop: 12 }}>
               {L(TOUR_INTRO.hello).replace('{name}', first ? `, ${first}` : '')}
             </Txt>
@@ -96,7 +95,7 @@ export function FirstRunTour({ enabled, name }: { enabled: boolean; name?: strin
 
           {/* Outro */}
           <View style={{ width, paddingHorizontal: 24, justifyContent: 'center', alignItems: 'center' }}>
-            <NeoMascot size={140} cheer={isLast ? 1 : 0} talk={false} />
+            <Orb size={96} mode={isLast ? 'speaking' : 'idle'} />
             <Txt style={{ fontFamily: FONT.display, fontSize: 30, textAlign: 'center', marginTop: 10 }}>{L(TOUR_OUTRO.title)}</Txt>
             <Small style={{ textAlign: 'center', marginTop: 8, lineHeight: 21 }}>{L(TOUR_OUTRO.body)}</Small>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 22, alignSelf: 'stretch' }}>

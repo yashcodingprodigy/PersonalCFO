@@ -702,10 +702,19 @@ deck with a glyph scene per chapter, "Show me" opens that screen, haptics, Lotti
 (localStorage / SecureStore) so everyone sees the new tour once; replay from Settings (`startTour()`). **Why:** the old tour
 described the app as it was in July (6 pages, no dreams, no Neo, no quest) and only existed on web.
 
+### D-94 — No mascot: Neo is the green orb (9 Dec 2026)
+**Decision:** Remove Neo the dog everywhere (web + mobile: quest map, empty state, first-run tour). **Neo = the green orb**,
+our AI buddy — the same living orb as the assistant (`.pw-orb`; web `<NeoOrb />` in `components/NeoOrb.tsx`, mobile `<Orb />`
+from `ui.tsx`). The quest map marks the current level with a bobbing "You are here" pill; the empty map shows a compass glyph;
+the tour intro and finish show the orb. Deleted `NeoMascot.tsx` + `lib/neoMascot.ts` (both apps) and the dog CSS. **Why:** a
+cartoon dog read as childish for a money app — people need to take it seriously. Glyphs (D-91) stay; they are icons, not a
+character. Don't add character/mascot art without a new decision.
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-94 removes D-91's dog mascot — Neo is only the green orb.
 - **Dec 2026:** D-93 replaces the original first-run Walkthrough (7 web-only cards, key `neodreams_toured`) with the shared web + mobile tour.
 - **Dec 2026:** D-91 renames D-60/D-85's Money Quest worlds (Sprout Valley… Freedom Peak → Safety Net… Financial Freedom) and bans OS emoji in the UI.
 - **Dec 2026:** D-92 adds a demo-only personal-advice Invest view that names real funds — an exception to the category-only rule, allowed only for demo accounts until RIA registration.

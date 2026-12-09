@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Glyph } from '@/components/Glyph';
-import { NeoMascot } from '@/components/NeoMascot';
+import { NeoOrb } from '@/components/NeoOrb';
 import { LottieFx } from '@/components/LottieFx';
 import { useLang } from '@/lib/i18n';
 import { TOUR_INTRO, TOUR_KEY, TOUR_OUTRO, TOUR_STEPS, TOUR_UI } from '@/lib/tourSteps';
@@ -129,7 +129,7 @@ export function Walkthrough({ name, ready = true, preview }: { name?: string; re
         <div className="relative w-full max-w-md overflow-hidden rounded-[28px] text-white shadow-2xl nd-tour-pop" style={{ background: 'radial-gradient(120% 90% at 100% 0%, #2FBC9B 0%, #16544B 42%, #07211D 100%)' }}>
           <div className="absolute inset-0 opacity-25 nd-stars" aria-hidden />
           <div className="relative px-6 pt-7 pb-6 text-center">
-            <div className="mx-auto w-fit"><NeoMascot size={120} mood="cheer" talk={false} /></div>
+            <div className="mx-auto w-fit py-2"><NeoOrb size={96} pulse={1} /></div>
             <h2 className="font-display text-3xl font-medium mt-3 text-balance">{L(TOUR_INTRO.hello).replace('{name}', first ? `, ${first}` : '')}</h2>
             <p className="text-sm text-white/80 mt-2 leading-relaxed text-pretty">{L(TOUR_INTRO.lead)}</p>
             <div className="mt-5 grid gap-2 text-left">
@@ -157,7 +157,7 @@ export function Walkthrough({ name, ready = true, preview }: { name?: string; re
         <div className="absolute inset-0 bg-pine-950/60 backdrop-blur-sm" onClick={() => finish()} />
         <div className="absolute inset-0 pointer-events-none"><LottieFx name="confetti" style={{ width: '100%', height: '100%' }} /></div>
         <div className="relative w-full max-w-sm rounded-[28px] bg-white p-6 text-center shadow-2xl nd-tour-pop">
-          <div className="mx-auto w-fit -mt-16"><NeoMascot size={110} mood="cheer" talk={false} /></div>
+          <div className="mx-auto w-fit -mt-14"><NeoOrb size={84} pulse={1} /></div>
           <h2 className="font-display text-3xl font-medium mt-2">{L(TOUR_OUTRO.title)}</h2>
           <p className="text-sm text-ink-soft mt-2 leading-relaxed text-pretty">{L(TOUR_OUTRO.body)}</p>
           <div className="mt-5 grid grid-cols-2 gap-2">
@@ -214,7 +214,6 @@ export function Walkthrough({ name, ready = true, preview }: { name?: string; re
             <span className="grid place-items-center w-12 h-12 rounded-2xl bg-white shadow-sm shrink-0 nd-tour-glyph"><Glyph name={step.glyph} size={32} /></span>
             <h2 className="font-display text-[22px] leading-tight font-medium text-balance">{L(step.title)}</h2>
           </div>
-          <div className="absolute -right-3 -bottom-3 opacity-90 hidden sm:block" aria-hidden><NeoMascot size={58} talk={false} /></div>
         </div>
         <div className="px-5 pt-3 pb-4">
           <p className="text-sm text-ink-soft leading-relaxed text-pretty">{L(step.body)}</p>

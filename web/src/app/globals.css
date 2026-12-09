@@ -357,26 +357,14 @@ p, li { text-wrap: pretty; }
 .nd-ping { animation: nd-ping 1.6s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .nd-foil-shine, .nd-bob, .nd-float, .nd-ping { animation: none !important; } }
 
-/* Money Quest v3 (D-91): Neo the dog + world scenes */
-.nd-neo-tail { animation: nd-wag .9s cubic-bezier(.45,0,.55,1) infinite alternate; }
-@keyframes nd-wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
-.nd-neo-eyes { animation: nd-blink 4.2s infinite; }
-@keyframes nd-blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-.nd-neo-breathe { animation: nd-breathe 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes nd-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .985); } }
-.nd-neo-hop { animation: nd-hop .7s cubic-bezier(.32,.72,0,1) 2, nd-breathe 2.6s ease-in-out 1.4s infinite; transform-origin: 50% 100%; }
-@keyframes nd-hop { 0% { transform: translateY(0) scale(1.06, .92); } 35% { transform: translateY(-18px) scale(.96, 1.05); } 70% { transform: translateY(0) scale(1.05, .94); } 100% { transform: none; } }
-.nd-neo-hop .nd-neo-ear-l { animation: nd-ear-l .35s ease-in-out 4 alternate; }
-.nd-neo-hop .nd-neo-ear-r { animation: nd-ear-r .35s ease-in-out 4 alternate; }
-@keyframes nd-ear-l { to { transform: rotate(14deg); } }
-@keyframes nd-ear-r { to { transform: rotate(-14deg); } }
-.nd-neo-say { animation: nd-say .25s cubic-bezier(.32,.72,0,1) both; }
-@keyframes nd-say { from { opacity: 0; transform: translate(-50%, 6px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+/* Money Quest v3 (D-91) world scenes + Neo orb burst (D-94) */
 .nd-node-bob { animation: nd-node-bob 1.8s ease-in-out infinite; }
 @keyframes nd-node-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .nd-cloud { animation: nd-cloud 26s linear infinite; }
 @keyframes nd-cloud { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
-@media (prefers-reduced-motion: reduce) { .nd-neo-tail, .nd-neo-eyes, .nd-neo-breathe, .nd-neo-hop, .nd-node-bob, .nd-cloud, .nd-neo-say { animation: none !important; } }
+.nd-orb-burst { animation: nd-orb-burst .9s cubic-bezier(.32,.72,0,1) both; box-shadow: 0 0 0 0 rgba(78,204,174,.6); }
+@keyframes nd-orb-burst { from { box-shadow: 0 0 0 0 rgba(78,204,174,.65); } to { box-shadow: 0 0 0 28px rgba(78,204,174,0); } }
+@media (prefers-reduced-motion: reduce) { .nd-node-bob, .nd-cloud, .nd-orb-burst { animation: none !important; } }
 
 /* First-run tour (D-93) */
 .nd-tour-spot { transition: left .45s cubic-bezier(.32,.72,0,1), top .45s cubic-bezier(.32,.72,0,1), width .45s cubic-bezier(.32,.72,0,1), height .45s cubic-bezier(.32,.72,0,1); }

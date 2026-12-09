@@ -68,7 +68,7 @@ export const TOUR_STEPS: TourStep[] = [
     points: [
       { en: 'Five stages: Safety Net → Protection → Tax Saver → Wealth Builder → Financial Freedom', hi: 'पाँच पड़ाव: सेफ़्टी नेट → सुरक्षा → टैक्स बचत → वेल्थ बिल्डर → आर्थिक आज़ादी' },
       { en: 'Every 5th level wins a golden card and a badge', hi: 'हर 5वें लेवल पर गोल्डन कार्ड और बैज' },
-      { en: 'Tap Neo on the map for a tip', hi: 'टिप के लिए मैप पर Neo को टैप करें' },
+      { en: 'Tap any level to open that step', hi: 'कोई भी लेवल टैप करें, वो कदम खुल जाएगा' },
     ],
   },
   {

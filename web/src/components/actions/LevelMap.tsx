@@ -2,16 +2,15 @@
 
 // "Money Quest" (D-60 → D-85 → D-91). A game map for the action plan: every action is a level on a winding road that
 // climbs through five money worlds — Safety Net, Protection, Tax Saver, Wealth Builder, Financial Freedom. Each world is
-// a painted scene (code-drawn, glyph style). Neo the dog waits at your current level (tap him). Done levels are gold
+// a painted scene (code-drawn, glyph style). Done levels are gold
 // coins, locked ones show their prize. Clearing a level plays our Lottie burst and earns a scratch card; every 5th level
 // earns a golden card. Gestures: drag the map with the mouse (touch scrolls natively), tap a world chip to fly there,
-// tap a level to open its move, tap Neo for a tip.
+// tap a level to open its move.
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Reward } from '@/components/rewards/ScratchCard';
 import { Glyph } from '@/components/Glyph';
-import { NeoMascot } from '@/components/NeoMascot';
 import { LottieFx } from '@/components/LottieFx';
 import { PER_WORLD, QUEST_WORLDS, buildLevels, worldOf, type Level, type QuestWorld } from '@/lib/questWorlds';
 
@@ -149,7 +148,7 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
       <div ref={scroller} className="relative h-[440px] lg:h-[560px] overflow-y-auto overflow-x-hidden pw-deck cursor-grab select-none" aria-label="Level map">
         {levels.length === 0 ? (
           <div className="p-6 text-center">
-            <NeoMascot size={84} />
+            <span className="mx-auto grid place-items-center w-16 h-16 rounded-2xl bg-paper-100"><Glyph name="compass" size={40} /></span>
             <p className="text-sm text-ink-soft mt-2">Your levels appear here as NeoDreams finds steps for you.</p>
           </div>
         ) : (
@@ -176,8 +175,10 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
                 onPick={onPick} onOpenReward={onOpenReward} />
             ))}
             {curPos && (
-              <div className="absolute z-20 nd-neo-walk" style={{ left: curPos.x + (curPos.x > W / 2 ? -86 : 30), top: curPos.y - 60, transition: 'left .9s cubic-bezier(.32,.72,0,1), top .9s cubic-bezier(.32,.72,0,1)' }}>
-                <NeoMascot size={58} mood={burst ? 'cheer' : 'idle'} key={`neo-${burst}`} />
+              <div className="absolute z-20 -translate-x-1/2 pointer-events-none pw-quest-pin" style={{ left: curPos.x, top: curPos.y - 62, transition: 'left .9s cubic-bezier(.32,.72,0,1), top .9s cubic-bezier(.32,.72,0,1)' }}>
+                <span className="relative block rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-pine-800 shadow-lg whitespace-nowrap">
+                  You are here<span className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45 bg-white" />
+                </span>
               </div>
             )}
             {burst > 0 && curPos && (

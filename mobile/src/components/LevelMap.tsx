@@ -1,7 +1,7 @@
 // "Money Quest" (native, D-60 → D-85 → D-91) — the action plan as a game path through five money worlds:
 // Safety Net → Protection → Tax Saver → Wealth Builder → Financial Freedom. Each world is a painted scene (sky, sun,
 // hills, floating glyphs). Gestures: swipe the path sideways, tap a world chip to fly there, tap a level to open it
-// (light haptic), long-press a level to peek at it, tap Neo the dog for a tip. Clearing a level plays our Lottie burst.
+// (light haptic), long-press a level to peek at it. Clearing a level plays our Lottie burst.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -9,8 +9,7 @@ import LottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { C } from '@/lib/theme';
 import { Txt, Tiny } from '@/components/ui';
-import { Glyph } from '@/components/Glyph';
-import { NeoMascot } from '@/components/NeoMascot';
+import { Glyph, GlyphTile } from '@/components/Glyph';
 import type { Reward } from '@/components/ScratchCard';
 import { PER_WORLD, QUEST_WORLDS, buildLevels, worldOf, type Level, type QuestWorld } from '@/lib/questWorlds';
 
@@ -162,9 +161,11 @@ export function LevelMap({ actions, onPick, rewards = [], onOpenReward, celebrat
                   onOpenReward={onOpenReward} />
               ))}
               {curP ? (
-                <View style={{ position: 'absolute', left: curP.x + 26, top: curP.y < H / 2 ? curP.y + 6 : curP.y - 78 }}>
-                  <NeoMascot size={58} cheer={burst} />
-                </View>
+                <Animated.View pointerEvents="none" style={{ position: 'absolute', left: curP.x - 50, width: 100, alignItems: 'center', top: curP.y < H / 2 ? curP.y + 36 : curP.y - 62, transform: [{ translateY: bob }] }}>
+                  <View style={{ backgroundColor: C.white, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, shadowColor: '#1A2421', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}>
+                    <Tiny noTr style={{ fontWeight: '800', fontSize: 10, letterSpacing: 1, color: C.pine800 }}>YOU ARE HERE</Tiny>
+                  </View>
+                </Animated.View>
               ) : null}
               {burst > 0 && curP ? (
                 <LottieView key={`b${burst}`} source={LEVELUP} autoPlay loop={false} style={{ position: 'absolute', width: 220, height: 220, left: curP.x - 110, top: curP.y - 110 }} />
@@ -185,7 +186,7 @@ export function LevelMap({ actions, onPick, rewards = [], onOpenReward, celebrat
         </View>
       ) : (
         <View style={{ alignItems: 'center', padding: 18, gap: 6 }}>
-          <NeoMascot size={80} />
+          <GlyphTile name="compass" size={56} />
           <Tiny style={{ textAlign: 'center' }}>Your levels appear here as NeoDreams finds steps for you.</Tiny>
         </View>
       )}
