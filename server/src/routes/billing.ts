@@ -36,6 +36,7 @@ billingRouter.get('/plans', async (req: AuthedRequest, res) => {
       list_monthly: PLANS[key].monthly,
       list_annual: PLANS[key].annual,
       annual_saving: PLANS[key].monthly * 12 - PLANS[key].annual,
+      launch_regular_monthly: PLANS[key].launchRegularMonthly,
       voice: PLANS[key].voice,
       limits: { chat: cap(PLANS[key].qaLimit), doc: cap(PLANS[key].docLimit), voice: cap(PLANS[key].voiceLimit), dreams: cap(PLANS[key].goalLimit) },
       student_only: PLANS[key].studentOnly,

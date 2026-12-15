@@ -1,9 +1,11 @@
 // Plans — what each plan includes, which one you're on, and this month's usage. Paid from day 1 (D-73);
 // pricing v2 (D-80): Plan · Pro (voice assistant) · Student (college email) · Enterprise (company seats).
+// D-97: Pro is a gold "premium" card with a light sheen sweeping across; it lists what only Pro has, then what's also included.
 // Store rule: digital subscriptions are not sold inside the iOS/Android app — no purchase buttons, links or
 // prices pointing to an outside purchase. Paid features simply unlock if the account has a plan.
-import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/lib/auth';
 import { get } from '@/lib/api';
 import { C, FONT, SP } from '@/lib/theme';
@@ -27,12 +29,17 @@ const PLANS = [
     'More AI document reads — Plan stops at 20 a month',
     'Priority support',
   ] },
-  { key: 'pro', name: 'Pro', tag: 'Talk to Neo like a money friend on call', feats: [
-    'Everything in Plan',
-    'Voice assistant in English & हिंदी (up to 200 voice replies a month)',
-    'Ask Neo by chat: unlimited (fair use)',
-    '100 AI document reads a month',
-    'Priority support',
+  { key: 'pro', name: 'Pro', tag: 'Talk to Neo like a money friend on call', plus: [
+    'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month)',
+    'Unlimited Ask Neo chat (fair use) — Plan stops at 60',
+    '100 AI document reads a month — 5× Plan',
+    'Priority support, first reply within 2 hours',
+  ], feats: [
+    'Unlimited dreams, each with a date, a monthly amount and a save + loan plan',
+    'Your tax in plain words · both regimes · ITR pack for your CA',
+    'Insurance check · policy vault with renewal alerts',
+    'Investing guidance by fund category · portfolio X-ray',
+    'Weekly check-in, Money Quest and smart alerts',
   ] },
   { key: 'student', name: 'Student', tag: 'For college students, with a verified college email', feats: [
     'The Plan features, sized for students',
@@ -45,6 +52,40 @@ const PLANS = [
     'Verify your work email below to see if your company is a partner',
   ] },
 ];
+
+const GOLD = { ink: '#2B1E04', soft: '#6B4E12', star: '#B7791F', head: '#7A5410' };
+
+/** Gold "premium" card with a soft white sheen that sweeps across every few seconds (off when Reduce Motion is on). */
+function GoldCard({ children, selected }: { children: React.ReactNode; selected?: boolean }) {
+  const x = useRef(new Animated.Value(0)).current;
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return;
+      loop = Animated.loop(Animated.sequence([
+        Animated.timing(x, { toValue: 1, duration: 1900, easing: Easing.bezier(0.4, 0, 0.2, 1), useNativeDriver: true }),
+        Animated.delay(2300),
+        Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]));
+      loop.start();
+    }).catch(() => {});
+    return () => loop?.stop();
+  }, [x]);
+  const tx = x.interpolate({ inputRange: [0, 1], outputRange: [-w * 0.9, w * 1.2] });
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ borderRadius: 22, overflow: 'hidden', borderWidth: selected ? 2 : 1, borderColor: selected ? C.pine700 : '#E8B94A', shadowColor: '#9A6B12', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+      <LinearGradient colors={['#FFF8E6', '#FBE7B2', '#F2CF74', '#E8B94A']} locations={[0, 0.38, 0.72, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 1 }} style={StyleSheet.absoluteFill} />
+      {w > 0 && (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -40, bottom: -40, width: w * 0.35, transform: [{ translateX: tx }, { rotate: '18deg' }] }}>
+          <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      )}
+      <View style={{ padding: SP.lg }}>{children}</View>
+    </View>
+  );
+}
 
 type Usage = { plan: string; name: string; voiceAllowed: boolean; chat: { used: number; limit: number | null }; doc: { used: number; limit: number | null }; voice: { used: number; limit: number | null } };
 
@@ -79,6 +120,29 @@ export default function Plans() {
       <View style={{ gap: 12, marginTop: SP.lg }}>
         {PLANS.map((p) => (
           <React.Fragment key={p.key}>
+          {p.key === 'pro' ? (
+            <GoldCard selected={current === 'pro'}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Txt noTr style={{ fontFamily: FONT.display, fontSize: 22, color: GOLD.ink }}>{p.name}</Txt>
+                {current === 'pro' ? <Chip label="Your plan" /> : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: GOLD.ink, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+                    <Glyph name="crown" size={13} /><Txt style={{ color: '#F6D77A', fontWeight: '800', fontSize: 12 }}>Premium</Txt>
+                  </View>
+                )}
+              </View>
+              <Small style={{ marginBottom: 10, color: GOLD.soft }}>{p.tag}</Small>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <Glyph name="crown" size={14} /><Tiny style={{ fontWeight: '800', letterSpacing: 1.2, color: GOLD.head }}>ONLY IN PRO</Tiny>
+              </View>
+              {(p as any).plus.map((f: string) => (
+                <View key={f} style={{ flexDirection: 'row', gap: 8, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 6 }}>
+                  <Txt style={{ color: GOLD.star, fontWeight: '900' }}>★</Txt><Txt style={{ flex: 1, color: GOLD.ink, fontWeight: '700' }}>{f}</Txt>
+                </View>
+              ))}
+              <Tiny style={{ fontWeight: '800', letterSpacing: 1.2, color: GOLD.head, marginTop: 8, marginBottom: 4 }}>ALSO INCLUDED</Tiny>
+              <Bullets items={p.feats} mark="✓" color={GOLD.star} />
+            </GoldCard>
+          ) : (
           <Card style={current === p.key ? { borderWidth: 2, borderColor: C.pine700 } : p.key === 'plan' && !current ? { borderWidth: 2, borderColor: C.mint500 } : undefined}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Txt noTr style={{ fontFamily: FONT.display, fontSize: 22 }}>{p.name}</Txt>
@@ -93,6 +157,7 @@ export default function Plans() {
               </View>
             ) : null}
           </Card>
+          )}
           {p.key === 'plan' ? (
             <Pressable onPress={() => setCompare(true)} accessibilityRole="button" accessibilityLabel="Compare Plan and Pro"
               style={({ pressed }) => ({ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.white, borderRadius: 999, borderWidth: 2, borderColor: C.mint400, paddingHorizontal: 16, paddingVertical: 9, transform: [{ scale: pressed ? 0.97 : 1 }], shadowColor: '#1A2421', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 })}>
@@ -110,7 +175,7 @@ export default function Plans() {
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 6 }}>
           <View style={{ flex: 1.2 }} />
           <View style={{ flex: 1, backgroundColor: C.pine900, borderRadius: 12, padding: 8 }}><Txt noTr style={{ color: C.white, fontWeight: '800' }}>Plan</Txt></View>
-          <View style={{ flex: 1, backgroundColor: C.paper50, borderWidth: 1, borderColor: C.paper200, borderRadius: 12, padding: 8 }}><Txt noTr style={{ fontWeight: '800' }}>Pro</Txt></View>
+          <View style={{ flex: 1, backgroundColor: '#FBE7B2', borderWidth: 1, borderColor: '#E8B94A', borderRadius: 12, padding: 8 }}><Txt noTr style={{ fontWeight: '800', color: GOLD.ink }}>Pro · Premium</Txt></View>
         </View>
         {COMPARE_ROWS.map((r, i) => {
           const cell = (v: any, strong: boolean) => v === false ? <Small style={{ color: C.inkFaint }}>✕ Not included</Small> : v === true ? <Txt style={{ color: C.pine800, fontWeight: '800' }}>✓</Txt> : <Small style={strong ? { fontWeight: '800', color: C.ink } : undefined}>{v.en}</Small>;
@@ -124,7 +189,7 @@ export default function Plans() {
                 </View>
               </View>
               <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? C.paper50 : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.plan, false)}</View>
-              <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? C.mint100 : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.pro, r.diff !== 'same')}</View>
+              <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? '#FBE7B2' : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.pro, r.diff !== 'same')}</View>
             </View>
           );
         })}

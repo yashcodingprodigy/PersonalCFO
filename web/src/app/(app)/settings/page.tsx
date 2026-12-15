@@ -405,7 +405,7 @@ export default function SettingsPage() {
               <Link href="/plans" className="text-sm font-semibold text-pine-700 hover:underline">Compare all plans →</Link>
             </div>
             <p className="text-lg font-bold">{user.access?.reason === 'demo' ? 'Demo (Pro features)' : user.plan === 'pro' ? 'Pro' : user.plan === 'student' ? 'Student' : 'Plan'} <span className={`chip ml-2 ${user.access?.active ? 'bg-mint-100 text-pine-800' : 'bg-paper-100 text-ink-soft'}`}>{user.access?.active ? 'active' : user.plan_status}</span></p>
-            <p className="text-sm text-ink-soft mt-2">Plan ₹1,999/year (or ₹249/month) · Pro with the voice assistant ₹3,499/year (or ₹399/month) · Student ₹799/year with a college email. Prices include GST; 30-day money-back guarantee.</p>
+            <p className="text-sm text-ink-soft mt-2">Plan ₹2,268/year (₹189/month) or ₹299/month · Pro with the voice assistant ₹4,200/year (₹350/month) or ₹499/month · Student ₹799/year with a college email. Prices include GST; 30-day money-back guarantee.</p>
             <Link href="/plans" className="btn-primary inline-flex mt-4">See plans and usage</Link>
             {user.plan_status === 'active' && (
               <button onClick={async () => { const r = await post('/billing/cancel'); flash(r.message); load(); }} className="mt-4 text-xs text-ink-faint underline">

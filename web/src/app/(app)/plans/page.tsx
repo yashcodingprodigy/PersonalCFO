@@ -88,7 +88,7 @@ function Plans() {
 
   if (!data) return <PageSkeleton />;
   const plans: any[] = data.plans || [];
-  const prices: Partial<Record<PlanKey, LivePrice>> = Object.fromEntries(plans.map((p) => [p.key, { monthly: p.monthly_price, annual: p.annual_price, listMonthly: p.list_monthly, listAnnual: p.list_annual }]));
+  const prices: Partial<Record<PlanKey, LivePrice>> = Object.fromEntries(plans.map((p) => [p.key, { monthly: p.monthly_price, annual: p.annual_price, listMonthly: p.list_monthly, listAnnual: p.list_annual, launchRegularMonthly: p.launch_regular_monthly ?? null }]));
   const subPlan: PlanKey | null = sub?.subscription?.status === 'active' ? sub.subscription.plan : null;
   const studentVerified = !!data.student?.verified;
   const usage = data.usage;

@@ -8,17 +8,26 @@ import { segmentPush } from '../src/services/segment';
 let passed = 0, failed = 0;
 const check = (n: string, f: () => void) => { try { f(); passed++; console.log(`  ✓ ${n}`); } catch (e: any) { failed++; console.log(`  ✗ ${n}\n      ${e.message}`); } };
 
-console.log('\nPRICING v2 (D-80)');
-check('prices: Plan ₹249/₹1,999 · Pro ₹399/₹3,499 · Student ₹100/₹799 (paise, GST-incl.)', () => {
-  assert.deepStrictEqual([PLANS.plan.monthly, PLANS.plan.annual], [24900, 199900]);
-  assert.deepStrictEqual([PLANS.pro.monthly, PLANS.pro.annual], [39900, 349900]);
+console.log('\nPRICING v3 (D-97)');
+check('prices (D-97): Plan ₹299/₹2,268 · Pro ₹499/₹4,200 · Student ₹100/₹799 (paise, GST-incl.)', () => {
+  assert.deepStrictEqual([PLANS.plan.monthly, PLANS.plan.annual], [29900, 226800]);
+  assert.deepStrictEqual([PLANS.pro.monthly, PLANS.pro.annual], [49900, 420000]);
   assert.deepStrictEqual([PLANS.student.monthly, PLANS.student.annual], [10000, 79900]);
+  assert.strictEqual(PLANS.plan.annual / 12, 18900);                       // ₹189 a month billed yearly
+  assert.strictEqual(PLANS.pro.annual / 12, 35000);                        // ₹350 a month billed yearly
 });
-check('decoy: yearly Plan saves ~4 months vs paying monthly', () => {
-  const saving = PLANS.plan.monthly * 12 - PLANS.plan.annual;            // ₹989
-  assert.strictEqual(saving, 98900);
-  assert.ok(saving / PLANS.plan.monthly >= 3.9);                         // ≈ 4 months free
-  assert.ok(PLANS.pro.annual > PLANS.plan.annual * 1.5);                 // Pro sits well above as the anchor
+check('launch reference price is above the real price, Plan monthly only', () => {
+  assert.strictEqual(PLANS.plan.launchRegularMonthly, 35000);
+  assert.ok((PLANS.plan.launchRegularMonthly as number) > PLANS.plan.monthly);
+  assert.strictEqual(PLANS.pro.launchRegularMonthly, null);
+  assert.strictEqual(PLANS.student.launchRegularMonthly, null);
+});
+check('decoy: yearly Plan saves ~37% (about 4 months’ worth) vs paying monthly', () => {
+  const saving = PLANS.plan.monthly * 12 - PLANS.plan.annual;            // ₹1,320
+  assert.strictEqual(saving, 132000);
+  assert.ok(saving / PLANS.plan.monthly >= 4);
+  assert.strictEqual(Math.round(saving / (PLANS.plan.monthly * 12) * 100), 37);
+  assert.ok(PLANS.pro.annual > PLANS.plan.annual * 1.5);                 // Pro sits well above as the premium plan
 });
 check('only Pro has voice; Plan/Student have no voice replies', () => {
   assert.strictEqual(PLANS.pro.voice, true);

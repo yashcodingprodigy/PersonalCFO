@@ -162,7 +162,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
         </button>
         <span className="relative w-36 h-36 rounded-full pw-orb opacity-60" />
         <h2 className="mt-8 font-display text-3xl text-center">{lang === 'hi' ? 'Neo से बात करना Pro में मिलता है' : 'Talking to Neo is a Pro feature'}</h2>
-        <p className="mt-3 text-white/70 text-center max-w-md">{lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹3,499/साल।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹3,499/year (or ₹399/month).'}</p>
+        <p className="mt-3 text-white/70 text-center max-w-md">{lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹4,200/साल (₹350/महीना)।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹4,200/year (₹350/month) or ₹499/month.'}</p>
         <div className="mt-8 flex flex-wrap gap-3 justify-center">
           <a href="/plans" className="rounded-full bg-mint-500 text-pine-950 px-6 py-3 text-sm font-bold hover:bg-mint-400">{lang === 'hi' ? 'Pro देखें' : 'See Pro'}</a>
           <button onClick={onSwitchToChat} className="rounded-full bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">{lang === 'hi' ? 'टाइप करके पूछें' : 'Type to Neo instead'}</button>

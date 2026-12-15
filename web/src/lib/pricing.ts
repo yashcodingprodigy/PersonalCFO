@@ -1,4 +1,4 @@
-// Pricing v2 (D-80) — one place for plan copy, shared by the landing page and the in-app Plans page.
+// Pricing v3 (D-97; layout from D-80/D-95) — one place for plan copy, shared by the landing page and the in-app Plans page.
 // Prices mirror server/src/config.ts PLANS (paise, GST-inclusive). The Plans page uses the live prices from
 // /billing/plans (employer discounts applied); the landing page uses these list prices.
 //
@@ -11,22 +11,22 @@ export type PlanKey = 'plan' | 'pro' | 'student';
 export type Cycle = 'monthly' | 'annual';
 export type Lang = 'en' | 'hi';
 
-export const LIST_PRICES: Record<PlanKey, { monthly: number; annual: number }> = {
-  plan: { monthly: 24900, annual: 199900 },
-  pro: { monthly: 39900, annual: 349900 },
+export const LIST_PRICES: Record<PlanKey, { monthly: number; annual: number; launchRegularMonthly?: number | null }> = {
+  plan: { monthly: 29900, annual: 226800, launchRegularMonthly: 35000 },   // ₹299/mo (launch price, regular ₹350) · ₹189/mo billed yearly
+  pro: { monthly: 49900, annual: 420000 },                                 // ₹499/mo · ₹350/mo billed yearly
   student: { monthly: 10000, annual: 79900 },
 };
 
 export const GUARANTEE_DAYS = 30;
 
-/** How many months of the monthly price the yearly saving is worth (₹989 ÷ ₹249 = 3.97 → "about 4 months' worth").
+/** How many months of the monthly price the yearly saving is worth (₹1,320 ÷ ₹299 = 4.4 → "about 4 months' worth").
  *  Never call this "free months": yearly is charged up front for all 12 months (D-95). */
 export const savingPct = (p: { monthly: number; annual: number }) => Math.round(((p.monthly * 12 - p.annual) / (p.monthly * 12)) * 100);
 export const freeMonths = (p: { monthly: number; annual: number }) => Math.round((p.monthly * 12 - p.annual) / p.monthly);
 export const yearlySaving = (p: { monthly: number; annual: number }) => p.monthly * 12 - p.annual;
 export const perMonth = (annual: number) => Math.round(annual / 12 / 100) * 100;
 
-interface Copy { name: string; tag: string; feats: string[]; missing?: string[] }
+interface Copy { name: string; tag: string; feats: string[]; missing?: string[]; plus?: string[] }
 export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
   en: {
     plan: {
@@ -49,12 +49,18 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
     },
     pro: {
       name: 'Pro', tag: 'Talk to Neo like a money friend on call',
+      plus: [
+        'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month)',
+        'Unlimited Ask Neo chat (fair use) — Plan stops at 60',
+        '100 AI document reads a month — 5× Plan',
+        'Priority support, first reply within 2 hours',
+      ],
       feats: [
-        'Everything in Plan',
-        'Voice assistant in English & हिंदी (up to 200 voice replies a month)',
-        'Ask Neo by chat: unlimited (fair use)',
-        '100 AI document reads a month',
-        'Priority support',
+        'Unlimited dreams, each with a date, a monthly amount and a save + loan plan',
+        'Your tax in plain words · both regimes · ITR pack for your CA',
+        'Insurance check · policy vault with renewal alerts',
+        'Investing guidance by fund category · portfolio X-ray',
+        'Weekly check-in, Money Quest and smart alerts',
       ],
     },
     student: {
@@ -98,12 +104,18 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
     },
     pro: {
       name: 'Pro', tag: 'Neo से बात कीजिए, जैसे कोई पैसों वाला दोस्त',
+      plus: [
+        'वॉइस असिस्टेंट — English और हिंदी में Neo से बोलकर बात (हर महीने 200 वॉइस जवाब)',
+        'चैट में असीमित सवाल (फ़ेयर यूज़) — Plan में 60 तक',
+        'हर महीने 100 AI डॉक्यूमेंट रीड — Plan से 5 गुना',
+        'प्रायोरिटी सपोर्ट, 2 घंटे में पहला जवाब',
+      ],
       feats: [
-        'Plan की सारी सुविधाएँ',
-        'English और हिंदी में वॉइस असिस्टेंट (हर महीने 200 वॉइस जवाब तक)',
-        'चैट में Neo से असीमित सवाल (फ़ेयर यूज़)',
-        'हर महीने 100 AI डॉक्यूमेंट रीड',
-        'प्रायोरिटी सपोर्ट',
+        'असीमित सपने — हर एक की तारीख़, मासिक रक़म और बचत + लोन प्लान',
+        'आपका टैक्स आसान भाषा में · दोनों रिजीम · CA के लिए ITR पैक',
+        'इंश्योरेंस चेक · पॉलिसी वॉल्ट और रिन्यूअल अलर्ट',
+        'फ़ंड कैटेगरी के हिसाब से निवेश गाइडेंस · पोर्टफ़ोलियो X-ray',
+        'वीकली चेक-इन, मनी क्वेस्ट और स्मार्ट अलर्ट',
       ],
     },
     student: {
@@ -135,7 +147,9 @@ export const UI: Record<Lang, Record<string, string>> = {
     saveChip: 'You save {save} a year',
     yearlyExplain: 'Charged {annual} up front for all 12 months. Paying monthly would cost {twelve} ({monthly} × 12), so you save {save} — about {n} months’ worth. Nothing is free; it’s a lower price for paying once.',
     switchYearly: 'Pay yearly: {annual} for 12 months instead of {twelve} — save {save} (about {n} months’ worth)',
-    notIncluded: 'Not included', compare: 'Compare', compareTitle: 'Plan vs Pro', compareSub: 'Same NeoDreams. Pro adds voice and more AI.',
+    notIncluded: 'Not included', proOnlyHead: 'Only in Pro', alsoHead: 'Also included', premium: 'Premium',
+    launchPrice: 'Launch price', regularAfter: 'Regular price {regular}/month after the launch offer',
+    compare: 'Compare', compareTitle: 'Plan vs Pro', compareSub: 'Same NeoDreams. Pro adds voice and more AI.',
     onlyDiff: 'Show only differences', feature: 'What you get', proOnly: 'Pro only', more: '{x}× more', same: 'Same in both',
     diffLine: 'Pro costs {diff} more a year ({perMonth} a month) for the voice assistant and more AI.',
     choose: 'Choose {name}', close: 'Close',
@@ -151,7 +165,9 @@ export const UI: Record<Lang, Record<string, string>> = {
     saveChip: 'साल में {save} की बचत',
     yearlyExplain: 'पूरे 12 महीनों के लिए {annual} एक बार में लिए जाते हैं। हर महीने देने पर {twelve} ({monthly} × 12) लगते, यानी आप {save} बचाते हैं — लगभग {n} महीनों के बराबर। कुछ भी मुफ़्त नहीं; एक बार देने पर क़ीमत कम है।',
     switchYearly: 'सालाना लें: {twelve} की जगह 12 महीनों के {annual} — {save} बचत (लगभग {n} महीनों के बराबर)',
-    notIncluded: 'शामिल नहीं', compare: 'तुलना करें', compareTitle: 'Plan बनाम Pro', compareSub: 'वही NeoDreams। Pro में वॉइस और ज़्यादा AI।',
+    notIncluded: 'शामिल नहीं', proOnlyHead: 'सिर्फ़ Pro में', alsoHead: 'साथ में यह भी', premium: 'प्रीमियम',
+    launchPrice: 'लॉन्च क़ीमत', regularAfter: 'लॉन्च ऑफ़र के बाद रेगुलर क़ीमत {regular}/महीना',
+    compare: 'तुलना करें', compareTitle: 'Plan बनाम Pro', compareSub: 'वही NeoDreams। Pro में वॉइस और ज़्यादा AI।',
     onlyDiff: 'सिर्फ़ फ़र्क़ दिखाएँ', feature: 'आपको क्या मिलता है', proOnly: 'सिर्फ़ Pro', more: '{x}× ज़्यादा', same: 'दोनों में एक जैसा',
     diffLine: 'वॉइस असिस्टेंट और ज़्यादा AI के लिए Pro साल में {diff} ({perMonth} महीना) ज़्यादा है।',
     choose: '{name} चुनें', close: 'बंद करें',

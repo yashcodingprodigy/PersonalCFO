@@ -377,3 +377,17 @@ p, li { text-wrap: pretty; }
 .nd-tour-glyph { animation: nd-tour-glyph .5s cubic-bezier(.32,.72,0,1) both; }
 @keyframes nd-tour-glyph { 0% { transform: scale(.6) rotate(-12deg); } 60% { transform: scale(1.08) rotate(3deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .nd-tour-spot, .nd-tour-card, .nd-tour-pop, .nd-tour-rise, .nd-tour-glyph { animation: none !important; transition: none !important; } }
+
+/* D-97: Pro pricing card — warm gold with a light sheen sweeping across every few seconds */
+.pw-gold-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(155deg, #FFF8E6 0%, #FBE7B2 38%, #F2CF74 72%, #E8B94A 100%);
+  box-shadow: 0 24px 48px -22px rgba(154, 107, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.pw-gold-card::before {
+  content: ''; position: absolute; inset: -40% -60%; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%);
+  transform: translateX(-60%); animation: pw-gold-sheen 4.2s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes pw-gold-sheen { 0% { transform: translateX(-60%); } 45%, 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .pw-gold-card::before { animation: none; opacity: 0; } }

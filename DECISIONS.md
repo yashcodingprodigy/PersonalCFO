@@ -723,10 +723,53 @@ months. Paying monthly would cost ₹2,988 (₹249 × 12), so you save ₹989 �
 sub-line updated the same way. **Why:** users read "4 months free" as "not charged for 4 months" (misleading; also a CCPA
 dark-pattern risk), and the difference between Plan and Pro wasn't obvious enough to choose with confidence.
 
+### D-96 — Lean funding plan v3: ₹2 Cr pre-seed at ₹13 Cr cap + ₹7 Cr seed (10 Dec 2026)
+**Decision:** Ask **₹2 Cr on a post-money iSAFE (CCPS) at a ₹13 Cr cap** (≤15.4%), 20% discount, pro-rata right, no board
+seat; money moves only after incorporation + Razorpay live + 100 founding members paying + trademark filed. **Seed ₹7 Cr at ₹32 Cr
+pre-money, Jul 2028** (gates: RIA granted, 4,000+ paying, first renewals ≥40%, ~₹80 L ARR, 2 employer pilots). Total equity ₹9 Cr
+(v2 ₹14 Cr). Founders 62.4% after the seed. **Cuts:** founder ₹60k/month until the seed then ₹1.2L (any later change = board);
+founding engineer ₹18 LPA + 1-1.5% ESOP; other roles ₹3.6-14.4 LPA; engineering lead ₹27 LPA (m24) instead of a ₹42 LPA head;
+MacBook Air M4 ₹99,900 for builders, Windows ₹55k for others, interns own laptops; insurance arm (IRDAI subsidiary, ₹50L + ₹2.25L/mo)
+**removed** (commission, conflicts with D-76); brand ₹40k → ₹3.25L/mo; 20% paid desks in year 1 (MAHE IC); 4 trademark classes
+now; data/QA/finance roles moved to m34-36; 30 people by Mar 2032. **Harder assumptions:** first yearly renewal 42→55% and later
+renewals 65→72% (v2: 62→74%; RevenueCat 2025 all-app median ≈28%), monthly churn 9→7%, 60% yearly, paid CAC ₹1,300→1,700 ×
+paid share (blended ₹650→850), employer seats halved, AI cost index 1.00→0.55. **Base results:** 84,915 paying and ₹15.9 Cr ARR
+at Mar 2032; revenue FY31-32 ₹13 Cr; LTV/CAC 3.6x, payback 7 months; gross margin 53→72%; peak burn ₹29 L/mo; lowest cash ₹50 L
+(Jun 2028); OCF positive Sep 2031, EBITDA Feb 2032; deepest cumulative loss ₹10.3 Cr; default-alive test passes (+₹8 L if the
+seed slips 6 months with paid growth paused). Bear/Bull switch on Inputs (Bear ARR ₹10.3 Cr, needs the decided cut list; Bull
+₹22.4 Cr, OCF+ Aug 2030). Returns (illustrations): pre-seed 2.3x paper at seed, 4.2x at a 2032 exit (6x ARR), 10.9x at 2035.
+**Files:** `NeoDreams-Financial-Model-v3.xlsx` (21 sheets incl. Dashboard, KPIs, Funnel & GTM, Market TAM/SAM/SOM, Cap table,
+Returns, Scenarios, Comparables, Glossary; generator `finance/model_v3/`), `NeoDreams-Investor-Deck-v3.pptx` (42 slides), doc
+https://claude.ai/artifact/74SRgUtL1x1L81FsBoVxjH . **Why:** v2 asked for too much and assumed retention the data doesn't
+support; a smaller, gated round with a big step-up to the seed reads confident, not needy, and keeps founder control.
+
+### D-97 — Pricing v3 + model v3.1: higher prices, gold Pro card, earlier seed (15 Dec 2026)
+**Prices (GST-inclusive, live in `config.PLANS`):** Plan **₹299/month** (shown as ~~₹350~~ ₹299 "launch price", `launchRegularMonthly`)
+or **₹2,268/year = ₹189/month**; Pro **₹499/month** or **₹4,200/year = ₹350/month**; Student unchanged (₹100 / ₹799). Yearly now
+saves 37% on Plan (₹1,320) and 30% on Pro (₹1,788). **The struck ₹350 must stay a real price** we will charge after the launch
+offer (Consumer Protection Act / CCPA Dark Patterns Guidelines 2023 ban fake reference prices; D-73 had removed struck prices for
+this reason) — set `launchRegularMonthly` to null to drop it. **UI:** Pro is a gold "Premium" card with a sheen sweeping across
+(web `.pw-gold-card`, mobile `GoldCard` in `app/plans.tsx` with expo-linear-gradient; off with reduced motion); Pro lists "Only in
+Pro" (voice, unlimited chat, 100 reads, priority support) first, then "Also included" — no more "Everything in Plan", which made Plan
+look bigger. Compare pop-up's Pro column is gold too. **Model v3.1** (`NeoDreams-Financial-Model-v3.1.xlsx`, generator
+`finance/model_v3_1/`, "What changed" sheet): new prices with a 0.85 conversion effect (fewer buyers, paid CAC ÷ 0.85); 65% yearly;
+store fee 30% in a subscription's first year, 15% after (cautious — Google Play subs and Apple's Small Business Program are 15% from
+day 1); contingency 15% → 12% → 10% → 8% → 8% by stage (was flat 8%); 2030 list-price rise 5% (was 10%); Principal Officer month 3,
+RIA granted Nov 2027 (m8); **seed ₹7.5 Cr at ₹26 Cr pre in Mar 2028 (m12)** right after the licence and launch (~2,500 paying, ~₹57 L
+ARR, monthly-cohort retention; less data → lower price than v3's ₹32 Cr); pre-seed kept at **₹2 Cr / ₹13 Cr cap** (₹1.75 Cr would leave
+only ₹1.3 L if the seed slipped 6 months); seed hires pulled to months 13-33. **Base results:** 80,925 paying and ₹15.9 Cr ARR at Mar
+2032; revenue FY31-32 ₹13.1 Cr; gross margin 44% → 69%; blended CAC FY28-29 ₹906; LTV/CAC 3.7x; payback 7.2 months; peak burn ₹30.5 L;
+lowest cash before the seed ₹88.6 L; default-alive +₹26 L; deepest loss ₹11.9 Cr; OCF+ Nov 2031, EBITDA+ in FY32-33; founders 58.7%
+after the seed; pre-seed 1.8x paper at the seed, 4.0x (2032) / 10.2x (2035) at 6x ARR. Bear ARR ₹10.2 Cr (needs ~₹4.4 Cr of cuts),
+Bull ₹22.5 Cr (OCF+ Oct 2030). **Needs before going live:** new Razorpay plans at the new amounts → update
+`RAZORPAY_PLAN_PLAN_MONTHLY/_ANNUAL` and `RAZORPAY_PLAN_PRO_MONTHLY/_ANNUAL`. Investor deck/doc still show v3 numbers until rebuilt.
+
 ---
 
 ## E. Reversals / revisits log
 *(Add an entry here whenever a past decision is changed, with the date and reason.)*
+- **Dec 2026:** D-97 supersedes D-80's prices (Plan ₹249/₹1,999 → ₹299/₹2,268; Pro ₹399/₹3,499 → ₹499/₹4,200), brings back one struck reference price (Plan monthly ₹350 → ₹299, must be real — D-73's CCPA caution still applies), and moves D-96's seed from Jul 2028 (₹7 Cr @ ₹32 Cr pre) to Mar 2028 (₹7.5 Cr @ ₹26 Cr pre).
+- **Dec 2026:** D-96 supersedes D-90's funding numbers (₹3 Cr + ₹11 Cr, 54% founders) with a lean ₹2 Cr + ₹7 Cr plan; removes the optional insurance-arm subsidiary from the plan.
 - **Dec 2026:** D-95 replaces D-80's "4 months free" yearly label with "save 33% · charged once for 12 months".
 - **Dec 2026:** D-94 removes D-91's dog mascot — Neo is only the green orb.
 - **Dec 2026:** D-93 replaces the original first-run Walkthrough (7 web-only cards, key `neodreams_toured`) with the shared web + mobile tour.

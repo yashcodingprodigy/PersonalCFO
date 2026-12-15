@@ -224,8 +224,8 @@ async function main() {
   const seg = (await call('GET', '/user/me', nt)).data.segment;
   ok(seg?.segment === 'early' && seg.filing === 'self' && seg.dreamOrder[0] === 'trip', `segment wrong ${JSON.stringify(seg)}`);
   const plans = (await call('GET', '/billing/plans', nt)).data;
-  ok(plans.plans?.length === 3 && plans.plans.find((p: any) => p.key === 'plan').annual_price === 199900 && plans.recommended.plan === 'plan' && plans.recommended.cycle === 'annual', `plans wrong ${JSON.stringify(plans).slice(0, 200)}`);
-  ok(plans.plans.find((p: any) => p.key === 'plan').annual_saving === 98900 && plans.plans.find((p: any) => p.key === 'pro').voice === true && plans.guarantee_days === 30, 'plan details wrong');
+  ok(plans.plans?.length === 3 && plans.plans.find((p: any) => p.key === 'plan').annual_price === 226800 && plans.recommended.plan === 'plan' && plans.recommended.cycle === 'annual', `plans wrong ${JSON.stringify(plans).slice(0, 200)}`);
+  ok(plans.plans.find((p: any) => p.key === 'plan').annual_saving === 132000 && plans.plans.find((p: any) => p.key === 'pro').voice === true && plans.guarantee_days === 30, 'plan details wrong');
   ok((await call('POST', '/billing/subscribe', nt, { plan: 'student', cycle: 'annual' })).status === 403, 'student plan bought without verification');
   ok((await call('POST', '/billing/student-email/send', nt, { email: 'x@gmail.com' })).status === 400, 'gmail accepted as college email');
   if (CRON) {
@@ -246,7 +246,7 @@ async function main() {
     const v2 = await call('POST', '/billing/work-email/verify', dt, { email: 'me@discltd.in', otp: '424242' });
     ok(v2.status === 200 && v2.data.discount_pct === 25 && !v2.data.access.active, `discount verify wrong ${JSON.stringify(v2.data).slice(0, 200)}`);
     const dp = (await call('GET', '/billing/plans', dt)).data;
-    ok(dp.discount?.pct === 25 && dp.plans.find((p: any) => p.key === 'plan').annual_price === 149900 && dp.recommended.plan === 'plan', `discount prices wrong ${JSON.stringify(dp).slice(0, 220)}`);
+    ok(dp.discount?.pct === 25 && dp.plans.find((p: any) => p.key === 'plan').annual_price === 170100 && dp.recommended.plan === 'plan', `discount prices wrong ${JSON.stringify(dp).slice(0, 220)}`);
     const sub = await call('POST', '/billing/subscribe', dt, { plan: 'plan', cycle: 'annual' });
     ok(sub.status === 200 && sub.data.access?.active && sub.data.invoice_number, `subscribe failed ${JSON.stringify(sub.data).slice(0, 200)}`);
     ok((await call('GET', '/score', dt)).status === 200, 'subscribed user still paywalled');

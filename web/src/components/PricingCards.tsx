@@ -3,6 +3,8 @@
 // Pro | Plan ★ Most popular | Enterprise, yearly by default, Student behind a toggle. See lib/pricing.ts for why.
 // D-95: each card lists what it does NOT include; a "Compare" bridge joins Plan and Pro and opens a side-by-side pop-up;
 // yearly is explained as a lower price for paying once (never "free months").
+// D-97: Pro is a gold "premium" card with a sheen (.pw-gold-card); it lists what only Pro has first, then what's also
+// included — never "everything in Plan". Plan monthly can show a struck launch reference price (must be a real price).
 import { ReactNode, useEffect, useState } from 'react';
 import { inr } from '@/lib/format';
 import { BRAND } from '@/lib/brand';
@@ -11,7 +13,7 @@ import {
 } from '@/lib/pricing';
 import { Glyph, type GlyphName } from '@/components/Glyph';
 
-export interface LivePrice { monthly: number; annual: number; listMonthly?: number; listAnnual?: number }
+export interface LivePrice { monthly: number; annual: number; listMonthly?: number; listAnnual?: number; launchRegularMonthly?: number | null }
 
 export function PricingCards({
   lang = 'en', prices, cycle: cycleProp, onCycle, renderCta, studentSlot, studentOpen: studentOpenProp, current, showStudent = true,
@@ -41,24 +43,29 @@ export function PricingCards({
     return { annual: inr(p.annual), twelve: inr(p.monthly * 12), monthly: inr(p.monthly), save: inr(yearlySaving(p)), n: freeMonths(p) };
   };
 
-  const PriceBlock = ({ k, dark }: { k: PlanKey; dark?: boolean }) => {
+  const PriceBlock = ({ k, dark, gold }: { k: PlanKey; dark?: boolean; gold?: boolean }) => {
     const p = price(k);
     const list = cycle === 'annual' ? (p.listAnnual ?? p.annual) : (p.listMonthly ?? p.monthly);
     const now = cycle === 'annual' ? p.annual : p.monthly;
-    const sub = dark ? 'text-white/60' : 'text-ink-faint';
+    const sub = dark ? 'text-white/60' : gold ? 'text-[#6B4E12]' : 'text-ink-faint';
     const save = yearlySaving(p);
+    const regular = cycle === 'monthly' && now === list ? (p.launchRegularMonthly ?? LIST_PRICES[k].launchRegularMonthly ?? null) : null;
+    const showLaunch = !!regular && regular > now;
     return (
       <div className="mt-5">
-        <p className="flex items-baseline gap-1">
+        <p className="flex items-baseline gap-1.5 flex-wrap">
+          {showLaunch && <s className={`text-lg tabular-nums ${sub}`} aria-label={fill(t.regularAfter, { regular: inr(regular!) })}>{inr(regular!)}</s>}
           <span className="font-display text-4xl font-semibold tabular-nums">{inr(cycle === 'annual' ? perMonth(now) : now)}</span>
           <span className={`text-sm ${sub}`}>{t.perMonth}</span>
+          {showLaunch && <span className={`chip ${dark ? 'bg-mint-400 text-pine-950' : 'bg-mint-100 text-pine-800'}`}>{t.launchPrice}</span>}
         </p>
+        {showLaunch && <p className={`text-[11px] mt-1 ${sub}`}>{fill(t.regularAfter, { regular: inr(regular!) })}</p>}
         <p className={`text-xs mt-1 ${sub}`}>
           {cycle === 'annual' ? fill(t.billedYearly, { total: inr(now) }) : fill(t.billedMonthly, { total: inr(now * 12) })}
         </p>
         {now < list && <p className={`text-xs font-semibold mt-1 ${dark ? 'text-mint-300' : 'text-pine-700'}`}>Employee price (usual {inr(list)})</p>}
         {cycle === 'annual' && save > 0 && !dark && (
-          <span className="mt-2 inline-block chip bg-mint-100 text-pine-800" title={fill(t.yearlyExplain, yearlyVars(k))}>{fill(t.saveChip, { save: inr(save) })}</span>
+          <span className={`mt-2 inline-block chip ${gold ? 'bg-white/70 text-[#5A3E05]' : 'bg-mint-100 text-pine-800'}`} title={fill(t.yearlyExplain, yearlyVars(k))}>{fill(t.saveChip, { save: inr(save) })}</span>
         )}
       </div>
     );
@@ -68,6 +75,19 @@ export function PricingCards({
     <ul className={`mt-6 space-y-2.5 text-sm ${dark ? 'text-white/85' : 'text-ink-soft'}`}>
       {items.map((f) => <li key={f} className="flex gap-2"><span className="text-mint-400 font-bold">✓</span><span>{f}</span></li>)}
     </ul>
+  );
+  // Pro: what only Pro has (highlighted), then everything else it includes — so Pro's list is the longest, not "Plan + a bit".
+  const ProFeats = ({ plus, items }: { plus: string[]; items: string[] }) => (
+    <div className="mt-6">
+      <p className="text-[10.5px] font-extrabold uppercase tracking-[.16em] text-[#7A5410] flex items-center gap-1.5"><Glyph name="crown" size={14} /> {t.proOnlyHead}</p>
+      <ul className="mt-2 space-y-2 text-sm font-semibold text-[#3B2A06]">
+        {plus.map((f) => <li key={f} className="flex gap-2 rounded-xl bg-white/55 px-2.5 py-1.5"><span className="text-[#B7791F] font-black">★</span><span>{f}</span></li>)}
+      </ul>
+      <p className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[.16em] text-[#7A5410]/80">{t.alsoHead}</p>
+      <ul className="mt-2 space-y-2 text-sm text-[#4A3608]">
+        {items.map((f) => <li key={f} className="flex gap-2"><span className="text-[#B7791F] font-bold">✓</span><span>{f}</span></li>)}
+      </ul>
+    </div>
   );
   const Missing = ({ items, dark }: { items?: string[]; dark?: boolean }) => !items?.length ? null : (
     <div className={`mt-5 pt-4 border-t ${dark ? 'border-white/15' : 'border-paper-200'}`}>
@@ -94,11 +114,12 @@ export function PricingCards({
 
       <div className="relative grid md:grid-cols-3 gap-6 md:gap-10 items-stretch">
         {/* Pro — the premium anchor */}
-        <article className="card p-7 flex flex-col order-3 md:order-1">
-          <h3 className="text-lg font-bold">{copy.pro.name}{current === 'pro' && <span className="ml-2 chip bg-paper-100 text-pine-800">✓</span>}</h3>
-          <p className="text-xs text-ink-faint">{copy.pro.tag}</p>
-          <PriceBlock k="pro" />
-          <Feats items={copy.pro.feats} />
+        <article className="pw-gold-card rounded-3xl p-7 flex flex-col order-3 md:order-1 text-[#2B1E04] ring-1 ring-[#E8B94A]/70">
+          <span className="absolute top-4 right-5 chip bg-[#2B1E04] text-[#F6D77A] shadow"><Glyph name="crown" size={13} /> {t.premium}</span>
+          <h3 className="text-lg font-bold">{copy.pro.name}{current === 'pro' && <span className="ml-2 chip bg-white/70 text-[#5A3E05]">✓</span>}</h3>
+          <p className="text-xs text-[#6B4E12]">{copy.pro.tag}</p>
+          <PriceBlock k="pro" gold />
+          <ProFeats plus={copy.pro.plus || []} items={copy.pro.feats} />
           <Missing items={copy.pro.missing} />
           <div className="mt-auto pt-8">{renderCta('pro', cycle, false)}</div>
         </article>
@@ -257,9 +278,9 @@ function CompareModal({ lang, cycle, setCycle, price, current, renderCta, onClos
               <p className="text-sm font-bold">Plan <span className="text-[10px] font-semibold text-mint-300">★ {t.popular}</span></p>
               <p className="font-display text-xl tabular-nums">{inr(amt(plan))}<span className="text-[11px] text-white/60">/{cycle === 'annual' ? (lang === 'hi' ? 'साल' : 'yr') : (lang === 'hi' ? 'माह' : 'mo')}</span></p>
             </div>
-            <div className="rounded-2xl p-3 bg-paper-50 border border-paper-200">
-              <p className="text-sm font-bold">Pro</p>
-              <p className="font-display text-xl tabular-nums">{inr(amt(pro))}<span className="text-[11px] text-ink-faint">/{cycle === 'annual' ? (lang === 'hi' ? 'साल' : 'yr') : (lang === 'hi' ? 'माह' : 'mo')}</span></p>
+            <div className="pw-gold-card rounded-2xl p-3 text-[#2B1E04]">
+              <p className="text-sm font-bold">Pro <span className="text-[10px] font-semibold text-[#7A5410]">{t.premium}</span></p>
+              <p className="font-display text-xl tabular-nums">{inr(amt(pro))}<span className="text-[11px] text-[#6B4E12]">/{cycle === 'annual' ? (lang === 'hi' ? 'साल' : 'yr') : (lang === 'hi' ? 'माह' : 'mo')}</span></p>
             </div>
           </div>
 
@@ -276,7 +297,7 @@ function CompareModal({ lang, cycle, setCycle, price, current, renderCta, onClos
                   </div>
                 </div>
                 <div className={`text-[13px] rounded-xl px-2.5 py-2 ${r.diff !== 'same' ? 'bg-paper-50' : ''}`}>{cell(r.plan, false)}</div>
-                <div className={`text-[13px] rounded-xl px-2.5 py-2 ${r.diff !== 'same' ? 'bg-mint-100/60 ring-1 ring-mint-400/40' : ''}`}>{cell(r.pro, r.diff !== 'same')}</div>
+                <div className={`text-[13px] rounded-xl px-2.5 py-2 ${r.diff !== 'same' ? 'bg-[#FBE7B2]/70 ring-1 ring-[#E8B94A]/60' : ''}`}>{cell(r.pro, r.diff !== 'same')}</div>
               </div>
             ))}
           </div>

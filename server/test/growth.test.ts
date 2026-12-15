@@ -90,7 +90,7 @@ check('access: demo, subscription, cancelled-but-paid, sponsored seat, none', ()
   assert.strictEqual(decideAccess({ plan_status: 'trial' }, now).active, false);
 });
 check('employer discount pricing and work-email rules', () => {
-  assert.strictEqual(priceFor('plan', 'annual'), 199900);
+  assert.strictEqual(priceFor('plan', 'annual'), 226800);
   assert.strictEqual(priceFor('student', 'annual', 25), 59900);   // ₹799 × 0.75 = ₹599.25 → ₹599
   assert.strictEqual(priceFor('pro', 'monthly', 100), 0);
   assert.strictEqual(workDomain('Riya@Acme.co.in'), 'acme.co.in');
