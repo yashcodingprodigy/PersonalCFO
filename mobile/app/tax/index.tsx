@@ -2,18 +2,19 @@
 // ways to reduce tax, deduction tracker, calendar, and terms. Prepare & self-file; works alongside your CA.
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useApi } from '@/lib/hooks';
 import { groupIN, inr, prettyDate } from '@/lib/format';
 import { shareText, openProtectedFile } from '@/lib/files';
 import { post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { C, FONT, R, SP } from '@/lib/theme';
-import { Bar, Bullets, Button, Card, Chip, Disclaimer, Disclosure, ErrorBox, Label, Loading, Num, Screen, Small, Soft, Tiny, Txt, H3 } from '@/components/ui';
+import { ItrDocPrep } from '@/components/ItrDocPrep';
+import { Bar, Bullets, Button, Card, Chip, Disclaimer, Disclosure, ErrorBox, Label, Loading, Num, Row, Screen, Small, Soft, Tiny, Txt, H3 } from '@/components/ui';
 
 const TABS = [
   { id: 'story', label: 'Your tax' }, { id: 'computation', label: 'For your CA' }, { id: 'regime', label: 'Old vs new' }, { id: 'copilot', label: 'Plan ahead' },
-  { id: 'reduce', label: 'Reduce tax' }, { id: 'deductions', label: 'Deductions' }, { id: 'calendar', label: 'Calendar' }, { id: 'terms', label: 'Terms' },
+  { id: 'reduce', label: 'Reduce tax' }, { id: 'deductions', label: 'Deductions' }, { id: 'file', label: 'File my ITR' }, { id: 'calendar', label: 'Calendar' }, { id: 'terms', label: 'Learn' },
 ];
 const R_ = (v: number) => `₹${groupIN((v || 0) / 100)}`;
 const Line = ({ k, v, bold, color }: { k: string; v: string; bold?: boolean; color?: string }) => (
@@ -28,7 +29,8 @@ export default function Tax() {
   const tax = useApi<any>('/tax');
   const full = useApi<any>('/tax/full');
   const story = useApi<any>('/tax/story');
-  const [tab, setTab] = useState('story');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState(TABS.some((x) => x.id === params.tab) ? String(params.tab) : 'story');
   const t = tax.data;
   if (tax.loading && !t) return <Screen><Loading /></Screen>;
   if (!t) return <Screen><ErrorBox message={tax.error || 'Could not load'} onRetry={tax.reload} /></Screen>;
@@ -95,6 +97,18 @@ export default function Tax() {
           ); })}
         </Card>}
 
+        {tab === 'file' && <View style={{ gap: 12, marginTop: SP.md }}>
+          {(() => {
+            // Both paths always shown; we push one by segment (D-73): 31+ → CA, under 31 → file yourself.
+            const self = <Card key="self" onPress={() => router.push('/tax/file')} style={me?.segment?.filing !== 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing !== 'ca' && <Chip label="Recommended for you" />}<H3>File your ITR yourself →</H3><Small>Step-by-step guide for the government portal, using your computed numbers.</Small></Card>;
+            const ca = <Card key="ca" onPress={() => router.push('/ca')} style={me?.segment?.filing === 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing === 'ca' && <Chip label="Recommended for you" />}<H3>Hand it to your CA →</H3><Small>Connect your own CA and share documents securely.</Small></Card>;
+            return me?.segment?.filing === 'ca' ? [ca, self] : [self, ca];
+          })()}
+          <H3 style={{ marginTop: SP.sm }}>Gather your documents</H3>
+          <ItrDocPrep />
+          <PackButtons caLinkId={story.data?.caLinkId || null} />
+        </View>}
+
         {tab === 'calendar' && <Card style={{ marginTop: SP.md }}>
           {(t.calendar || []).map((e: any, i: number) => (
             <View key={e.month} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.paper100 }}>
@@ -105,12 +119,12 @@ export default function Tax() {
         </Card>}
 
         {tab === 'terms' && rp && <View style={{ gap: 12, marginTop: SP.md }}>
-          {(() => {
-            // Both paths always shown; we push one by segment (D-73): 31+ → CA, under 31 → file yourself.
-            const self = <Card key="self" onPress={() => router.push('/tax/file')} style={me?.segment?.filing !== 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing !== 'ca' && <Chip label="Recommended for you" />}<H3>File your ITR yourself →</H3><Small>Step-by-step guide for the government portal, using your computed numbers.</Small></Card>;
-            const ca = <Card key="ca" onPress={() => router.push('/ca')} style={me?.segment?.filing === 'ca' ? { borderWidth: 2, borderColor: C.pine700 } : undefined}>{me?.segment?.filing === 'ca' && <Chip label="Recommended for you" />}<H3>Hand it to your CA →</H3><Small>Connect your own CA and share documents securely.</Small></Card>;
-            return me?.segment?.filing === 'ca' ? [ca, self] : [self, ca];
-          })()}
+          <Card style={{ paddingVertical: 4 }}>
+            <Label style={{ marginTop: 10 }}>Make a document</Label>
+            <Row icon="receipt-outline" color={C.amber} title="Rent receipts" subtitle="A year of HRA receipts as a PDF" onPress={() => router.push('/rent-receipts')} />
+            <Row icon="heart-outline" color={C.berry} title="80G donation receipt" subtitle="Proof for your donation deduction" onPress={() => router.push('/donation-receipts')} />
+            <Row icon="document-outline" color={C.pine700} title="Net worth statement" subtitle="For a visa, loan or your CA" onPress={() => router.push('/networth-statement')} last />
+          </Card>
           {rp.checklist?.length > 0 && <Card><Label>Documents to keep ready</Label><View style={{ marginTop: 8 }}><Bullets items={rp.checklist} /></View></Card>}
           {rp.glossary?.length > 0 && <Card style={{ gap: 10 }}><Label>Glossary</Label>{rp.glossary.map((g: any, i: number) => <View key={i}><Txt style={{ fontWeight: '700', fontSize: 14 }}>{g.term}</Txt><Small>{g.meaning}</Small></View>)}</Card>}
         </View>}
@@ -239,6 +253,9 @@ function Story({ s, goto }: { s: any; goto: (t: string) => void }) {
   const earned = Math.max(1, s.steps.find((x: any) => x.key === 'earned')?.amount || 1);
   const status = h.status === 'refund' ? `Refund · ${R_(h.refundOrPayable)}` : h.status === 'payable' ? `To pay · ${R_(-h.refundOrPayable)}` : h.status === 'no_tax' ? 'No tax due' : 'All settled';
   const rc = s.regimeCompare, maxR = Math.max(1, rc.oldTax, rc.newTax);
+  const confDots = s.confidence.level === 'verified' ? 3 : s.confidence.level === 'partly_verified' ? 2 : 1;
+  const bands = (s.slabs || []).filter((b: any) => b.taxedAmount > 0);
+  const maxBand = Math.max(1, ...bands.map((b: any) => b.taxedAmount));
   return (
     <View style={{ gap: 12, marginTop: SP.md }}>
       <Card tone="dark">
@@ -256,8 +273,14 @@ function Story({ s, goto }: { s: any; goto: (t: string) => void }) {
       </Card>
       <Card>
         <Label>How sure is this?</Label>
-        <Small style={{ marginTop: 4 }}>{s.confidence.sentence}</Small>
-        {s.confidence.missingDocs.length > 0 && <Button small kind="secondary" title={`Add ${s.confidence.missingDocs[0].label}`} onPress={() => router.push('/records')} style={{ marginTop: 8 }} />}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+          {[1, 2, 3].map((d) => <View key={d} style={{ height: 8, width: 34, borderRadius: 4, backgroundColor: d <= confDots ? C.pine700 : C.paper200 }} />)}
+          <Txt style={{ fontWeight: '700', fontSize: 14, marginLeft: 6 }}>{s.confidence.level === 'verified' ? 'Verified' : s.confidence.level === 'partly_verified' ? 'Partly verified' : 'Estimate'}</Txt>
+        </View>
+        <Small style={{ marginTop: 8 }}>{s.confidence.sentence}</Small>
+        {s.confidence.missingDocs.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+          {s.confidence.missingDocs.map((m: any) => <Chip key={m.type} label={`+ ${m.label}`} bg={C.paper100} color={C.ink} onPress={() => router.push('/records')} />)}
+        </View>}
       </Card>
       <Card>
         <H3>From your income to your tax</H3>
@@ -269,6 +292,19 @@ function Story({ s, goto }: { s: any; goto: (t: string) => void }) {
             {open === x.key && <Tiny style={{ marginTop: 4 }}>{x.explain}</Tiny>}
           </Pressable>
         ))}
+      </Card>
+      <Card>
+        <H3>Where your tax comes from</H3>
+        <Tiny style={{ marginBottom: 6 }}>Each slice of your income is taxed at its own rate — only the top slices pay the higher rates.</Tiny>
+        {bands.length ? bands.map((b: any, k: number) => (
+          <View key={k} style={{ marginTop: 8 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+              <Small noTr style={{ flex: 1 }} numberOfLines={1}>{`${R_(b.from)} – ${b.to ? R_(b.to) : 'above'} · ${b.ratePct}%`}</Small>
+              <Num style={{ fontSize: 13, fontWeight: '700' }}>{R_(b.tax)}</Num>
+            </View>
+            <Bar value={b.taxedAmount / maxBand} height={6} color={b.ratePct === 0 ? C.mint400 : b.ratePct >= 20 ? C.pine900 : C.pine600} />
+          </View>
+        )) : <Small>No slab tax — your income sits inside the tax-free slice.</Small>}
       </Card>
       <Card>
         <H3>Old or new regime?</H3>

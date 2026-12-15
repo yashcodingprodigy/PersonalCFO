@@ -775,6 +775,28 @@ Click, Esc or "Skip" jumps to the end. Off with reduced motion, no dreams or no 
 `document.body` and back, so there is no second scene and no jump. **Why:** make the first look at the app feel alive and show,
 in one glance, that every dream is part of one plan.
 
+### D-99 — Mobile app at full parity with the website, and no web hand-offs (15 Dec 2026)
+**Decision:** Every user-facing web feature now has a native screen in `mobile/`, built with the native kit (no web views):
+- **Document makers** as PDFs via `expo-print` + share sheet (`src/lib/pdf.ts`): `app/rent-receipts.tsx` (a year of HRA receipts,
+  landlord PAN rule, revenue-stamp note), `app/donation-receipts.tsx` (80G, cash > ₹2,000 warning), `app/networth-statement.tsx`
+  (signed summary, "not audited"). Linked from More → "Make a document", Net worth and Tax → Learn.
+- **Tax:** Story adds "Where your tax comes from" (slabs), confidence dots + "+ missing doc" chips; new **File my ITR** tab =
+  self-file vs CA cards (segment-ordered) + `src/components/ItrDocPrep.tsx` (10 ITR documents: upload / fetch from vault / remove /
+  send to your CA, progress + cheer) + ITR pack; `?tab=` deep link; "Terms" tab renamed **Learn**.
+- **Insurance:** `src/components/PolicyHelp.tsx` (policy glossary + claim steps).
+- **Settings:** Loans & cards editor (home/car/education/personal loan + credit card → `PATCH /user/profile/liabilities`, recalcs
+  score), GST invoice list, Account Aggregator status + revoke, "What each plan includes", legal pages in-app.
+- **Reports:** goal health labels, deductions in use, "Spending this month".
+- **Legal:** `app/legal/[doc].tsx` renders the full Terms / Privacy / Disclosures natively from `src/lib/legalText.ts` (generated
+  from `web/src/app/legal/*` — regenerate when those change); `routes.ts` has no web-only pages left.
+- **Launch intro** (mobile port of D-98): `src/components/LaunchIntro.tsx` — full-screen orb with rings, dreams fly in, show their
+  name ~1 s, clip onto the rings with a gulp + light haptic, one fast spin, shrink into the Home hero; headline + stats pop with one
+  shine (`ShineOnce`). Once per app process, tap to skip, off with reduced motion; the first-run tour waits for it (`afterIntro`).
+- **Fit:** `Num` never wraps or clips (one line, shrinks to fit); `Chip` can be tappable.
+Still web-only on purpose: the CA portal (a desk tool for professionals) and buying/changing a plan (store rules, D-52).
+**Why:** the owner asked for the phone app to have everything the website has and to feel like a real app, not a cropped website.
+`expo-print` is a native module → a new dev/EAS build is needed.
+
 ---
 
 ## E. Reversals / revisits log

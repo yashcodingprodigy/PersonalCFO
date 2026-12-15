@@ -5,7 +5,11 @@ import { useApi } from '@/lib/hooks';
 import { inr, pct } from '@/lib/format';
 import { shareText } from '@/lib/files';
 import { C, FONT, SP } from '@/lib/theme';
+import { HBars } from '@/components/charts';
 import { Bar, Button, Card, Disclaimer, ErrorBox, Label, Loading, Num, Screen, Section, Small, Stat, Tiny, Txt } from '@/components/ui';
+
+const CAT: Record<string, string> = { food: 'Food & dining', groceries: 'Groceries', shopping: 'Shopping', transport: 'Transport', bills: 'Bills & utilities', rent: 'Rent', entertainment: 'Entertainment', health: 'Health', education: 'Education', travel: 'Travel', emi: 'EMIs', investment: 'Investments', transfer: 'Transfers', other: 'Other' };
+const HEALTH: Record<string, string> = { on_track: C.green, achieved: C.green, at_risk: C.amber };
 
 export default function Reports() {
   const { data: r, loading, error, reload, refreshing } = useApi<any>('/reports/current');
@@ -45,9 +49,18 @@ export default function Reports() {
         <Small noTr>{`${r.actions.completed_this_month} done · ${r.actions.open} open`}</Small>
         {(r.actions.top_priorities || []).map((a: any, i: number) => <Txt noTr key={i} style={{ fontSize: 14.5, marginTop: 6 }}>{`→ ${a.title}`}</Txt>)}
       </Card></Section>
-      <Section title="Tax"><Card><Small noTr>{`FY ${r.tax.fy} · ${r.tax.recommended_regime} regime saves ${inr(r.tax.savings_vs_other)}`}</Small><Small style={{ marginTop: 4 }}>{r.tax.reasoning}</Small></Card></Section>
+      <Section title="Tax"><Card><Small noTr>{`FY ${r.tax.fy} · ${r.tax.recommended_regime} regime saves ${inr(r.tax.savings_vs_other)}`}</Small><Small style={{ marginTop: 4 }}>{r.tax.reasoning}</Small>{r.tax.deductions?.used != null && <Small noTr style={{ marginTop: 4 }}>{`Deductions in use: ${inr(r.tax.deductions.used)}`}</Small>}</Card></Section>
       {r.goals?.length > 0 && <Section title="Goals"><Card style={{ gap: 10 }}>{r.goals.map((g: any, i: number) => (
-        <View key={i}><Txt noTr style={{ fontWeight: '600', fontSize: 14 }}>{g.name}</Txt>{g.math?.progressPct != null && <Bar value={g.math.progressPct / 100} />}</View>))}</Card></Section>}
+        <View key={i}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+            <Txt noTr style={{ fontWeight: '600', fontSize: 14, flex: 1 }} numberOfLines={1}>{g.name}</Txt>
+            {g.math?.health && <Txt noTr style={{ fontSize: 12, fontWeight: '700', textTransform: 'capitalize', color: HEALTH[g.math.health] || C.red }}>{String(g.math.health).replace('_', ' ')}</Txt>}
+          </View>
+          {g.math?.progressPct != null && <Bar value={g.math.progressPct / 100} />}
+        </View>))}</Card></Section>}
+      {r.spend_by_category?.length > 0 && <Section title="Spending this month"><Card>
+        <HBars rows={r.spend_by_category.map((x: any) => ({ label: CAT[x.category] || x.category, value: Number(x.total) }))} />
+      </Card></Section>}
       <Button title="Share this report" icon="share-outline" style={{ marginTop: SP.xl }} onPress={share} />
       <Disclaimer>{r.disclaimer}</Disclaimer>
     </Screen>

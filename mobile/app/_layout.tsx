@@ -67,6 +67,9 @@ function Gate() {
           <Stack.Screen name="plans" options={{ title: lang === 'hi' ? 'प्लान' : 'Plans' }} />
           <Stack.Screen name="rewards" options={{ title: lang === 'hi' ? 'इनाम' : 'Rewards' }} />
           <Stack.Screen name="settings" options={{ title: lang === 'hi' ? 'सेटिंग्स' : 'Settings' }} />
+          <Stack.Screen name="rent-receipts" options={{ title: lang === 'hi' ? 'किराया रसीद' : 'Rent receipts' }} />
+          <Stack.Screen name="donation-receipts" options={{ title: lang === 'hi' ? '80G रसीद' : '80G donation receipt' }} />
+          <Stack.Screen name="networth-statement" options={{ title: lang === 'hi' ? 'नेट वर्थ स्टेटमेंट' : 'Net worth statement' }} />
         </Stack.Protected>
         <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
       </Stack>

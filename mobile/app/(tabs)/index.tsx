@@ -1,7 +1,7 @@
 // Home — the money brain. Reads as a story: how your dreams are doing → your dreams →
 // where money goes → what I did while you were away + next moves → future you.
-import React, { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View, RefreshControl } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, TextInput, View, RefreshControl, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -15,6 +15,7 @@ import { C, FONT, R, SP } from '@/lib/theme';
 import { Card, H2, Icon, Label, Loading, Num, Orb, Section, Small, Soft, Stat, Tiny, Txt, ErrorBox, Disclaimer } from '@/components/ui';
 import { AwayFeed, DreamCard, FutureYou, MoneyFlow, NextMoves, ScoreCard } from '@/components/brain';
 import { CheckinCard } from '@/components/growth';
+import { LaunchIntro, ShineOnce, shouldPlayIntro } from '@/components/LaunchIntro';
 
 export default function Home() {
   const { t, lang } = useLang();
@@ -26,6 +27,22 @@ export default function Home() {
   const activity = useApi<any[]>(`/brain/activity?limit=8&lang=${lang}`);
   const aa = useApi<any>('/aa/status');
   const [afford, setAfford] = useState('');
+  const { width: W } = useWindowDimensions();
+  // Launch intro (D-99): once per app open; hero text + numbers pop in with one shine afterwards.
+  const [intro, setIntro] = useState(shouldPlayIntro);
+  const [shine, setShine] = useState(false);
+  const pop = useRef(new Animated.Value(intro ? 0 : 1)).current;
+  const popStats = useRef(new Animated.Value(intro ? 0 : 1)).current;
+  useEffect(() => {
+    if (intro) return;
+    if ((pop as any)._value === 1) return;
+    Animated.stagger(140, [
+      Animated.spring(pop, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
+      Animated.spring(popStats, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
+    ]).start();
+    setShine(true);
+  }, [intro]);
+  const popStyle = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] });
   const refreshing = brain.refreshing || score.refreshing;
   const reload = () => { brain.reload(); score.reload(); networth.reload(); activity.reload(); };
 
@@ -41,6 +58,8 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: C.paper }}>
       <StatusBar style="light" />
+      {intro && <LaunchIntro dreams={dreams.map((d) => ({ id: String(d.id), name: d.name, kind: d.kind }))} ready={!!b || !!brain.error}
+        skipLabel={lang === 'hi' ? 'छोड़ने के लिए टैप करें' : 'Tap to skip'} onDone={() => setIntro(false)} />}
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={C.mint500} />}>
         {/* HERO */}
         <View style={{ backgroundColor: C.pine950, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' }}>
@@ -53,9 +72,12 @@ export default function Home() {
               <View style={{ alignItems: 'center', marginVertical: 6 }}>
                 <Pressable onPress={openVoice} accessibilityRole="button" accessibilityLabel={t('home.tellDream')}><Orb size={130} /></Pressable>
               </View>
-              <Txt noTr style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>{t('home.hi')}{first ? `, ${first}` : ''}</Txt>
-              <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 30, lineHeight: 36, marginTop: 4 }}>{headline}</Txt>
-              <Txt noTr style={{ color: 'rgba(255,255,255,0.65)', fontSize: 15, lineHeight: 22, marginTop: 8 }}>{n ? t('home.working') : t('home.idle')}</Txt>
+              <Animated.View style={[popStyle(pop), { overflow: 'hidden' }]}>
+                <Txt noTr style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>{t('home.hi')}{first ? `, ${first}` : ''}</Txt>
+                <Txt noTr style={{ color: C.white, fontFamily: FONT.display, fontSize: 30, lineHeight: 36, marginTop: 4 }}>{headline}</Txt>
+                <Txt noTr style={{ color: 'rgba(255,255,255,0.65)', fontSize: 15, lineHeight: 22, marginTop: 8 }}>{n ? t('home.working') : t('home.idle')}</Txt>
+                <ShineOnce play={shine} width={W - SP.xl * 2} />
+              </Animated.View>
               <Pressable onPress={openVoice} accessibilityRole="button" style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.mint500, borderRadius: R.pill, paddingVertical: 10, paddingHorizontal: 16, alignSelf: 'flex-start' }}>
                 <Icon name="mic" size={20} color={C.pine950} /><Txt noTr style={{ fontWeight: '800', color: C.pine950 }}>{t('home.tellDream')}</Txt>
               </Pressable>
@@ -68,11 +90,11 @@ export default function Home() {
                   style={{ backgroundColor: C.white, borderRadius: R.pill, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Ask"><Icon name="arrow-forward" color={C.pine950} /></Pressable>
               </View>
               {b?.plan?.hasData && (
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 18 }}>
+                <Animated.View style={[popStyle(popStats), { flexDirection: 'row', gap: 8, marginTop: 18 }]}>
                   <Stat dark label={t('home.guiltFree')} value={inr(b.plan.joyBudget)} sub={t('home.perMonth')} />
                   <Stat dark label={t('home.setAside')} value={inr(b.plan.earmarkedTotal || 0)} />
                   <Stat dark label={t('home.safety')} value={inr(b.map?.liquid || 0)} />
-                </View>
+                </Animated.View>
               )}
             </View>
           </SafeAreaView>

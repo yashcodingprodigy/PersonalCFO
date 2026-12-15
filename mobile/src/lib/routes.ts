@@ -12,10 +12,12 @@ const MAP: Record<string, string> = {
   '/tax': '/tax', '/file': '/tax/file', '/file/self': '/tax/file',
   '/records': '/records', '/statement': '/statement', '/vault': '/vault',
   '/advisor': '/ca', '/ca': '/ca',
-  '/markets': '/markets', '/reports': '/reports', '/plans': '/plans', '/settings': '/settings',
+  '/markets': '/markets', '/reports': '/reports', '/plans': '/plans', '/settings': '/settings', '/rewards': '/rewards',
+  '/rent-receipts': '/rent-receipts', '/donation-receipts': '/donation-receipts', '/networth-statement': '/networth-statement',
+  '/legal/terms': '/legal/terms', '/legal/privacy': '/legal/privacy', '/legal/disclosures': '/legal/disclosures',
 };
-/** Pages that exist only on the web (printable documents) open in the in-app browser. */
-const WEB_ONLY = ['/rent-receipts', '/donation-receipts', '/networth-statement'];
+/** Pages that exist only on the web open in the in-app browser (none today — every page has a native screen). */
+const WEB_ONLY: string[] = [];
 
 export function nativeRoute(webPath: string): { route?: string; web?: string } {
   const [path, qs] = String(webPath || '/').split('?');

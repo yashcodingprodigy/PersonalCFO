@@ -28,6 +28,11 @@ const GROUPS: { title: string; items: { icon: IconName; title: string; sub: stri
     { icon: 'lock-closed-outline', title: 'Document vault', sub: 'Encrypted copies of what matters', to: '/vault', color: C.pine700 },
     { icon: 'people-outline', title: 'Your CA', sub: 'Share documents and chat with your own CA', to: '/ca', color: C.teal },
   ] },
+  { title: 'Make a document', items: [
+    { icon: 'receipt-outline', title: 'Rent receipts', sub: 'A year of HRA receipts as a PDF', to: '/rent-receipts', color: C.amber },
+    { icon: 'heart-outline', title: '80G donation receipt', sub: 'Proof for your donation deduction', to: '/donation-receipts', color: C.berry },
+    { icon: 'document-outline', title: 'Net worth statement', sub: 'A signed summary for a visa or loan', to: '/networth-statement', color: C.pine700 },
+  ] },
   { title: 'Account', items: [
     { icon: 'bar-chart-outline', title: 'Reports', sub: 'Your monthly money report', to: '/reports', color: C.ocean },
     { icon: 'star-outline', title: 'Plans', sub: 'What each plan includes', to: '/plans', color: C.gold },

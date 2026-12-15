@@ -8,6 +8,7 @@ import { ask, del, post } from '@/lib/api';
 import { inr, inrRange, prettyDate, rupeesToPaise, paiseToRupeesStr } from '@/lib/format';
 import { pickFile, parseOnServer, TYPES, openProtectedFile } from '@/lib/files';
 import { C, FONT, R, SP } from '@/lib/theme';
+import { PolicyHelp } from '@/components/PolicyHelp';
 import { Bullets, Button, Card, Chip, Disclaimer, Disclosure, ErrorBox, Input, Label, Loading, MoneyInput, Num, Ring, Screen, Section, Segmented, Select, Sheet, Small, Soft, Tiny, Txt, H3 } from '@/components/ui';
 
 const CATS = [
@@ -73,6 +74,7 @@ export default function Insurance() {
       )}
       {d.avoid?.length > 0 && <Section title="What to avoid"><Card style={{ borderLeftWidth: 4, borderLeftColor: C.amber }}><Bullets items={d.avoid} mark="✕" color={C.amber} /></Card></Section>}
       <Section title="Good to know"><Card><Bullets items={[...(d.term.notes || []), ...(d.health.notes || [])]} /></Card></Section>
+      <Section title="Policy help" sub="Plain-English words and how claims work"><PolicyHelp /></Section>
       <Disclaimer>{d.disclaimer || 'Educational guidance only. Not insurance advice.'}</Disclaimer>
     </Screen>
   );

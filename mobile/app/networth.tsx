@@ -106,7 +106,10 @@ export default function NetWorth() {
           <Label style={{ marginTop: 10 }}>Liabilities</Label>
           {d.liabilities.length ? d.liabilities.map((l: any, i: number) => <Row key={l.label} title={l.label} right={<Num style={{ fontWeight: '700', color: C.red }}>−{inr(l.value)}</Num>} last={i === d.liabilities.length - 1} />) : <Small style={{ paddingVertical: 10, color: C.green }}>Debt-free — nothing owed.</Small>}
         </Card>
-        <Button kind="ghost" title="Edit in Settings" onPress={() => router.push('/settings')} />
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <View style={{ flex: 1 }}><Button kind="secondary" small icon="document-outline" title="Statement PDF" onPress={() => router.push('/networth-statement')} /></View>
+          <View style={{ flex: 1 }}><Button kind="ghost" small title="Edit in Settings" onPress={() => router.push('/settings')} /></View>
+        </View>
       </Section>
 
       {monthSpend.length > 0 && (

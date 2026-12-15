@@ -12,6 +12,7 @@ import { C, FONT } from '@/lib/theme';
 import { useLang } from '@/lib/i18n';
 import { Txt, Tiny, Small, Orb } from '@/components/ui';
 import { Glyph, type GlyphName } from '@/components/Glyph';
+import { afterIntro } from './LaunchIntro';
 import { TOUR_INTRO, TOUR_KEY, TOUR_OUTRO, TOUR_STEPS, TOUR_UI, type TourStep } from '@/lib/tourSteps';
 
 const CONFETTI = require('../../assets/lottie/confetti.json');
@@ -35,7 +36,7 @@ export function FirstRunTour({ enabled, name }: { enabled: boolean; name?: strin
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    SecureStore.getItemAsync(TOUR_KEY).then((v) => { if (alive && !v) setTimeout(() => alive && setOpen(true), 900); }).catch(() => {});
+    SecureStore.getItemAsync(TOUR_KEY).then((v) => { if (alive && !v) afterIntro(() => { if (alive) setOpen(true); }); }).catch(() => {});
     const f = () => { setPage(0); setOpen(true); };
     listeners.add(f);
     return () => { alive = false; listeners.delete(f); };

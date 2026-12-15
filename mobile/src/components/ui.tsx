@@ -34,7 +34,8 @@ export const Soft = (p: TextProps & { children?: React.ReactNode; noTr?: boolean
 export const Small = (p: TextProps & { children?: React.ReactNode; noTr?: boolean }) => <Txt {...p} style={[T.small, p.style]} />;
 export const Tiny = (p: TextProps & { children?: React.ReactNode; noTr?: boolean }) => <Txt {...p} style={[T.tiny, p.style]} />;
 export const Label = (p: TextProps & { children?: React.ReactNode; noTr?: boolean }) => <Txt {...p} style={[T.label, p.style]} />;
-export const Num = ({ style, ...p }: TextProps & { children?: React.ReactNode }) => <Txt noTr {...p} style={[T.num, style]} />;
+/** Numbers never wrap or get cut off — big rupee figures shrink to fit narrow phones. */
+export const Num = ({ style, ...p }: TextProps & { children?: React.ReactNode }) => <Txt noTr numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55} {...p} style={[T.num, style]} />;
 
 /** Scrollable screen with pull-to-refresh and safe areas. Sub-pages get the native header from the Stack. */
 export function Screen({ children, onRefresh, refreshing = false, padded = true, edges, style, contentStyle, scroll = true, dark }: {
@@ -98,10 +99,11 @@ export function Button({ title, onPress, kind = 'primary', loading, disabled, ic
   );
 }
 
-export function Chip({ label, color = C.pine800, bg = C.mint100, style, noTr }: { label: string; color?: string; bg?: string; style?: StyleProp<ViewStyle>; noTr?: boolean }) {
-  return <View style={[{ backgroundColor: bg, borderRadius: R.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' }, style]}>
-    <Txt noTr={noTr} style={{ color, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{label}</Txt>
-  </View>;
+export function Chip({ label, color = C.pine800, bg = C.mint100, style, noTr, onPress }: { label: string; color?: string; bg?: string; style?: StyleProp<ViewStyle>; noTr?: boolean; onPress?: () => void }) {
+  const body = <Txt noTr={noTr} style={{ color, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{label}</Txt>;
+  const base: ViewStyle = { backgroundColor: bg, borderRadius: R.pill, paddingHorizontal: onPress ? 12 : 10, paddingVertical: onPress ? 7 : 4, alignSelf: 'flex-start' };
+  if (!onPress) return <View style={[base, style]}>{body}</View>;
+  return <Pressable onPress={onPress} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [base, style, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }]}>{body}</Pressable>;
 }
 
 export function Field({ label, hint, error, children }: { label?: string; hint?: string; error?: string; children: React.ReactNode }) {
