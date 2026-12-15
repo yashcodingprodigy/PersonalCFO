@@ -53,7 +53,7 @@ const PLANS = [
   ] },
 ];
 
-const GOLD = { ink: '#2B1E04', soft: '#6B4E12', star: '#B7791F', head: '#7A5410' };
+const GOLD = { ink: '#2B1E04', soft: '#3F2D06', star: '#5A3E05', head: '#3F2D06' };
 
 /** Gold "premium" card with a soft white sheen that sweeps across every few seconds (off when Reduce Motion is on). */
 function GoldCard({ children, selected }: { children: React.ReactNode; selected?: boolean }) {
@@ -75,8 +75,8 @@ function GoldCard({ children, selected }: { children: React.ReactNode; selected?
   const tx = x.interpolate({ inputRange: [0, 1], outputRange: [-w * 0.9, w * 1.2] });
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ borderRadius: 22, overflow: 'hidden', borderWidth: selected ? 2 : 1, borderColor: selected ? C.pine700 : '#E8B94A', shadowColor: '#9A6B12', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
-      <LinearGradient colors={['#FFF8E6', '#FBE7B2', '#F2CF74', '#E8B94A']} locations={[0, 0.38, 0.72, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 1 }} style={StyleSheet.absoluteFill} />
+      style={{ borderRadius: 22, overflow: 'hidden', borderWidth: selected ? 2 : 1, borderColor: selected ? C.pine700 : '#C2861F', shadowColor: '#9A6B12', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+      <LinearGradient colors={['#F7D774', '#EDBE4E', '#D9A030', '#C2861F']} locations={[0, 0.35, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 1 }} style={StyleSheet.absoluteFill} />
       {w > 0 && (
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -40, bottom: -40, width: w * 0.35, transform: [{ translateX: tx }, { rotate: '18deg' }] }}>
           <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
@@ -175,7 +175,7 @@ export default function Plans() {
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 6 }}>
           <View style={{ flex: 1.2 }} />
           <View style={{ flex: 1, backgroundColor: C.pine900, borderRadius: 12, padding: 8 }}><Txt noTr style={{ color: C.white, fontWeight: '800' }}>Plan</Txt></View>
-          <View style={{ flex: 1, backgroundColor: '#FBE7B2', borderWidth: 1, borderColor: '#E8B94A', borderRadius: 12, padding: 8 }}><Txt noTr style={{ fontWeight: '800', color: GOLD.ink }}>Pro · Premium</Txt></View>
+          <View style={{ flex: 1, backgroundColor: '#E8B449', borderWidth: 1, borderColor: '#C2861F', borderRadius: 12, padding: 8 }}><Txt noTr style={{ fontWeight: '800', color: GOLD.ink }}>Pro · Premium</Txt></View>
         </View>
         {COMPARE_ROWS.map((r, i) => {
           const cell = (v: any, strong: boolean) => v === false ? <Small style={{ color: C.inkFaint }}>✕ Not included</Small> : v === true ? <Txt style={{ color: C.pine800, fontWeight: '800' }}>✓</Txt> : <Small style={strong ? { fontWeight: '800', color: C.ink } : undefined}>{v.en}</Small>;
@@ -189,7 +189,7 @@ export default function Plans() {
                 </View>
               </View>
               <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? C.paper50 : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.plan, false)}</View>
-              <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? '#FBE7B2' : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.pro, r.diff !== 'same')}</View>
+              <View style={{ flex: 1, backgroundColor: r.diff !== 'same' ? '#F3D27A' : 'transparent', borderRadius: 10, padding: 6 }}>{cell(r.pro, r.diff !== 'same')}</View>
             </View>
           );
         })}

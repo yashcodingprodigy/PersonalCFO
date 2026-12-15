@@ -381,12 +381,12 @@ p, li { text-wrap: pretty; }
 /* D-97: Pro pricing card — warm gold with a light sheen sweeping across every few seconds */
 .pw-gold-card {
   position: relative; overflow: hidden; isolation: isolate;
-  background: linear-gradient(155deg, #FFF8E6 0%, #FBE7B2 38%, #F2CF74 72%, #E8B94A 100%);
-  box-shadow: 0 24px 48px -22px rgba(154, 107, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: linear-gradient(155deg, #F7D774 0%, #EDBE4E 35%, #D9A030 70%, #C2861F 100%);
+  box-shadow: 0 24px 48px -22px rgba(140, 92, 10, 0.65), inset 0 1px 0 rgba(255, 244, 200, 0.75);
 }
 .pw-gold-card::before {
   content: ''; position: absolute; inset: -40% -60%; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%);
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 250, 225, 0.65) 50%, transparent 58%);
   transform: translateX(-60%); animation: pw-gold-sheen 4.2s cubic-bezier(.4, 0, .2, 1) infinite;
 }
 @keyframes pw-gold-sheen { 0% { transform: translateX(-60%); } 45%, 100% { transform: translateX(60%); } }
