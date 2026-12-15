@@ -764,6 +764,17 @@ after the seed; pre-seed 1.8x paper at the seed, 4.0x (2032) / 10.2x (2035) at 6
 Bull ₹22.5 Cr (OCF+ Oct 2030). **Needs before going live:** new Razorpay plans at the new amounts → update
 `RAZORPAY_PLAN_PLAN_MONTHLY/_ANNUAL` and `RAZORPAY_PLAN_PRO_MONTHLY/_ANNUAL`. Investor deck/doc still show v3 numbers until rebuilt.
 
+### D-98 — Overview launch intro: the orb gathers your dreams (15 Dec 2026)
+**Decision:** Once per app-open (sessionStorage `neodreams_orb_intro`), after the welcome greeting lifts (`nd:splash-done`), the
+Overview's money brain plays full-screen: the orb spins alone with its rings, then each dream flies in, shows its name for ~1 s
+(stagger 1.25 s, shorter when there are more than 4 dreams), and clips onto its ring while the orbits keep turning; the core gives
+a quick "gulp" each time and the dream's progress arc fades in. Then the orb spins once and the stage shrinks into the hero slot,
+the backdrop fades, and the hero copy pops in — headline with one shine, the three numbers counting up with one shine each.
+Click, Esc or "Skip" jumps to the end. Off with reduced motion, no dreams or no WebGL (the page shows as before). Built inside
+`components/overview/BrainScene.tsx` (`intro`, `onIntroDone`): the same WebGL canvas is moved into a fixed stage in
+`document.body` and back, so there is no second scene and no jump. **Why:** make the first look at the app feel alive and show,
+in one glance, that every dream is part of one plan.
+
 ---
 
 ## E. Reversals / revisits log

@@ -8,7 +8,7 @@
 //   5. Future you (growth projection) and the numbers behind it
 // Nothing here needs manual upkeep: it refreshes whenever data or the assistant changes something.
 
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { swr, patch, post } from '@/lib/api';
@@ -20,6 +20,7 @@ import { CheckinCard } from '@/components/CheckinCard';
 import { ScoreGauge } from '@/components/ScoreGauge';
 import { DreamCard, MoneyFlow, AwayFeed, Reveal, Tilt, CountUp } from '@/components/overview/parts';
 import { markOverviewReady } from '@/components/WelcomeSplash';
+import { introAlreadyPlayed } from '@/components/overview/BrainScene';
 
 // Start fetching the 3D chunk straight away (in parallel with the data) so it's ready when the greeting lifts.
 const loadBrainScene = () => import('@/components/overview/BrainScene');
@@ -40,6 +41,11 @@ export default function Dashboard() {
   const [pulse, setPulse] = useState(0);
   const [afford, setAfford] = useState('');
   const [err, setErr] = useState('');
+  // Launch intro (once per app-open): the orb gathers the dreams full-screen, then settles into the hero.
+  // Until it's done the hero copy stays hidden; then it pops in and the numbers count up with one shine.
+  const [intro] = useState(() => typeof window !== 'undefined' && !introAlreadyPlayed() && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const [hero, setHero] = useState<'hidden' | 'reveal' | 'plain'>(intro ? 'hidden' : 'plain');
+  const onIntroDone = useCallback((played: boolean) => setHero((h) => (h === 'hidden' ? (played ? 'reveal' : 'plain') : h)), []);
 
   const load = useCallback(async () => {
     await Promise.all([
@@ -105,10 +111,10 @@ export default function Dashboard() {
         <div className="absolute inset-0 opacity-60 pointer-events-none" aria-hidden
           style={{ background: 'radial-gradient(60% 50% at 80% 30%, rgba(47,188,155,.25), transparent 70%), radial-gradient(40% 40% at 10% 90%, rgba(70,201,224,.18), transparent 70%)' }} />
         <div className="relative grid lg:grid-cols-[1.05fr_1fr] items-center min-h-[560px] md:min-h-[620px]">
-          <div className="px-6 sm:px-10 pt-24 md:pt-16 pb-6 lg:pb-16 z-10 pw-fade-up">
+          <div className={`px-6 sm:px-10 pt-24 md:pt-16 pb-6 lg:pb-16 z-10 ${hero === 'hidden' ? 'opacity-0' : hero === 'reveal' ? 'nd-hero-reveal' : 'pw-fade-up'}`}>
             <p className="text-[11px] font-bold uppercase tracking-[.25em] text-mint-300">{t('ov.kicker')}</p>
             <p className="mt-5 text-white/70 text-lg">{t('ov.hi')}{firstName ? `, ${firstName}` : ''}</p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-2 pw-hero-glow">{headline}</h1>
+            <h1 className={`font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-2 pw-hero-glow ${hero === 'reveal' ? 'nd-text-shine' : ''}`}>{headline}</h1>
             <p className="mt-5 text-white/70 text-base sm:text-lg max-w-md leading-relaxed">{dreams.length ? t('ov.brainWorking') : t('ov.brainIdle')}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -124,15 +130,15 @@ export default function Dashboard() {
               </form>
             </div>
 
-            {brain?.plan?.hasData && (
+            {brain?.plan?.hasData && hero !== 'hidden' && (
               <div className="mt-10 grid grid-cols-3 gap-3 max-w-md">
-                <HeroStat label={t('ov.guiltFree')} value={brain.plan.joyBudget} suffix={t('ov.perMonth')} />
-                <HeroStat label={t('ov.setAside')} value={brain.plan.earmarkedTotal || 0} />
-                <HeroStat label={t('ov.flow.safety')} value={brain.map?.liquid || 0} />
+                <HeroStat label={t('ov.guiltFree')} value={brain.plan.joyBudget} suffix={t('ov.perMonth')} shine={hero === 'reveal' ? 0.55 : undefined} />
+                <HeroStat label={t('ov.setAside')} value={brain.plan.earmarkedTotal || 0} shine={hero === 'reveal' ? 0.7 : undefined} />
+                <HeroStat label={t('ov.flow.safety')} value={brain.map?.liquid || 0} shine={hero === 'reveal' ? 0.85 : undefined} />
               </div>
             )}
           </div>
-          <BrainScene planets={planets} pulseKey={pulse} className="h-[360px] sm:h-[440px] lg:h-[620px] w-full -mt-4 lg:mt-0" />
+          <BrainScene planets={planets} pulseKey={pulse} intro={intro} onIntroDone={onIntroDone} className="h-[360px] sm:h-[440px] lg:h-[620px] w-full -mt-4 lg:mt-0" />
         </div>
         <p className="relative text-center text-[11px] text-white/40 pb-5 tracking-wider">{t('ov.scroll')} ↓</p>
       </section>
@@ -242,9 +248,10 @@ export default function Dashboard() {
   );
 }
 
-function HeroStat({ label, value, suffix = '' }: { label: string; value: number; suffix?: string }) {
+function HeroStat({ label, value, suffix = '', shine }: { label: string; value: number; suffix?: string; shine?: number }) {
   return (
-    <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-3 py-3 backdrop-blur-sm">
+    <div className={`rounded-2xl bg-white/[0.06] border border-white/10 px-3 py-3 backdrop-blur-sm ${shine != null ? 'nd-shine-once' : ''}`}
+      style={shine != null ? ({ '--nd-shine-delay': `${shine}s` } as React.CSSProperties) : undefined}>
       <p className="text-[10px] uppercase tracking-wider text-white/45 leading-tight line-clamp-1">{label}</p>
       <p className="font-display text-lg sm:text-xl mt-1 tabular-nums text-mint-300"><CountUp value={value} format={(n) => inr(n)} /><span className="text-[10px] text-white/40">{suffix}</span></p>
     </div>

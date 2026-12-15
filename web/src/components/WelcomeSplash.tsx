@@ -11,6 +11,8 @@ import { AnimatedLogo } from '@/components/AnimatedLogo';
 // at least 1.6 s (the logo intro), at most 7 s, then it lifts away. Elsewhere it's a fixed ~2 s.
 const KEY = 'neodreams_greeted';
 export const OVERVIEW_READY = 'nd:overview-ready';
+/** Fired when the greeting has fully gone (the Overview's orb intro waits for it). Same string in BrainScene. */
+export const SPLASH_DONE = 'nd:splash-done';
 const MIN_MS = 1600, MAX_MS = 7000, PLAIN_MS = 1950;
 
 /** Called by the login page so the greeting plays again after signing in. */
@@ -48,6 +50,7 @@ export function WelcomeSplash({ name }: { name?: string }) {
     try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
     started.current = true;
     setActive(true);
+    (window as any).__ndSplashActive = true;
     const t0 = Date.now();
     const waitForOverview = (path || '').startsWith('/dashboard');
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -55,7 +58,7 @@ export function WelcomeSplash({ name }: { name?: string }) {
     const lift = () => {
       if (done) return; done = true;
       setLeaving(true);
-      timers.push(setTimeout(() => setActive(false), 600));
+      timers.push(setTimeout(() => { setActive(false); (window as any).__ndSplashActive = false; window.dispatchEvent(new Event(SPLASH_DONE)); }, 600));
     };
     const liftWhenAllowed = () => { const wait = Math.max(0, MIN_MS - (Date.now() - t0)); timers.push(setTimeout(lift, wait)); };
     // After the intro, keep the logo moving as a loader while the page finishes.
@@ -69,7 +72,9 @@ export function WelcomeSplash({ name }: { name?: string }) {
     } else {
       timers.push(setTimeout(lift, PLAIN_MS));
     }
-    return () => { timers.forEach(clearTimeout); clearInterval(lineTimer); if (onReady) window.removeEventListener(OVERVIEW_READY, onReady); };
+    return () => {
+      timers.forEach(clearTimeout); clearInterval(lineTimer); if (onReady) window.removeEventListener(OVERVIEW_READY, onReady);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!active) return null;
