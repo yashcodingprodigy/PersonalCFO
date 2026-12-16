@@ -252,16 +252,16 @@ async function main() {
     ok((await call('GET', '/score', dt)).status === 200, 'subscribed user still paywalled');
     const inv = (await call('GET', '/billing/subscription', dt)).data;
     ok(Number(inv.invoices?.[0]?.total_amount) === 170100, `invoice amount ${inv.invoices?.[0]?.total_amount}`);   // D-97: ₹2,268/yr − 25%
-    // Plan (not Pro): a taste of voice — 10 replies a month (D-100), counted; typed chat counted separately
+    // Plan (not Pro): a taste of voice — 5 replies a month (D-100), counted; typed chat counted separately
     const vs = (await call('GET', '/voice/status', dt)).data;
-    ok(vs.allowed === true && vs.usage?.limit === 10 && vs.usage?.left === 10 && vs.usage?.plan === 'plan', `Plan voice status wrong ${JSON.stringify(vs)}`);
+    ok(vs.allowed === true && vs.usage?.limit === 5 && vs.usage?.left === 5 && vs.usage?.plan === 'plan', `Plan voice status wrong ${JSON.stringify(vs)}`);
     ok((await call('POST', '/voice/tts', dt, { text: 'hi', lang: 'en' })).status !== 403, 'Plan user blocked from /voice/tts while replies are left');
     const vq = await call('POST', '/qa/conversations', dt, { content: 'How much should I save?', mode: 'voice' });
-    ok(vq.status === 200 && vq.data.voice_usage?.left === 9 && vq.data.voice_usage?.limit === 10, `voice-mode question on Plan ${vq.status} ${JSON.stringify(vq.data.voice_usage)}`);
+    ok(vq.status === 200 && vq.data.voice_usage?.left === 4 && vq.data.voice_usage?.limit === 5, `voice-mode question on Plan ${vq.status} ${JSON.stringify(vq.data.voice_usage)}`);
     const cq = await call('POST', '/qa/conversations', dt, { content: 'How much should I save each month?' });
     ok(cq.status === 200, `typed question failed on Plan ${cq.status}`);
     const us = (await call('GET', '/billing/usage', dt)).data;
-    ok(us.plan === 'plan' && us.chat.used === 1 && us.chat.limit === 60 && us.voiceAllowed === true && us.voice.used === 1 && us.voice.limit === 10, `usage wrong ${JSON.stringify(us)}`);
+    ok(us.plan === 'plan' && us.chat.used === 1 && us.chat.limit === 60 && us.voiceAllowed === true && us.voice.used === 1 && us.voice.limit === 5, `usage wrong ${JSON.stringify(us)}`);
     // Student: college email unlocks the student price
     const ss = await call('POST', '/billing/student-email/send', dt, { email: 'disc@iitb.ac.in' });
     ok(ss.status === 200, `student email send ${ss.status} ${JSON.stringify(ss.data)}`);

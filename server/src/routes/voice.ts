@@ -14,7 +14,7 @@ import { hasVoice, voiceUsage, limitMessage } from '../services/entitlements';
 
 export const voiceRouter = Router();
 voiceRouter.use(requireAuth);
-// Speech in and out costs real money per use, so only plans with voice (Pro, demo; Plan up to 10 replies a month — D-100)
+// Speech in and out costs real money per use, so only plans with voice (Pro, demo; Plan up to 5 replies a month — D-100)
 // may call /tts and /stt. Replies are counted in /qa; here we only stop speech once the month's replies are used up.
 // (A small grace lets the last reply finish speaking.)
 async function requireVoicePlan(req: AuthedRequest, res: any, next: any) {
@@ -38,7 +38,7 @@ voiceRouter.get('/status', async (req: AuthedRequest, res) => {
   const usage = allowed ? await voiceUsage(req.userId!).catch(() => null) : null;
   const out = !!usage && usage.left === 0;
   res.json({
-    allowed: allowed && !out,                             // Plan: 10 voice replies/month, Pro: 200 (D-100)
+    allowed: allowed && !out,                             // Plan: 5 voice replies/month, Pro: 200 (D-100)
     usage: usage ? { used: usage.used, limit: usage.limit, left: usage.left, plan: usage.plan } : null,
     upgrade: !allowed ? 'The voice assistant comes with Plan and Pro. Keep typing to Neo, or upgrade to talk.'
       : out ? limitMessage('voice', usage!.plan, usage!.limit || 0) : null,

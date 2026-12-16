@@ -36,7 +36,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const [engine, setEngine] = useState<'human' | 'browser'>('browser');
   const [opening, setOpening] = useState<string | null>(null);
   const [locked, setLocked] = useState<string | null>(null);
-  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 10 voice replies this month
+  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 5 voice replies this month
   const [vusage, setVusage] = useState<{ used: number; limit: number | null; left: number | null; plan: string } | null>(null); // voice is a Pro feature (D-80) // "Opening Insurance…" while the answer is written
   const convRef = useRef<string | null>(conversationId || null);
   const handleRef = useRef<ListenHandle | null>(null);
@@ -170,10 +170,10 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
         </button>
         <span className="relative w-36 h-36 rounded-full pw-orb opacity-60" />
         <h2 className="mt-8 font-display text-3xl text-center">{outOfReplies
-          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 10} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 10} voice replies`)
+          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 5} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 5} voice replies`)
           : (lang === 'hi' ? 'Neo से बात करना Plan और Pro में मिलता है' : 'Talking to Neo comes with Plan and Pro')}</h2>
         <p className="mt-3 text-white/70 text-center max-w-md">{outOfReplies
-          ? (lang === 'hi' ? 'Pro में हर महीने 200 वॉइस जवाब (20 गुना), 1,000 सवाल और 100 AI डॉक्यूमेंट रीड मिलते हैं — ₹4,200/साल (₹350/महीना)। आपके वॉइस जवाब 1 तारीख़ को फिर मिलेंगे।' : 'Pro gives you 200 voice replies a month (20× Plan), 1,000 questions and 100 AI document reads: ₹4,200/year (₹350/month) or ₹499/month. Your free voice replies come back on the 1st.')
+          ? (lang === 'hi' ? 'Pro में हर महीने 200 वॉइस जवाब (40 गुना), 1,000 सवाल और 100 AI डॉक्यूमेंट रीड मिलते हैं — ₹4,200/साल (₹350/महीना)। आपके वॉइस जवाब 1 तारीख़ को फिर मिलेंगे।' : 'Pro gives you 200 voice replies a month (40× Plan), 1,000 questions and 100 AI document reads: ₹4,200/year (₹350/month) or ₹499/month. Your free voice replies come back on the 1st.')
           : (lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹4,200/साल (₹350/महीना)।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹4,200/year (₹350/month) or ₹499/month.')}</p>
         {outOfReplies && (
           <ul className="mt-5 grid gap-1.5 text-sm text-white/85">
@@ -199,7 +199,7 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
           ))}
         </div>
         {vusage && vusage.plan !== 'pro' && vusage.limit ? (
-          // D-100: Plan's 10 voice replies, counting down
+          // D-100: Plan's 5 voice replies, counting down
           <a href="/plans" className="flex flex-col items-center gap-1 text-[11px] text-white/70 hover:text-white" title={lang === 'hi' ? 'ज़्यादा के लिए Pro' : 'Get more with Pro'}>
             <span className="font-semibold tabular-nums">{lang === 'hi' ? `${vusage.left ?? 0}/${vusage.limit} वॉइस जवाब बाक़ी` : `${vusage.left ?? 0} of ${vusage.limit} voice replies left`}</span>
             <span className="block w-32 h-1.5 rounded-full bg-white/15 overflow-hidden"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.round(((vusage.left ?? 0) / vusage.limit) * 100)}%`, background: (vusage.left ?? 0) <= 2 ? '#FFB547' : '#4ECCAE' }} /></span>

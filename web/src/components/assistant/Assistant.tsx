@@ -62,7 +62,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     try { g ? sessionStorage.setItem(GUIDE_KEY, JSON.stringify(g)) : sessionStorage.removeItem(GUIDE_KEY); } catch {}
   }, []);
 
-  // Voice: Plan has 10 replies a month, Pro 200 (D-100) — show what's left, or a "Pro" badge when it's locked.
+  // Voice: Plan has 5 replies a month, Pro 200 (D-100) — show what's left, or a "Pro" badge when it's locked.
   const [voiceLocked, setVoiceLocked] = useState(false);
   const [voiceLeft, setVoiceLeft] = useState<number | null>(null);   // D-100: Plan's voice replies left this month
   useEffect(() => { if (mode === 'chooser') voiceStatus().then((s) => { setVoiceLocked(s.allowed === false); setVoiceLeft(s.usage && s.usage.plan !== 'pro' ? s.usage.left : null); }).catch(() => {}); }, [mode]);

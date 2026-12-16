@@ -25,7 +25,7 @@ function headline(u: Usage, hi: boolean): string {
   if (u.voice.limit && pct(u.voice) >= 0.7) return hi ? `${u.voice.limit} में से ${u.voice.used} वॉइस जवाब इस्तेमाल हो गए` : `You've used ${u.voice.used} of ${u.voice.limit} voice replies`;
   if (pct(u.chat) >= 0.8) return hi ? `${u.chat.limit} में से ${u.chat.used} सवाल — Pro में असीमित` : `${u.chat.used} of ${u.chat.limit} questions used — Pro has no cap`;
   if (pct(u.doc) >= 0.8) return hi ? `${u.doc.limit} में से ${u.doc.used} AI रीड — Pro में 100` : `${u.doc.used} of ${u.doc.limit} AI reads used — Pro has 100`;
-  if (u.voice.used > 0) return hi ? 'Neo से बोलकर बात पसंद आई? Pro में 20 गुना ज़्यादा।' : 'Enjoying talking to Neo? Pro has 20× more voice.';
+  if (u.voice.used > 0) return hi ? 'Neo से बोलकर बात पसंद आई? Pro में 40 गुना ज़्यादा।' : 'Enjoying talking to Neo? Pro has 40× more voice.';
   return hi ? 'Neo को अपना मनी-दोस्त बनाइए — बस बोलिए' : 'Make Neo your money friend on call — just talk';
 }
 

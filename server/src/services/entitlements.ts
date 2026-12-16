@@ -1,5 +1,5 @@
 // What each plan gets (pricing v2, D-80) and the monthly usage counters behind the caps.
-//   • Plan    — the full money brain; a taste of voice (10 replies/month, D-100); capped AI chats + AI document reads
+//   • Plan    — the full money brain; a taste of voice (5 replies/month, D-100); capped AI chats + AI document reads
 //   • Pro     — Plan + voice assistant (EN/HI) + effectively unlimited AI (fair-use caps)
 //   • Student — Plan features with lower caps; needs a verified college email
 // Who gets which features:
@@ -102,7 +102,7 @@ export function limitMessage(kind: UsageKind, plan: PlanKey, limit: number, lang
   if (kind === 'voice' && limit <= 0) {
     return lang === 'hi'
       ? 'वॉइस असिस्टेंट Pro प्लान में मिलता है। आप टाइप करके Neo से पूछ सकते हैं, या Pro पर अपग्रेड करें।'
-      : 'The voice assistant comes with Plan (10 replies a month) and Pro (200). You can keep typing to Neo.';
+      : 'The voice assistant comes with Plan (5 replies a month) and Pro (200). You can keep typing to Neo.';
   }
   if (kind === 'voice' && plan !== 'pro') {
     return lang === 'hi'

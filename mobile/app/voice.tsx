@@ -32,7 +32,7 @@ export default function Voice() {
   const [human, setHuman] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
-  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 10 voice replies this month
+  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 5 voice replies this month
   const [vusage, setVusage] = useState<{ used: number; limit: number | null; left: number | null; plan: string } | null>(null);
   const conv = useRef<string | null>(convId);
   const handle = useRef<ListenHandle | null>(null);
@@ -127,7 +127,7 @@ export default function Voice() {
         <StatusBar style="light" />
         <Orb size={140} />
         <Txt style={{ marginTop: 28, fontSize: 26, color: C.white, textAlign: 'center', fontWeight: '700' }}>{outOfReplies
-          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 10} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 10} voice replies`)
+          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 5} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 5} voice replies`)
           : (lang === 'hi' ? 'Neo से बात करना Plan और Pro में मिलता है' : 'Talking to Neo comes with Plan and Pro')}</Txt>
         <Small style={{ marginTop: 10, color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>
           {outOfReplies
@@ -155,7 +155,7 @@ export default function Voice() {
           ))}
         </View>
         {vusage && vusage.plan !== 'pro' && vusage.limit ? (
-          // D-100: Plan's 10 voice replies, counting down
+          // D-100: Plan's 5 voice replies, counting down
           <View style={{ alignItems: 'center', gap: 4 }}>
             <Small noTr style={{ color: 'rgba(255,255,255,0.75)', fontWeight: '700' }}>{lang === 'hi' ? `${vusage.left ?? 0}/${vusage.limit} वॉइस जवाब बाक़ी` : `${vusage.left ?? 0} of ${vusage.limit} left`}</Small>
             <View style={{ width: 96, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>

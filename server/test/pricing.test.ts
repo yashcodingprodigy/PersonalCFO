@@ -29,16 +29,16 @@ check('decoy: yearly Plan saves ~37% (about 4 months’ worth) vs paying monthly
   assert.strictEqual(Math.round(saving / (PLANS.plan.monthly * 12) * 100), 37);
   assert.ok(PLANS.pro.annual > PLANS.plan.annual * 1.5);                 // Pro sits well above as the premium plan
 });
-check('voice: Pro 200, Plan a taste of 10 (D-100), Student none', () => {
+check('voice: Pro 200, Plan a taste of 5 (D-100), Student none', () => {
   assert.strictEqual(PLANS.pro.voice, true);
   assert.strictEqual(PLANS.plan.voice, true);
-  assert.strictEqual(limitFor('plan', 'voice'), 10);
+  assert.strictEqual(limitFor('plan', 'voice'), 5);
   assert.strictEqual(limitFor('student', 'voice'), 0);
   assert.ok(limitFor('pro', 'voice') >= 100);
 });
 check('Plan voice limit message nudges to Pro and names what Pro adds', () => {
-  const m = limitMessage('voice', 'plan', 10);
-  assert.ok(/10 voice replies/.test(m) && /Pro/.test(m) && /200/.test(m));
+  const m = limitMessage('voice', 'plan', 5);
+  assert.ok(/5 voice replies/.test(m) && /Pro/.test(m) && /200/.test(m));
 });
 check('caps rise Student < Plan < Pro', () => {
   for (const k of ['chat', 'doc'] as const) assert.ok(limitFor('student', k) < limitFor('plan', k) && limitFor('plan', k) < limitFor('pro', k));
