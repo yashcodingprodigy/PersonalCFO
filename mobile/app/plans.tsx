@@ -23,14 +23,15 @@ const PLANS = [
     'Weekly check-in, Money Quest and smart alerts',
     'Ask Neo by chat: 60 questions a month (English & हिंदी)',
     '20 AI document reads a month',
+    'Try the voice assistant: 10 voice replies a month',
   ], missing: [
-    'Voice assistant (talk to Neo out loud)',
+    'Full voice assistant — Plan stops at 10 voice replies a month',
     'Unlimited chat — Plan stops at 60 questions a month',
     'More AI document reads — Plan stops at 20 a month',
     'Priority support',
   ] },
   { key: 'pro', name: 'Pro', tag: 'Talk to Neo like a money friend on call', plus: [
-    'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month)',
+    'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month — 20× Plan)',
     'Unlimited Ask Neo chat (fair use) — Plan stops at 60',
     '100 AI document reads a month — 5× Plan',
     'Priority support, first reply within 2 hours',

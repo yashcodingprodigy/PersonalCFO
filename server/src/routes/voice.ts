@@ -10,14 +10,22 @@ import crypto from 'crypto';
 import { requireAuth, AuthedRequest } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
 import { config } from '../config';
-import { hasVoice } from '../services/entitlements';
+import { hasVoice, voiceUsage, limitMessage } from '../services/entitlements';
 
 export const voiceRouter = Router();
 voiceRouter.use(requireAuth);
-// Speech in and out costs real money per use, so only plans with voice (Pro, demo) may call /tts and /stt.
+// Speech in and out costs real money per use, so only plans with voice (Pro, demo; Plan up to 10 replies a month — D-100)
+// may call /tts and /stt. Replies are counted in /qa; here we only stop speech once the month's replies are used up.
+// (A small grace lets the last reply finish speaking.)
 async function requireVoicePlan(req: AuthedRequest, res: any, next: any) {
-  try { if (await hasVoice(req.userId!)) return next(); } catch { /* fall through */ }
-  res.status(403).json({ error: 'plan_feature', feature: 'voice', message: 'The voice assistant comes with Pro. Keep typing to Neo, or upgrade to Pro to talk.' });
+  try {
+    if (await hasVoice(req.userId!)) {
+      const u = await voiceUsage(req.userId!);
+      if (u.left == null || u.left > 0 || (u.limit && u.used <= u.limit)) return next();
+      return res.status(403).json({ error: 'plan_limit', feature: 'voice', used: u.used, limit: u.limit, message: limitMessage('voice', u.plan, u.limit || 0) });
+    }
+  } catch { /* fall through */ }
+  res.status(403).json({ error: 'plan_feature', feature: 'voice', message: 'The voice assistant comes with Plan and Pro. Keep typing to Neo, or upgrade to talk.' });
 }
 
 const live = () => !!config.elevenLabsKey;
@@ -27,9 +35,13 @@ const enProvider = () => (config.sarvamKey ? 'sarvam' : live() ? 'elevenlabs' : 
 const hiProvider = () => (config.sarvamKey ? 'sarvam' : live() ? 'elevenlabs' : 'browser');
 voiceRouter.get('/status', async (req: AuthedRequest, res) => {
   const allowed = await hasVoice(req.userId!).catch(() => false);
+  const usage = allowed ? await voiceUsage(req.userId!).catch(() => null) : null;
+  const out = !!usage && usage.left === 0;
   res.json({
-    allowed,                                              // voice assistant = Pro feature (D-80)
-    upgrade: allowed ? null : 'The voice assistant comes with Pro. Keep typing to Neo, or upgrade to Pro to talk.',
+    allowed: allowed && !out,                             // Plan: 10 voice replies/month, Pro: 200 (D-100)
+    usage: usage ? { used: usage.used, limit: usage.limit, left: usage.left, plan: usage.plan } : null,
+    upgrade: !allowed ? 'The voice assistant comes with Plan and Pro. Keep typing to Neo, or upgrade to talk.'
+      : out ? limitMessage('voice', usage!.plan, usage!.limit || 0) : null,
     tts: enProvider(),                                    // English voice
     ttsHi: hiProvider(),                                  // Hindi voice (Sarvam = native Indian accent)
     stt: sttProvider(),

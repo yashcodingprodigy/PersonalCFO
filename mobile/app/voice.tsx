@@ -10,7 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { ask, notifyDataChanged } from '@/lib/api';
 import { useLang, TKey } from '@/lib/i18n';
 import { useAssistant } from '@/lib/assistant';
-import { listen, speak, stopSpeaking, cleanForSpeech, voiceStatus, RECORDING, ListenHandle, ListenError, VoiceLang } from '@/lib/voice';
+import { listen, speak, stopSpeaking, cleanForSpeech, voiceStatus, resetVoiceStatus, RECORDING, ListenHandle, ListenError, VoiceLang } from '@/lib/voice';
 import { C, SP } from '@/lib/theme';
 import { Icon, Orb, Txt, Small, Button } from '@/components/ui';
 import { ReplyVisuals } from '@/components/ReplyVisuals';
@@ -32,6 +32,8 @@ export default function Voice() {
   const [human, setHuman] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
+  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 10 voice replies this month
+  const [vusage, setVusage] = useState<{ used: number; limit: number | null; left: number | null; plan: string } | null>(null);
   const conv = useRef<string | null>(convId);
   const handle = useRef<ListenHandle | null>(null);
   const alive = useRef(true);
@@ -46,7 +48,8 @@ export default function Voice() {
     let t0: ReturnType<typeof setTimeout> | undefined;
     voiceStatus().then((s) => {
       if (!alive.current) return;
-      if (s.allowed === false) { setLocked(true); return; }   // voice assistant = Pro feature (D-80)
+      if (s.usage) setVusage(s.usage);
+      if (s.allowed === false) { setOutOfReplies(!!s.usage && s.usage.left === 0); setLocked(true); return; }   // no voice, or this month's replies used up
       setHuman((lang === 'hi' ? s.ttsHi : s.tts) !== 'browser');
       t0 = setTimeout(turn, 350);
     });
@@ -89,6 +92,8 @@ export default function Voice() {
       const res: any = conv.current ? await ask(`/qa/conversations/${conv.current}/messages`, body, 60000) : await ask('/qa/conversations', body, 60000);
       if (res.conversation_id && res.conversation_id !== conv.current) { conv.current = res.conversation_id; setConvId(res.conversation_id); }
       const answer: string = res.message?.content || '';
+      if (res.voice_usage) setVusage(res.voice_usage);
+      const lastReply = !!res.voice_usage && res.voice_usage.plan !== 'pro' && res.voice_usage.left === 0;
       if (res.data_changed || /✨|✅/.test(answer)) notifyDataChanged();
       const navActions = (res.actions || []).filter((a: any) => a.type === 'navigate');
       const otherActions = (res.actions || []).filter((a: any) => a.type !== 'navigate');
@@ -101,8 +106,12 @@ export default function Voice() {
       });
       if (!alive.current) return;
       if (navActions.length) { alive.current = false; router.back(); setTimeout(() => runActions([...navActions, ...otherActions.filter((a: any) => a.type === 'guide')]), 250); return; }
+      if (lastReply) { resetVoiceStatus(); setOutOfReplies(true); setLocked(true); return; }   // that was the 10th: show the Pro nudge
       if (phaseRef.current === 'speaking') turn();
-    } catch (e: any) { setP('idle'); setNote(e.message || 'Something went wrong.'); }
+    } catch (e: any) {
+      if (e?.code === 'plan_limit' || e?.code === 'plan_feature' || e?.status === 403) { resetVoiceStatus(); setOutOfReplies(e?.code === 'plan_limit'); setLocked(true); return; }
+      setP('idle'); setNote(e.message || 'Something went wrong.');
+    }
   }
 
   function tapOrb() {
@@ -117,10 +126,15 @@ export default function Voice() {
       <SafeAreaView style={{ flex: 1, backgroundColor: C.pine950, alignItems: 'center', justifyContent: 'center', padding: SP.xl }}>
         <StatusBar style="light" />
         <Orb size={140} />
-        <Txt style={{ marginTop: 28, fontSize: 26, color: C.white, textAlign: 'center', fontWeight: '700' }}>{lang === 'hi' ? 'Neo से बात करना Pro में मिलता है' : 'Talking to Neo comes with Pro'}</Txt>
+        <Txt style={{ marginTop: 28, fontSize: 26, color: C.white, textAlign: 'center', fontWeight: '700' }}>{outOfReplies
+          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 10} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 10} voice replies`)
+          : (lang === 'hi' ? 'Neo से बात करना Plan और Pro में मिलता है' : 'Talking to Neo comes with Plan and Pro')}</Txt>
         <Small style={{ marginTop: 10, color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>
-          {lang === 'hi' ? 'आपके प्लान में Neo से टाइप करके पूछना शामिल है। प्लान बदलना ऐप में उपलब्ध नहीं है।' : 'Your plan includes typing to Neo. Plan changes aren’t available in the app.'}
+          {outOfReplies
+            ? (lang === 'hi' ? 'Pro में हर महीने 200 वॉइस जवाब, 1,000 सवाल और 100 AI डॉक्यूमेंट रीड मिलते हैं। आपके वॉइस जवाब 1 तारीख़ को फिर मिलेंगे। प्लान बदलना ऐप में उपलब्ध नहीं है।' : 'Pro includes 200 voice replies, 1,000 questions and 100 AI document reads a month. Your voice replies come back on the 1st. Plan changes aren’t available in the app.')
+            : (lang === 'hi' ? 'आपके प्लान में Neo से टाइप करके पूछना शामिल है। प्लान बदलना ऐप में उपलब्ध नहीं है।' : 'Your plan includes typing to Neo. Plan changes aren’t available in the app.')}
         </Small>
+        {outOfReplies ? <Button kind="light" small title={lang === 'hi' ? 'Pro में क्या मिलता है' : 'What Pro includes'} onPress={() => router.replace('/plans' as any)} style={{ marginTop: 16 }} /> : null}
         <Button title={lang === 'hi' ? 'टाइप करके पूछें' : 'Type to Neo instead'} onPress={() => router.replace('/ask' as any)} style={{ marginTop: 24, alignSelf: 'stretch' }} />
         <Pressable onPress={close} style={{ marginTop: 14, padding: 10 }} accessibilityRole="button">
           <Txt style={{ color: 'rgba(255,255,255,0.75)', fontWeight: '700' }}>{lang === 'hi' ? 'बंद करें' : 'Close'}</Txt>
@@ -140,7 +154,15 @@ export default function Voice() {
             </Pressable>
           ))}
         </View>
-        <Small noTr style={{ color: 'rgba(255,255,255,0.45)' }}>{human ? t('vo.human') : t('vo.device')}</Small>
+        {vusage && vusage.plan !== 'pro' && vusage.limit ? (
+          // D-100: Plan's 10 voice replies, counting down
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <Small noTr style={{ color: 'rgba(255,255,255,0.75)', fontWeight: '700' }}>{lang === 'hi' ? `${vusage.left ?? 0}/${vusage.limit} वॉइस जवाब बाक़ी` : `${vusage.left ?? 0} of ${vusage.limit} left`}</Small>
+            <View style={{ width: 96, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
+              <View style={{ height: 5, borderRadius: 3, width: `${Math.round(((vusage.left ?? 0) / vusage.limit) * 100)}%`, backgroundColor: (vusage.left ?? 0) <= 2 ? '#FFB547' : C.mint400 }} />
+            </View>
+          </View>
+        ) : <Small noTr style={{ color: 'rgba(255,255,255,0.45)' }}>{human ? t('vo.human') : t('vo.device')}</Small>}
         <Pressable onPress={close} accessibilityLabel={t('common.close')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" color={C.white} size={22} />
         </Pressable>

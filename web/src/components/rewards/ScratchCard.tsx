@@ -146,7 +146,7 @@ export function ScratchCardModal({ reward, onClose, onChange }: { reward: Reward
 function doneText(r: Reward): string {
   if (r.kind === 'ai_reads') return `${r.value?.amount} extra AI document reads added for this month`;
   if (r.kind === 'ai_chats') return `${r.value?.amount} extra Ask Neo questions added for this month`;
-  if (r.kind === 'pro_week') return 'Pro is on for 7 days. Try talking to Neo!';
+  if (r.kind === 'pro_week') { const d = Number(r.value?.days) || 1; return `Pro is on for ${d} day${d > 1 ? 's' : ''}. Try talking to Neo!`; }
   return 'Done';
 }
 

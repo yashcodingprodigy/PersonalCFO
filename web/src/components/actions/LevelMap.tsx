@@ -28,7 +28,7 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
   const [rain, setRain] = useState(0);
   const current = levels.find((l) => !l.done);
   const doneCount = levels.filter((l) => l.done).length;
-  const xpDone = levels.filter((l) => l.done).reduce((s, l) => s + l.points, 0);
+  const xpDone = Math.round(levels.reduce((s, l) => s + l.points * (l.done ? 1 : l.progress || 0), 0));   // D-100: part-done moves earn part of their points
   const xpAll = levels.reduce((s, l) => s + l.points, 0) || 1;
   const height = Math.max(levels.length - 1, 0) * GAP + TOP_PAD + BOTTOM_PAD;
   const byLevel = useMemo(() => new Map(rewards.map((r) => [r.level, r])), [rewards]);
@@ -192,7 +192,7 @@ export function LevelMap({ actions, onPick, celebrate, rewards = [], onOpenRewar
       {rain > 0 && <div key={`r${rain}`} className="absolute inset-0 z-40 pointer-events-none"><LottieFx name="confetti" style={{ width: '100%', height: '100%' }} /></div>}
       {current && (
         <div className="p-4 border-t border-paper-100 bg-paper-50">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-faint">Next up · Level {current.n}</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-faint">{current.progress > 0 ? `Keep going · Level ${current.n} · ${Math.round(current.progress * 100)}% done` : `Next up · Level ${current.n}`}</p>
           <button onClick={() => onPick(current.id)} className="mt-1 text-sm font-bold text-left hover:text-pine-700">{current.title} →</button>
           <p className="text-[11px] text-ink-soft mt-1 inline-flex items-center gap-1">+{current.points} score points · wins a
             <Glyph name={current.n % PER_WORLD === 0 ? 'trophy' : 'ticket'} size={14} /> {current.n % PER_WORLD === 0 ? 'golden card' : 'scratch card'}</p>
@@ -213,7 +213,7 @@ function LevelNode({ l, p, isCur, world, card, onPick, onOpenReward }: {
   const prizeLeft = p.x > W / 2;   // keep the prize on the open side of the road
   return (
     <div className="group/lvl absolute -translate-x-1/2 -translate-y-1/2 z-10" style={{ left: p.x, top: p.y }}>
-      <button onClick={() => onPick(l.id)} title={`Level ${l.n}: ${l.title}`} className="group relative block focus:outline-none" aria-label={`Level ${l.n}: ${l.title}${l.done ? ' (done)' : ''}`}>
+      <button onClick={() => onPick(l.id)} title={`Level ${l.n}: ${l.title}`} className="group relative block focus:outline-none" aria-label={`Level ${l.n}: ${l.title}${l.done ? ' (done)' : l.progress > 0 ? ` (${Math.round(l.progress * 100)}% done)` : ''}`}>
         {isCur && <span className="absolute inset-0 rounded-full nd-ping" style={{ background: world.node[1] }} aria-hidden />}
         <span className={`relative grid place-items-center rounded-full font-display font-bold transition-transform duration-200 group-hover:scale-110 group-active:scale-95 ${isCur ? 'nd-node-bob' : ''}`}
           style={{
@@ -227,7 +227,16 @@ function LevelNode({ l, p, isCur, world, card, onPick, onOpenReward }: {
           }}>
           {l.done ? <Glyph name="star" size={size * 0.5} /> : l.n}
         </span>
-        {!l.done && !isCur && <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-white p-0.5 shadow" aria-hidden><Glyph name="lock" size={14} /></span>}
+        {!l.done && l.progress > 0 && (
+          // D-100: a part-done move — a gold ring fills as the reported amount grows
+          <svg className="absolute pointer-events-none" style={{ left: -7, top: -7 }} width={size + 14} height={size + 14} aria-hidden>
+            <circle cx={(size + 14) / 2} cy={(size + 14) / 2} r={size / 2 + 4} fill="none" stroke="rgba(26,36,33,.15)" strokeWidth={5} />
+            <circle cx={(size + 14) / 2} cy={(size + 14) / 2} r={size / 2 + 4} fill="none" stroke="#FFB547" strokeWidth={5} strokeLinecap="round"
+              strokeDasharray={`${2 * Math.PI * (size / 2 + 4) * l.progress} ${2 * Math.PI * (size / 2 + 4)}`} transform={`rotate(-90 ${(size + 14) / 2} ${(size + 14) / 2})`} />
+          </svg>
+        )}
+        {!l.done && l.progress > 0 && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#FFB547] px-1.5 text-[10px] font-extrabold text-pine-950 shadow whitespace-nowrap">{Math.round(l.progress * 100)}%</span>}
+        {!l.done && !isCur && !(l.progress > 0) && <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-white p-0.5 shadow" aria-hidden><Glyph name="lock" size={14} /></span>}
       </button>
       {card && card.status === 'new' ? (
         <button onClick={() => onOpenReward?.(card)} className={`absolute top-1/2 -translate-y-1/2 nd-bob drop-shadow-md ${prizeLeft ? '-left-12' : '-right-12'}`} title="Scratch your card">

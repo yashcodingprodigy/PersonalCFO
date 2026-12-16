@@ -26,7 +26,7 @@ export function LevelMap({ actions, onPick, rewards = [], onOpenReward, celebrat
   const levels = useMemo(() => buildLevels(actions), [actions]);
   const current = levels.find((l) => !l.done);
   const done = levels.filter((l) => l.done).length;
-  const xpDone = levels.filter((l) => l.done).reduce((s, l) => s + l.points, 0);
+  const xpDone = Math.round(levels.reduce((s, l) => s + l.points * (l.done ? 1 : l.progress || 0), 0));   // D-100: part-done moves earn part of their points
   const xpAll = levels.reduce((s, l) => s + l.points, 0) || 1;
   const byLevel = useMemo(() => new Map(rewards.map((r) => [r.level, r])), [rewards]);
   const unscratched = rewards.filter((r) => r.status === 'new');
@@ -215,14 +215,25 @@ function LevelNode({ l, p, cur, world, card, bob, onPick, onPeek, onOpenReward }
   return (
     <View style={{ position: 'absolute', left: p.x - size / 2, top: p.y - size / 2, width: size, height: size }}>
       <Animated.View style={{ flex: 1, transform: cur ? [{ translateY: bob }] : [] }}>
-        <Pressable onPress={() => onPick(l.id)} onLongPress={() => onPeek(l)} delayLongPress={300} accessibilityRole="button" accessibilityLabel={`Level ${l.n}: ${l.title}${l.done ? ', done' : ''}`}
+        <Pressable onPress={() => onPick(l.id)} onLongPress={() => onPeek(l)} delayLongPress={300} accessibilityRole="button" accessibilityLabel={`Level ${l.n}: ${l.title}${l.done ? ', done' : l.progress > 0 ? `, ${Math.round(l.progress * 100)}% done` : ''}`}
           style={({ pressed }) => ({ flex: 1, borderRadius: size / 2, borderWidth: 3, borderColor: '#1A2421', alignItems: 'center', justifyContent: 'center',
             backgroundColor: l.done ? '#FFB547' : cur ? world.node[1] : '#FBF8F2', transform: [{ scale: pressed ? 0.92 : 1 }],
             shadowColor: l.done ? '#A8600B' : cur ? world.node[2] : '#B9B09C', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 4 }, elevation: 4 })}>
           {l.done ? <Glyph name="star" size={size * 0.52} /> : <Txt noTr style={{ color: cur ? C.white : C.inkFaint, fontWeight: '800', fontSize: cur ? 20 : 15 }}>{String(l.n)}</Txt>}
         </Pressable>
       </Animated.View>
-      {!l.done && !cur ? <View style={{ position: 'absolute', right: -6, bottom: -6, backgroundColor: C.white, borderRadius: 10, padding: 1 }}><Glyph name="lock" size={14} /></View> : null}
+      {!l.done && l.progress > 0 ? (
+        // D-100: a part-done move — a gold ring fills as the reported amount grows
+        <View pointerEvents="none" style={{ position: 'absolute', left: -7, top: -7 }}>
+          <Svg width={size + 14} height={size + 14}>
+            <Circle cx={(size + 14) / 2} cy={(size + 14) / 2} r={size / 2 + 4} fill="none" stroke="rgba(26,36,33,0.15)" strokeWidth={5} />
+            <Circle cx={(size + 14) / 2} cy={(size + 14) / 2} r={size / 2 + 4} fill="none" stroke="#FFB547" strokeWidth={5} strokeLinecap="round"
+              strokeDasharray={`${2 * Math.PI * (size / 2 + 4) * l.progress} ${2 * Math.PI * (size / 2 + 4)}`} transform={`rotate(-90 ${(size + 14) / 2} ${(size + 14) / 2})`} />
+          </Svg>
+        </View>
+      ) : null}
+      {!l.done && l.progress > 0 ? <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', bottom: -10, backgroundColor: '#FFB547', borderRadius: 8, paddingHorizontal: 5 }}><Txt noTr style={{ fontSize: 10, fontWeight: '800', color: C.pine950 }}>{`${Math.round(l.progress * 100)}%`}</Txt></View> : null}
+      {!l.done && !cur && !(l.progress > 0) ? <View style={{ position: 'absolute', right: -6, bottom: -6, backgroundColor: C.white, borderRadius: 10, padding: 1 }}><Glyph name="lock" size={14} /></View> : null}
       {card && card.status === 'new' ? (
         <Pressable onPress={() => onOpenReward?.(card)} hitSlop={8} style={{ position: 'absolute', left: size / 2 - 17, [prizeAbove ? 'top' : 'bottom']: -40 } as any}>
           <Animated.View style={{ transform: [{ translateY: bob }] }}><Glyph name={golden ? 'trophy' : 'ticket'} size={34} /></Animated.View>

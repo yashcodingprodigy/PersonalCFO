@@ -39,9 +39,10 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'Weekly check-in, Money Quest and smart alerts',
         'Ask Neo by chat: 60 questions a month (English & हिंदी)',
         '20 AI document reads a month (payslips, Form 16, policies)',
+        'Try the voice assistant: 10 voice replies a month',
       ],
       missing: [
-        'Voice assistant (talk to Neo out loud)',
+        'Full voice assistant — Plan stops at 10 voice replies a month',
         'Unlimited Ask Neo chat — Plan stops at 60 a month',
         'More AI document reads — Plan stops at 20 a month',
         'Priority support',
@@ -50,7 +51,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
     pro: {
       name: 'Pro', tag: 'Talk to Neo like a money friend on call',
       plus: [
-        'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month)',
+        'Voice assistant — talk to Neo out loud in English & हिंदी (200 voice replies a month — 20× Plan)',
         'Unlimited Ask Neo chat (fair use) — Plan stops at 60',
         '100 AI document reads a month — 5× Plan',
         'Priority support, first reply within 2 hours',
@@ -94,9 +95,10 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
         'वीकली चेक-इन, मनी क्वेस्ट और स्मार्ट अलर्ट',
         'चैट में Neo से हर महीने 60 सवाल (English और हिंदी)',
         'हर महीने 20 AI डॉक्यूमेंट रीड (पे-स्लिप, Form 16, पॉलिसी)',
+        'वॉइस असिस्टेंट आज़माएँ: हर महीने 10 वॉइस जवाब',
       ],
       missing: [
-        'वॉइस असिस्टेंट (Neo से बोलकर बात)',
+        'पूरा वॉइस असिस्टेंट — Plan में हर महीने 10 वॉइस जवाब तक',
         'असीमित चैट — Plan में हर महीने 60 सवाल तक',
         'ज़्यादा AI डॉक्यूमेंट रीड — Plan में हर महीने 20 तक',
         'प्रायोरिटी सपोर्ट',
@@ -105,7 +107,7 @@ export const PLAN_COPY: Record<Lang, Record<PlanKey | 'enterprise', Copy>> = {
     pro: {
       name: 'Pro', tag: 'Neo से बात कीजिए, जैसे कोई पैसों वाला दोस्त',
       plus: [
-        'वॉइस असिस्टेंट — English और हिंदी में Neo से बोलकर बात (हर महीने 200 वॉइस जवाब)',
+        'वॉइस असिस्टेंट — English और हिंदी में Neo से बोलकर बात (हर महीने 200 वॉइस जवाब — Plan से 20 गुना)',
         'चैट में असीमित सवाल (फ़ेयर यूज़) — Plan में 60 तक',
         'हर महीने 100 AI डॉक्यूमेंट रीड — Plan से 5 गुना',
         'प्रायोरिटी सपोर्ट, 2 घंटे में पहला जवाब',
@@ -183,7 +185,7 @@ export const UI: Record<Lang, Record<string, string>> = {
 export interface CompareRow { label: { en: string; hi: string }; plan: { en: string; hi: string } | boolean; pro: { en: string; hi: string } | boolean; diff: 'pro' | 'more' | 'same'; x?: number; glyph: string }
 const L = (en: string, hi: string) => ({ en, hi });
 export const COMPARE_ROWS: CompareRow[] = [
-  { glyph: 'mic', label: L('Voice assistant (talk to Neo)', 'वॉइस असिस्टेंट (Neo से बोलें)'), plan: false, pro: L('Up to 200 voice replies a month', 'हर महीने 200 वॉइस जवाब तक'), diff: 'pro' },
+  { glyph: 'mic', label: L('Voice assistant (talk to Neo)', 'वॉइस असिस्टेंट (Neo से बोलें)'), plan: L('10 voice replies a month', 'हर महीने 10 वॉइस जवाब'), pro: L('Up to 200 voice replies a month', 'हर महीने 200 वॉइस जवाब तक'), diff: 'more', x: 20 },
   { glyph: 'chat', label: L('Ask Neo by chat', 'चैट में Neo से सवाल'), plan: L('60 questions a month', 'हर महीने 60 सवाल'), pro: L('Unlimited (fair use)', 'असीमित (फ़ेयर यूज़)'), diff: 'more' },
   { glyph: 'doc', label: L('AI document reads', 'AI डॉक्यूमेंट रीड'), plan: L('20 a month', 'हर महीने 20'), pro: L('100 a month', 'हर महीने 100'), diff: 'more', x: 5 },
   { glyph: 'bolt', label: L('Priority support', 'प्रायोरिटी सपोर्ट'), plan: false, pro: true, diff: 'pro' },

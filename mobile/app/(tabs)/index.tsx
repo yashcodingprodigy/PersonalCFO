@@ -15,6 +15,7 @@ import { C, FONT, R, SP } from '@/lib/theme';
 import { Card, H2, Icon, Label, Loading, Num, Orb, Section, Small, Soft, Stat, Tiny, Txt, ErrorBox, Disclaimer } from '@/components/ui';
 import { AwayFeed, DreamCard, FutureYou, MoneyFlow, NextMoves, ScoreCard } from '@/components/brain';
 import { CheckinCard } from '@/components/growth';
+import { ProNudge } from '@/components/ProNudge';
 import { LaunchIntro, ShineOnce, shouldPlayIntro } from '@/components/LaunchIntro';
 
 export default function Home() {
@@ -102,6 +103,8 @@ export default function Home() {
 
         {/* Weekly check-in (D-73) */}
         <CheckinCard />
+        {/* D-100: an occasional, usage-aware nudge from Plan/Student to Pro */}
+        <ProNudge />
 
         <View style={{ paddingHorizontal: SP.lg }}>
           {brain.loading && !b ? <Loading /> : brain.error && !b ? <View style={{ marginTop: SP.lg }}><ErrorBox message={brain.error} onRetry={reload} /></View> : null}

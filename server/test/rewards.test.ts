@@ -45,9 +45,10 @@ check('sample coupons are clearly marked and use made-up brands', () => {
 check('perk amounts are sensible', () => {
   for (let i = 1; i < 200; i++) {
     const d = drawReward(i, 'u-amt', { samples: false, proWeekAllowed: true });
-    if (d.kind === 'ai_reads') assert.ok([5, 10, 25].includes(d.value.amount));
-    if (d.kind === 'ai_chats') assert.ok([15, 30].includes(d.value.amount));
-    if (d.kind === 'pro_week') assert.strictEqual(d.value.days, 7);
+    // D-100: small perks only
+    if (d.kind === 'ai_reads') assert.ok([1, 2, 3].includes(d.value.amount));
+    if (d.kind === 'ai_chats') assert.ok([3, 5].includes(d.value.amount));
+    if (d.kind === 'pro_week') assert.ok([1, 3].includes(d.value.days));
   }
 });
 check('worlds: levels 1–5 Safety Net, 6–10 Protection, beyond 25 stays Financial Freedom', () => {

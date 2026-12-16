@@ -75,6 +75,15 @@ CREATE INDEX IF NOT EXISTS idx_links_ca ON ca_client_links(ca_id, status);
 CREATE INDEX IF NOT EXISTS idx_links_user ON ca_client_links(user_id, status);
 -- Shared ITR document checklist: { docKey: { sent: bool, received: bool } }.
 ALTER TABLE ca_client_links ADD COLUMN IF NOT EXISTS itr_checklist JSONB NOT NULL DEFAULT '{}';
+-- D-100: CA portal v2 — email login for CAs, demo CAs, onboarding brief, filing stage, private notes, nudges.
+ALTER TABLE cas ALTER COLUMN mobile DROP NOT NULL;
+ALTER TABLE cas ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE cas ADD COLUMN IF NOT EXISTS onboarded_at TIMESTAMPTZ;
+ALTER TABLE cas ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cas_email_verified ON cas (lower(email)) WHERE email_verified AND deleted_at IS NULL;
+ALTER TABLE ca_client_links ADD COLUMN IF NOT EXISTS stage VARCHAR(20) NOT NULL DEFAULT 'documents';
+ALTER TABLE ca_client_links ADD COLUMN IF NOT EXISTS ca_notes TEXT;
+ALTER TABLE ca_client_links ADD COLUMN IF NOT EXISTS last_nudge_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS ca_messages (
   message_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -198,6 +207,9 @@ CREATE TABLE IF NOT EXISTS actions (
 );
 CREATE INDEX IF NOT EXISTS idx_actions_user ON actions(user_id, status);
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NOT NULL DEFAULT 'medium';
+-- D-100: moves with a rupee target can be partly done (level fills partly until the reported total reaches the target)
+ALTER TABLE actions ADD COLUMN IF NOT EXISTS target_amount BIGINT;
+ALTER TABLE actions ADD COLUMN IF NOT EXISTS progress_amount BIGINT NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS goals (
   goal_id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),

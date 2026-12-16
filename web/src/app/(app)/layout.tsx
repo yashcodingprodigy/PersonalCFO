@@ -7,6 +7,8 @@ import { Wordmark } from '@/components/Logo';
 import { get, post, swr, clearTokens, getTokens, del } from '@/lib/api';
 import { isNative, initNative, unlock, registerPush } from '@/lib/native';
 import { Walkthrough } from '@/components/Walkthrough';
+import { ProNudge } from '@/components/ProNudge';
+import { CaNudgePopup } from '@/components/CaNudgePopup';
 import { Toaster } from '@/components/Toaster';
 import { WelcomeSplash } from '@/components/WelcomeSplash';
 import { NavTransition } from '@/components/NavTransition';
@@ -253,6 +255,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Global toast notifications (e.g. "Profile updated") */}
       <Toaster />
+      {/* D-100: an occasional, usage-aware nudge from Plan/Student to Pro (never for Pro, demo or company seats) */}
+      {/* D-100: a CA's nudge pops up here (also an urgent alert + phone push) */}
+      {!locked && <CaNudgePopup enabled={!!user} />}
+      {!locked && <ProNudge eligible={!!user && !!user.access?.active && user.access?.reason === 'subscription' && user.plan !== 'pro'} />}
 
       {/* Guided first-run tour (persists across navigation) */}
       {!locked && <Walkthrough name={user?.name} ready={!!user && (!!user.access?.active || !user.access?.paywallEnabled)} />}

@@ -43,7 +43,7 @@ export async function caApi<T = any>(path: string, opts: RequestInit = {}, retri
     clearCaTokens();
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as any).message || 'Request failed');
+  if (!res.ok) { const e: any = new Error((data as any).message || 'Request failed'); e.code = (data as any).error; e.status = res.status; throw e; }
   return data as T;
 }
 
@@ -67,7 +67,20 @@ export async function caDownloadFile(path: string, filename: string): Promise<vo
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+/** Open a server-made HTML report (computation sheet, client summary) in a new tab; it can be printed or saved as PDF. */
+export async function caOpenReport(path: string): Promise<void> {
+  const win = window.open('', '_blank');   // open first (inside the click) so pop-up blockers allow it
+  const { access } = getCaTokens();
+  const res = await fetch(`${BASE}${path}`, { cache: 'no-store', headers: access ? { Authorization: `Bearer ${access}` } : {} });
+  if (!res.ok) { win?.close(); throw new Error('Could not build the report'); }
+  const html = await res.text();
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  if (win) win.location.href = url; else window.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 export const caGet = <T = any>(path: string) => caApi<T>(path);
 export const caPost = <T = any>(path: string, body?: any) => caApi<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
 export const caPatch = <T = any>(path: string, body: any) => caApi<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
+export const caPut = <T = any>(path: string, body: any) => caApi<T>(path, { method: 'PUT', body: JSON.stringify(body) });
 export const caDel = <T = any>(path: string) => caApi<T>(path, { method: 'DELETE' });

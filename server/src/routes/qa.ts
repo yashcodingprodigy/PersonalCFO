@@ -84,7 +84,7 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   let lang = detectReplyLang(question, appLang);
   const mode = parsed.data.mode || 'chat';
 
-  // Plan limits (D-80): voice mode is a Pro feature; typed questions are counted against the monthly cap.
+  // Plan limits (D-80/D-100): voice replies are capped (Plan 10, Pro 200, Student none); typed questions count against the chat cap.
   const quota = await useQuota(req.userId!, mode === 'voice' ? 'voice' : 'chat');
   if (!quota.ok) {
     return res.status(403).json({
@@ -260,7 +260,9 @@ async function handleMessage(req: AuthedRequest, res: any, conversationId: strin
   // private RAG memory — future answers know what they care about.
   await remember(req.userId!, 'question_asked', `Asked: ${question.slice(0, 100)}`, `On ${new Date().toISOString().slice(0, 10)} the user asked: "${question}". Topic relevance for future personalisation.`);
 
-  res.json({ conversation_id: convId, message: msg, disclaimer: AI_DISCLAIMER, proposedAction: answer.proposedAction, actions: act.actions, reply_lang: lang, reply_style: style, data_changed: !!focusName });
+  // D-100: voice replies left this month (Plan has 10) so the voice screen can show the meter going down.
+  const voice_usage = mode === 'voice' && quota.limit !== Infinity ? { used: quota.used, limit: quota.limit, left: Math.max(0, quota.limit - quota.used), plan } : null;
+  res.json({ conversation_id: convId, message: msg, disclaimer: AI_DISCLAIMER, proposedAction: answer.proposedAction, actions: act.actions, reply_lang: lang, reply_style: style, data_changed: !!focusName, voice_usage });
 }
 
 // POST /qa/intent — instant preview of what the assistant will do (navigation), so the app can

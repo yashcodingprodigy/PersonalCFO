@@ -797,6 +797,17 @@ Still web-only on purpose: the CA portal (a desk tool for professionals) and buy
 **Why:** the owner asked for the phone app to have everything the website has and to feel like a real app, not a cropped website.
 `expo-print` is a native module → a new dev/EAS build is needed.
 
+### D-100 — Smaller rewards, part-done moves, voice on Plan, Pro nudges, CA desk v2 (15 Dec 2026)
+**Decision:**
+- **Rewards shrink** (`services/rewards.ts`): level cards = +1/+2 AI reads, +3/+5 questions, or Pro for 1 day; golden cards = +3 reads or Pro for 3 days (still ≤1 Pro perk a month). A level is a nudge, not a free upgrade.
+- **Part-done moves:** rule actions with a rupee ask carry `target_amount` (ACT-001/002/003/005/006/007/009/013/014/017). Reporting less than the target keeps the move `in_progress` with `progress_amount` (`applyProgress`, within 2% or ₹500 = done); the Money Quest level shows a gold ring + % and part of its points; topping up later clears it and only then wins the scratch card. Tax and debt moves can be reported too (ELSS/PPF/NPS/tax-FD → also `tax_data`; card pay-down / loan prepay → liabilities; SIP moves add to `monthly_sip`).
+- **Moves refresh after every update:** `syncActions` now rewrites untouched open moves from the current profile and returns new rule ids; `/actions/:id/complete` and `PATCH /actions/:id/status` return the fresh `actions` list + `new_rules` (shown as "New").
+- **Voice on Plan:** 10 voice replies a month (`PLANS.plan.voiceLimit = 10`, `voice: true`), Pro 200, Student none. `/voice/status` returns `usage`; `/qa` returns `voice_usage`; the voice screen (web + mobile) shows "X of 10 left" counting down and, after the 10th, a Pro screen; `/voice/tts|stt` stop once the month is used. Pricing copy, compare rows and the KB updated.
+- **Pro nudges:** `ProNudge` (web gold card bottom-left, mobile card on Home) for paying Plan/Student users only — at most every 3 days, daily when a cap is ≥80% (voice ≥70%), headline tied to what they use, "Not now" resets the clock. Mobile shows no price or buy link (store rules).
+- **CA desk v2** (web `/ca/*`, server `routes/ca.ts` + `services/caWorkspace.ts` + `db/caDemo.ts`): email-code login and sign-up for CAs (`/ca/auth/email/send|verify|register`, OTP purpose `ca_login`; mobile OTP still works); 3 demo practices (`/ca/auth/demo`, CA Meera Iyer / Rahul Bansal / Ananya Rao, linked to demo personas, reset on each login); a first-login brief (`cas.onboarded_at`) that tells CAs to just ask clients in chat; practice dashboard (`/ca/dashboard`: who's waiting, stage pipeline, tax/refund per client, tax calendar); per-client filing stage (`ca_client_links.stage`) and encrypted private notes (`ca_notes`); **Nudge** (`POST /ca/clients/:id/nudge`, 7 topics, 1 per 10 min) → urgent alert + FCM push + chat line + an in-app pop-up for the client (`GET /alerts/ca-nudges`, web `CaNudgePopup`, mobile `CaNudgePopup`); what-if tax computation (`/ca/clients/:id/whatif`, 28 fields, nothing saved, "send to client" posts a summary); reports (computation sheet, client summary with the CA's name + ICAI no., ITR pack zip). Schema: `cas.mobile` nullable, `cas.email_verified/onboarded_at/is_demo`, unique verified email, `ca_client_links.stage/ca_notes/last_nudge_at` (additive).
+Still true: a private user ↔ own-CA tool — no CA listing, discovery or fees (ICAI, §11).
+**Why:** owner asked for smaller rewards, honest partial progress, fresh next steps, a taste of voice that sells Pro, regular Pro nudges, and a proper CA side of the app.
+
 ---
 
 ## E. Reversals / revisits log

@@ -19,6 +19,9 @@ export interface GeneratedAction {
   is_seasonal: boolean;
   referral_link: string | null;
   priority?: 'high' | 'medium' | 'low';
+  /** D-100: the rupee amount (paise) this move asks for — invest X, add Y to savings, pay down Z. Reporting less than
+   *  this fills the level partly; the level clears when the reported total reaches it. Absent = a yes/no move. */
+  target_amount?: number | null;
 }
 
 const inr = inrIN;
@@ -65,7 +68,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'insurance',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(gap)),
     });
   }
 
@@ -85,7 +88,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'insurance',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(gap)),
     });
   }
 
@@ -104,7 +107,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'savings',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(gap)),
     });
   }
 
@@ -145,7 +148,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: fyEndDeadline(),
       category: 'tax',
       is_seasonal: true,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(headroom)),
     });
   }
 
@@ -163,7 +166,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: fyEndDeadline(),
       category: 'tax',
       is_seasonal: true,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(5000000 - npsUsed)),
     });
   }
 
@@ -182,7 +185,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'debt',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(payDown)),
     });
   }
 
@@ -217,7 +220,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'investment',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(excess)),
     });
   }
 
@@ -298,7 +301,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       deadline: null,
       category: 'investment',
       is_seasonal: false,
-      referral_link: null,
+      referral_link: null, target_amount: Math.max(0, Math.round(start)),
     });
   }
 
@@ -319,7 +322,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       rule_id: 'ACT-014', title: `Step up your SIP by ${inr(stepUp)}/month`,
       body: `You invest ${inr(sipAmt)}/month. Increasing your SIP by about 10% each year (a "step-up SIP") as your income rises roughly doubles your final corpus over 20 years versus a flat SIP — and you barely feel it. Most apps let you set an automatic annual step-up once.`,
       impact_text: `A 10% yearly step-up can add tens of lakhs to your long-term corpus with almost no extra effort.`,
-      impact_score: 6, dimension: 'investment_diversification', difficulty: 'easy', deadline: null, category: 'investment', is_seasonal: false, referral_link: null,
+      impact_score: 6, dimension: 'investment_diversification', difficulty: 'easy', deadline: null, category: 'investment', is_seasonal: false, referral_link: null, target_amount: Math.max(0, Math.round(stepUp)),
     });
   }
 
@@ -350,7 +353,7 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
       rule_id: 'ACT-017', title: `Top up your emergency fund by ${inr(gap)}`,
       body: `You have ${monthsCovered.toFixed(1)} months of expenses set aside — a solid base. Building it to a full 6 months (${inr(target)}) gives you real breathing room for a job change or medical event. Keep it in a liquid fund or sweep-in FD so it earns a bit while staying instantly accessible.`,
       impact_text: `A 6-month buffer means a setback never forces you into high-interest debt or selling investments at a loss.`,
-      impact_score: 5, dimension: 'emergency_fund', difficulty: 'medium', deadline: null, category: 'savings', is_seasonal: false, referral_link: null,
+      impact_score: 5, dimension: 'emergency_fund', difficulty: 'medium', deadline: null, category: 'savings', is_seasonal: false, referral_link: null, target_amount: Math.max(0, Math.round(gap)),
     });
   }
 
@@ -413,4 +416,15 @@ export function generateActions(p: ProfileData): GeneratedAction[] {
     diffRank[x.difficulty] - diffRank[y.difficulty]
   );
   return out;
+}
+
+/** D-100 (pure, tested): what a reported amount does to a move with a rupee target.
+ *  Within 2% (or ₹500) of the target counts as done, so rounding never leaves a level at 99%. */
+export function applyProgress(target: number | null | undefined, progress: number, reported: number) {
+  const t = Number(target) || 0;
+  const total = Math.max(0, (Number(progress) || 0) + Math.max(0, Number(reported) || 0));
+  if (t <= 0) return { done: true, progress: total, remaining: 0, pct: 100 };
+  const slack = Math.max(Math.round(t * 0.02), 50000);
+  const done = total >= t - slack;
+  return { done, progress: done ? Math.max(total, t) : total, remaining: done ? 0 : t - total, pct: done ? 100 : Math.min(99, Math.floor((total / t) * 100)) };
 }

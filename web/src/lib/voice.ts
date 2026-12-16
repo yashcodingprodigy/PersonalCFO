@@ -10,7 +10,7 @@
 import { api, apiBlob, get } from './api';
 
 export type VoiceLang = 'en' | 'hi';
-type Status = { tts: 'sarvam' | 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser'; allowed?: boolean; upgrade?: string | null };
+type Status = { tts: 'sarvam' | 'elevenlabs' | 'browser'; ttsHi?: 'sarvam' | 'elevenlabs' | 'browser'; stt: 'elevenlabs' | 'sarvam' | 'browser'; allowed?: boolean; upgrade?: string | null; usage?: { used: number; limit: number | null; left: number | null; plan: string } | null };
 
 // Cached for a minute (the plan can change when someone upgrades); resetVoiceStatus() forces a re-check.
 let statusP: Promise<Status> | null = null;

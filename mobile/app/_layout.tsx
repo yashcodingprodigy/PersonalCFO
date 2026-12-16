@@ -16,6 +16,7 @@ import { BIOLOCK_KEY } from '@/lib/prefs';
 import { Button, H2, Soft } from '@/components/ui';
 import { GuideCard } from '@/components/GuideCard';
 import { FirstRunTour } from '@/components/FirstRunTour';
+import { CaNudgePopup } from '@/components/CaNudgePopup';
 import { registerPush } from '@/lib/push';
 import { AnimatedBrandMark } from '@/components/AnimatedBrandMark';
 
@@ -76,6 +77,7 @@ function Gate() {
       {inApp && <GuideCard bottomOffset={70} />}
       <FirstRunTour enabled={inApp} name={me?.name} />
       <BiometricLock enabled={inApp} />
+      <CaNudgePopup enabled={inApp} />
     </>
   );
 }

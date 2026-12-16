@@ -30,7 +30,8 @@ export default function Tax() {
   const full = useApi<any>('/tax/full');
   const story = useApi<any>('/tax/story');
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState(TABS.some((x) => x.id === params.tab) ? String(params.tab) : 'story');
+  const wanted = params.tab === 'ca' ? 'computation' : params.tab === 'learn' ? 'terms' : String(params.tab || '');   // web tab names → ours
+  const [tab, setTab] = useState(TABS.some((x) => x.id === wanted) ? wanted : 'story');
   const t = tax.data;
   if (tax.loading && !t) return <Screen><Loading /></Screen>;
   if (!t) return <Screen><ErrorBox message={tax.error || 'Could not load'} onRetry={tax.reload} /></Screen>;

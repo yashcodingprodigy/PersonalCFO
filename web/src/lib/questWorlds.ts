@@ -35,13 +35,15 @@ export const worldIndexOf = (level: number) => Math.min(QUEST_WORLDS.length - 1,
 export const worldOf = (level: number) => QUEST_WORLDS[worldIndexOf(level)];
 export const worldByKey = (key?: string) => QUEST_WORLDS.find((w) => w.key === key);
 
-/** Done actions first (oldest completion = level 1), then open ones in the order you should do them. */
-export interface Level { id: string; title: string; done: boolean; points: number; n: number }
+/** Done actions first (oldest completion = level 1), then open ones in the order you should do them — a move that is
+ *  part done (D-100: invested less than its target) comes first among the open ones, so it is the current level. */
+export interface Level { id: string; title: string; done: boolean; points: number; n: number; progress: number }
 export function buildLevels(actions: any[]): Level[] {
   const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+  const pct = (a: any) => (a.status === 'done' ? 100 : Math.max(0, Math.min(99, Number(a.progress_pct) || 0)));
   const done = actions.filter((a) => a.status === 'done')
     .sort((a, b) => String(a.completed_at || '').localeCompare(String(b.completed_at || '')));
   const open = actions.filter((a) => ['pending', 'in_progress', 'deferred'].includes(a.status))
-    .sort((a, b) => (rank[a.priority || 'medium'] - rank[b.priority || 'medium']) || (b.impact_score - a.impact_score));
-  return [...done, ...open].map((a, i) => ({ id: a.action_id, title: a.title, done: a.status === 'done', points: Number(a.impact_score) || 0, n: i + 1 }));
+    .sort((a, b) => (Number(pct(b) > 0) - Number(pct(a) > 0)) || (rank[a.priority || 'medium'] - rank[b.priority || 'medium']) || (b.impact_score - a.impact_score));
+  return [...done, ...open].map((a, i) => ({ id: a.action_id, title: a.title, done: a.status === 'done', points: Number(a.impact_score) || 0, n: i + 1, progress: pct(a) / 100 }));
 }

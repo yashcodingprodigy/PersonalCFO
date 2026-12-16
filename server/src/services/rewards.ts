@@ -4,7 +4,7 @@
 //
 // What a card can hold — NeoDreams' own perks only, plus clearly-marked SAMPLE brand coupons for demos:
 //   • ai_reads  — extra AI document reads this month        • ai_chats — extra Ask Neo questions this month
-//   • pro_week  — Pro (voice assistant) free for 7 days       • badge    — a collectible world badge (golden cards)
+//   • pro_week  — Pro free for 1 day (golden card: 3 days)       • badge    — a collectible world badge (golden cards)
 //   • coupon    — SAMPLE coupon from a made-up brand, shown only to demo accounts or when REWARD_SAMPLE_COUPONS=on.
 // Never cash, cashback or anything from a financial company (D-76: no commissions, no product inducements).
 // Cards are free — there is no stake — so this is a reward, not a game of chance with money (not legal advice).
@@ -52,22 +52,23 @@ export function drawReward(level: number, seed: string, opts: { samples: boolean
   if (level % PER_WORLD === 0) {
     const w = WORLDS[worldIndex(level)];
     if (opts.proWeekAllowed && r < 0.5) {
-      return { tier: 'golden', kind: 'pro_week', title: 'Pro free for 7 days', body: `You cleared ${w.name}! Talk to Neo by voice in English or Hindi for a week.`, value: { days: 7, badge: w.badge, world: w.key, glyph: 'mic' }, expiresInDays: 30 };
+      return { tier: 'golden', kind: 'pro_week', title: 'Pro free for 3 days', body: `You cleared ${w.name}! Talk to Neo by voice as much as you like for 3 days.`, value: { days: 3, badge: w.badge, world: w.key, glyph: 'mic' }, expiresInDays: 30 };
     }
-    return { tier: 'golden', kind: 'ai_reads', title: '+25 AI document reads', body: `You cleared ${w.name}! 25 extra AI document reads this month.`, value: { amount: 25, badge: w.badge, world: w.key, glyph: 'doc' }, expiresInDays: 30 };
+    return { tier: 'golden', kind: 'ai_reads', title: '+3 AI document reads', body: `You cleared ${w.name}! 3 extra AI document reads this month.`, value: { amount: 3, badge: w.badge, world: w.key, glyph: 'doc' }, expiresInDays: 30 };
   }
   const pool: { kind: RewardKind; w: number }[] = [
     { kind: 'ai_reads', w: 35 }, { kind: 'ai_chats', w: 35 },
-    ...(opts.proWeekAllowed ? [{ kind: 'pro_week' as RewardKind, w: 8 }] : []),
+    ...(opts.proWeekAllowed ? [{ kind: 'pro_week' as RewardKind, w: 5 }] : []),
     ...(opts.samples ? [{ kind: 'coupon' as RewardKind, w: 30 }] : []),
   ];
   const total = pool.reduce((s, p) => s + p.w, 0);
   let x = r * total, kind: RewardKind = pool[0].kind;
   for (const p of pool) { if (x < p.w) { kind = p.kind; break; } x -= p.w; }
   const r2 = rand(`${seed}:${level}:amt`);
-  if (kind === 'ai_reads') { const a = r2 < 0.7 ? 5 : 10; return { tier: 'level', kind, title: `+${a} AI document reads`, body: `${a} extra AI document reads this month: payslips, Form 16, policies.`, value: { amount: a, glyph: 'doc' }, expiresInDays: 30 }; }
-  if (kind === 'ai_chats') { const a = r2 < 0.7 ? 15 : 30; return { tier: 'level', kind, title: `+${a} Ask Neo questions`, body: `${a} extra questions to Neo this month.`, value: { amount: a, glyph: 'chat' }, expiresInDays: 30 }; }
-  if (kind === 'pro_week') return { tier: 'level', kind, title: 'Pro free for 7 days', body: 'Try the voice assistant in English and Hindi for a week.', value: { days: 7, glyph: 'mic' }, expiresInDays: 30 };
+  // D-100: small perks — a level is a nudge, not a free plan upgrade.
+  if (kind === 'ai_reads') { const a = r2 < 0.75 ? 1 : 2; return { tier: 'level', kind, title: `+${a} AI document read${a > 1 ? 's' : ''}`, body: `${a} extra AI document read${a > 1 ? 's' : ''} this month: a payslip, Form 16 or policy.`, value: { amount: a, glyph: 'doc' }, expiresInDays: 30 }; }
+  if (kind === 'ai_chats') { const a = r2 < 0.75 ? 3 : 5; return { tier: 'level', kind, title: `+${a} Ask Neo questions`, body: `${a} extra questions to Neo this month.`, value: { amount: a, glyph: 'chat' }, expiresInDays: 30 }; }
+  if (kind === 'pro_week') return { tier: 'level', kind, title: 'Pro free for 1 day', body: 'Unlimited voice chats with Neo in English and Hindi for a day.', value: { days: 1, glyph: 'mic' }, expiresInDays: 30 };
   const c = SAMPLE_COUPONS[Math.floor(r2 * SAMPLE_COUPONS.length) % SAMPLE_COUPONS.length];
   const code = 'DEMO-' + crypto.createHash('sha1').update(`${seed}:${level}:code`).digest('hex').slice(0, 6).toUpperCase();
   return { tier: 'level', kind: 'coupon', title: c.offer, body: `${c.brand} · sample coupon for the demo. Not a real offer.`, value: { brand: c.brand, glyph: c.glyph, color: c.color, code, sample: true }, expiresInDays: 30 };
@@ -139,7 +140,7 @@ export async function useReward(userId: string, id: string): Promise<{ ok: boole
   if (row.kind === 'ai_reads') await addQuotaBonus(userId, 'doc', amount);
   else if (row.kind === 'ai_chats') await addQuotaBonus(userId, 'chat', amount);
   else if (row.kind === 'pro_week') {
-    const days = Number(row.value?.days) || 7;
+    const days = Number(row.value?.days) || 1;
     await query(`UPDATE users SET pro_perk_until = GREATEST(COALESCE(pro_perk_until, now()), now()) + make_interval(days => $2::int) WHERE user_id = $1`, [userId, days]);
     bustAccess(userId);
   }

@@ -30,6 +30,13 @@ alertsRouter.get('/count', async (req: AuthedRequest, res) => {
   res.json({ unread: r?.c ?? 0 });
 });
 
+// GET /alerts/ca-nudges — unread nudges from the user's CA (D-100), for the in-app pop-up. Cheap: no regenerate.
+alertsRouter.get('/ca-nudges', async (req: AuthedRequest, res) => {
+  const rows = await query(`SELECT id, title, body, action_label, action_href, created_at FROM notifications
+    WHERE user_id = $1 AND kind = 'ca_nudge' AND status = 'unread' AND created_at > now() - interval '14 days' ORDER BY created_at DESC LIMIT 5`, [req.userId]);
+  res.json(rows);
+});
+
 // POST /alerts/run — for a scheduled cron to refresh alerts
 alertsRouter.post('/run', async (req: AuthedRequest, res) => {
   await regenerate(req.userId!);

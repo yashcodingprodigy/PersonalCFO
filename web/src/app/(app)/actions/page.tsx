@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { get, patch, post } from '@/lib/api';
-import { rupeesToPaise, groupDigits } from '@/lib/format';
+import { rupeesToPaise, groupDigits, inr } from '@/lib/format';
 import { LoadingScreen } from '@/components/Skeleton';
 import { LevelMap, buildLevels } from '@/components/actions/LevelMap';
 import { ScratchCardModal, Reward } from '@/components/rewards/ScratchCard';
@@ -50,6 +50,17 @@ const TYPE_OPTIONS: Record<string, { value: string; label: string }[]> = {
     { value: 'term_insurance', label: 'Term life cover (sum assured)' },
     { value: 'health_insurance', label: 'Health cover (sum insured)' },
   ],
+  // D-100: tax and debt moves can be reported too
+  tax: [
+    { value: 'elss', label: 'ELSS tax-saver fund (80C)' },
+    { value: 'ppf', label: 'PPF (80C)' },
+    { value: 'nps', label: 'NPS Tier-1' },
+    { value: 'tax_fd', label: '5-year tax-saver FD (80C)' },
+  ],
+  debt: [
+    { value: 'card_paydown', label: 'Paid down my credit card' },
+    { value: 'loan_prepay', label: 'Prepaid a loan' },
+  ],
 };
 
 export default function ActionsPage() {
@@ -65,6 +76,7 @@ export default function ActionsPage() {
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [scratch, setScratch] = useState<Reward | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]);   // D-100: rule ids that appeared after the last update
   const loadRewards = () => get('/rewards').then((r: any) => setRewards(r.rewards || [])).catch(() => {});
 
   // confirmation flow state
@@ -83,7 +95,9 @@ export default function ActionsPage() {
 
   function startDone(a: any) {
     setConfirm({ id: a.action_id, step: 'ask' });
-    setAmount(''); setType((TYPE_OPTIONS[a.category]?.[0]?.value) || '');
+    // Pre-fill what's left of the target so "I did all of it" is one tap.
+    const left = a.target_amount ? Math.max(0, Number(a.target_amount) - Number(a.progress_amount || 0)) : 0;
+    setAmount(left ? String(Math.round(left / 100)) : ''); setType((TYPE_OPTIONS[a.category]?.[0]?.value) || '');
   }
 
   async function confirmYes(a: any) {
@@ -96,24 +110,35 @@ export default function ActionsPage() {
     setBusy(true);
     try {
       const res = await post(`/actions/${a.action_id}/complete`, body);
-      setActions((prev) => prev.map((x) => (x.action_id === a.action_id ? { ...x, ...res.action } : x)));
+      // D-100: the server re-plans the moves from the updated profile — show the fresh list.
+      if (Array.isArray(res.actions)) setActions(res.actions);
+      else setActions((prev) => prev.map((x) => (x.action_id === a.action_id ? { ...x, ...res.action } : x)));
       setConfirm(null); setOpenId(null);
-      // Level up: the finished action becomes a star and the pin moves to the next level.
-      const next = buildLevels(actions.map((x) => (x.action_id === a.action_id ? { ...x, status: 'done', completed_at: new Date().toISOString() } : x)));
-      const nextCur = next.find((l) => !l.done);
-      setCelebrate((c) => c + 1); setLevelUp(nextCur ? nextCur.n : next.length);
-      setTimeout(() => setLevelUp(null), 3200);
-      // A cleared level earns a scratch card (D-85): show it right after the level-up banner.
-      const won: Reward[] = res.rewards_new || [];
-      if (won.length) { setRewards((prev) => [...won, ...prev.filter((p) => !won.some((w) => w.level === p.level))]); setTimeout(() => setScratch(won[won.length - 1]), 1500); }
-      flash(body.invested_amount ? 'Marked done — added to your profile and your score has been updated.' : 'Marked done — your score has been updated.');
+      const added: string[] = res.new_rules || [];
+      setFresh(added);
+      const newNote = added.length ? ` ${added.length} new next step${added.length > 1 ? 's' : ''} added from your updated profile.` : '';
+      if (res.partial) {
+        // Part done: the level fills partly, no level-up yet.
+        flash(`Nice — ${res.progress_pct}% of this move done. ${inr(res.remaining)} to go; add the rest from the same move when you can.${newNote}`);
+      } else {
+        // Level up: the finished action becomes a star and the pin moves to the next level.
+        const next = buildLevels(Array.isArray(res.actions) ? res.actions : actions.map((x) => (x.action_id === a.action_id ? { ...x, status: 'done', completed_at: new Date().toISOString() } : x)));
+        const nextCur = next.find((l) => !l.done);
+        setCelebrate((c) => c + 1); setLevelUp(nextCur ? nextCur.n : next.length);
+        setTimeout(() => setLevelUp(null), 3200);
+        // A cleared level earns a scratch card (D-85): show it right after the level-up banner.
+        const won: Reward[] = res.rewards_new || [];
+        if (won.length) { setRewards((prev) => [...won, ...prev.filter((p) => !won.some((w) => w.level === p.level))]); setTimeout(() => setScratch(won[won.length - 1]), 1500); }
+        flash((body.invested_amount ? 'Marked done — added to your profile and your score has been updated.' : 'Marked done — your score has been updated.') + newNote);
+      }
       get('/actions/stats/summary').then(setStats).catch(() => {});
     } catch (e: any) { flash(e.message); } finally { setBusy(false); }
   }
 
   async function skip(id: string) {
     const updated = await patch(`/actions/${id}/status`, { status: 'skipped' });
-    setActions((prev) => prev.map((a) => (a.action_id === id ? { ...a, ...updated } : a)));
+    if (Array.isArray(updated.actions)) { setActions(updated.actions); setFresh(updated.new_rules || []); }
+    else setActions((prev) => prev.map((a) => (a.action_id === id ? { ...a, ...updated } : a)));
     setConfirm(null);
   }
 
@@ -207,8 +232,15 @@ export default function ActionsPage() {
                       {a.status === 'done' && <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z" /></svg>}
                     </span>
                     <div>
-                      <h2 className={`text-sm font-bold ${a.status === 'done' ? 'line-through' : ''}`}>{a.title}</h2>
+                      <h2 className={`text-sm font-bold ${a.status === 'done' ? 'line-through' : ''}`}>{a.title}
+                        {fresh.includes(a.rule_id) && a.status !== 'done' && <span className="ml-2 chip bg-mint-500 text-pine-950 text-[10px] align-middle">New</span>}</h2>
                       <p className="text-xs text-ink-soft mt-1">{a.impact_text}</p>
+                      {a.status !== 'done' && a.target_amount > 0 && a.progress_amount > 0 && (
+                        <div className="mt-2.5 max-w-sm">
+                          <div className="flex justify-between text-[11px] font-semibold"><span className="text-pine-800">{inr(a.progress_amount)} of {inr(a.target_amount)} done</span><span className="text-ink-faint">{a.progress_pct}%</span></div>
+                          <div className="h-2 mt-1 rounded-full bg-paper-100 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${a.progress_pct}%`, background: 'linear-gradient(90deg,#FFE08A,#FFB547)' }} /></div>
+                        </div>
+                      )}
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         <span className={`chip ${PRIORITY_STYLE[a.priority || 'medium']}`}>{PRIORITY_LABEL[a.priority || 'medium']}</span>
                         <span className={`chip ${DIFF_STYLE[a.difficulty]}`}>{a.difficulty}</span>
@@ -231,7 +263,7 @@ export default function ActionsPage() {
 
                   {a.status !== 'done' && confirm?.id !== a.action_id && (
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <button onClick={() => startDone(a)} className="btn-primary !py-2 !px-5 text-xs">Mark done</button>
+                      <button onClick={() => startDone(a)} className="btn-primary !py-2 !px-5 text-xs">{a.progress_amount > 0 ? 'Add more' : 'Mark done'}</button>
                       <button onClick={() => skip(a.action_id)} className="text-xs text-ink-faint underline px-3">Skip — not relevant</button>
                     </div>
                   )}
@@ -239,10 +271,12 @@ export default function ActionsPage() {
                   {/* Confirmation: did you actually do it? */}
                   {confirm && confirm.id === a.action_id && confirm.step === 'ask' && (
                     <div className="mt-4 rounded-xl border border-paper-200 bg-paper-50 p-4">
-                      <p className="text-sm font-semibold">Did you actually complete this?</p>
-                      <p className="text-xs text-ink-soft mt-1">We only update your score and profile for things you&apos;ve really done — that keeps your numbers honest.</p>
+                      <p className="text-sm font-semibold">{a.target_amount ? 'Did you do some or all of this?' : 'Did you actually complete this?'}</p>
+                      <p className="text-xs text-ink-soft mt-1">{a.target_amount
+                        ? `Tell us how much you put in — the level clears when you reach ${inr(a.target_amount)}; less than that fills it partly.`
+                        : <>We only update your score and profile for things you&apos;ve really done — that keeps your numbers honest.</>}</p>
                       <div className="mt-3 flex gap-2">
-                        <button onClick={() => confirmYes(a)} disabled={busy} className="btn-primary !py-2 !px-5 text-xs">Yes, I did it</button>
+                        <button onClick={() => confirmYes(a)} disabled={busy} className="btn-primary !py-2 !px-5 text-xs">{a.target_amount ? 'Yes, tell you how much' : 'Yes, I did it'}</button>
                         <button onClick={() => setConfirm(null)} className="btn-secondary !py-2 !px-5 text-xs">Not yet</button>
                       </div>
                     </div>
@@ -254,7 +288,7 @@ export default function ActionsPage() {
                       <p className="text-sm font-semibold">Nice work! Let&apos;s keep your profile accurate.</p>
                       <div className="grid sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="label">{isInsurance ? 'Cover amount you got' : 'How much did you put in?'}</label>
+                          <label className="label">{isInsurance ? 'Cover amount you got' : a.category === 'debt' ? 'How much did you pay off?' : 'How much did you put in?'}{a.target_amount ? <span className="text-ink-faint font-normal"> · target {inr(a.target_amount)}{a.progress_amount > 0 ? `, ${inr(a.target_amount - a.progress_amount)} left` : ''}</span> : null}</label>
                           <div className="flex">
                             <span className="inline-flex items-center rounded-l-lg border border-r-0 border-paper-200 bg-paper-100 px-3 text-sm font-semibold text-ink-soft">₹</span>
                             <input className="input rounded-l-none" inputMode="numeric" placeholder="0" value={groupDigits(amount)}
@@ -272,7 +306,7 @@ export default function ActionsPage() {
                         <button onClick={() => complete(a, amount ? { invested_amount: rupeesToPaise(amount), invested_type: type } : {})} disabled={busy} className="btn-primary !py-2 !px-5 text-xs">
                           {busy ? 'Saving…' : 'Save & mark done'}
                         </button>
-                        <button onClick={() => complete(a, {})} disabled={busy} className="btn-secondary !py-2 !px-5 text-xs">Mark done without details</button>
+                        <button onClick={() => complete(a, {})} disabled={busy} className="btn-secondary !py-2 !px-5 text-xs">{a.target_amount ? 'I did all of it' : 'Mark done without details'}</button>
                         <button onClick={() => setConfirm(null)} className="text-xs text-ink-faint underline px-3">Cancel</button>
                       </div>
                     </div>

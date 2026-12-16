@@ -18,10 +18,12 @@ export interface ListenHandle { result: Promise<ListenResult>; stop: () => void;
 
 export const RECORDING: RecordingOptions = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64000, sampleRate: 22050, isMeteringEnabled: true };
 
-let statusCache: { tts: string; ttsHi: string; stt: string; allowed?: boolean; upgrade?: string | null } | null = null;
+let statusCache: { tts: string; ttsHi: string; stt: string; allowed?: boolean; upgrade?: string | null; usage?: { used: number; limit: number | null; left: number | null; plan: string } | null } | null = null;
 let statusAt = 0;
 let serverSttBroken = false; // server speech-to-text failed this session → use the phone's recogniser
-// Cached for a minute — the plan can change (voice is a Pro feature, D-80).
+// Cached for a minute — the plan can change (voice: Plan 10 replies a month, Pro 200 — D-100).
+/** Forget the cached status (after the month's voice replies run out, or a plan change). */
+export function resetVoiceStatus() { statusCache = null; statusAt = 0; }
 export async function voiceStatus() {
   if (statusCache && Date.now() - statusAt < 60_000) return statusCache;
   try { statusCache = await api('/voice/status'); } catch { statusCache = { tts: 'browser', ttsHi: 'browser', stt: 'browser' }; }

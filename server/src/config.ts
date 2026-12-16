@@ -79,7 +79,7 @@ if (config.env === 'production') {
 // real price we will charge after the launch offer (Consumer Protection Act / CCPA Dark Patterns Guidelines 2023 forbid
 // fake reference prices). Set it to null to drop the strike. Limits are per calendar month (Infinity = no cap).
 export const PLANS = {
-  plan: { name: 'Plan', monthly: 29900, annual: 226800, launchRegularMonthly: 35000 as number | null, voice: false, qaLimit: 60, docLimit: 20, voiceLimit: 0, goalLimit: Infinity, studentOnly: false },
+  plan: { name: 'Plan', monthly: 29900, annual: 226800, launchRegularMonthly: 35000 as number | null, voice: true, qaLimit: 60, docLimit: 20, voiceLimit: 10, goalLimit: Infinity, studentOnly: false },
   pro: { name: 'Pro', monthly: 49900, annual: 420000, launchRegularMonthly: null as number | null, voice: true, qaLimit: 1000, docLimit: 100, voiceLimit: 200, goalLimit: Infinity, studentOnly: false },
   student: { name: 'Student', monthly: 10000, annual: 79900, launchRegularMonthly: null as number | null, voice: false, qaLimit: 40, docLimit: 5, voiceLimit: 0, goalLimit: 5, studentOnly: true },
 } as const;

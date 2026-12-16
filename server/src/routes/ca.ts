@@ -30,6 +30,14 @@ import { listRecords, getRecordFile } from '../services/monthlyRecords';
 import { fullFiling } from '../services/taxFiling';
 import { createRequest, listRequests, notifyUserOfCa } from '../services/caRequests';
 import { DOC_SOURCES } from '../services/caDocs';
+import bcrypt from 'bcryptjs';
+import { sendEmail } from '../adapters/email';
+import { seedDemoCa, DEMO_CAS } from '../db/caDemo';
+import { caDashboard, setStage, isStage, getNotes, saveNotes, nudgeClient, NUDGE_TOPICS, NudgeTopic, WHATIF_FIELDS, whatIfReturn, whatIfSummary, CA_STAGES, upcomingDeadlines } from '../services/caWorkspace';
+import { assembleFilingInputs } from '../services/taxFiling';
+import { taxStory } from '../services/taxStory';
+import { computationHtml, buildItrPack } from '../services/caDocs';
+import { inrIN } from '../lib/money';
 
 export const caRouter = Router();
 
@@ -206,7 +214,7 @@ caRouter.get('/clients/:id/overview', requireCa, async (req: AuthedRequest, res)
   const ded = deductionUsage(p);
   const ins = analyseInsurance(p);
   res.json({
-    link_id: link.link_id,
+    link_id: link.link_id, stage: link.stage || 'documents', last_nudge_at: link.last_nudge_at || null,
     client: {
       name: user?.name || 'Client', mobile: maskMobile(user?.mobile || ''), email: user?.email || '',
       city: user?.city || '', state: user?.state || '', age: user?.age ?? null,
@@ -326,4 +334,228 @@ caRouter.delete('/clients/:id/documents/:docId', requireCa, async (req: AuthedRe
   await deleteDoc(link.link_id, req.params.docId);
   publish(link.user_id);
   res.json({ ok: true });
+});
+
+// ════════════════════════════════════════════════════════════════════
+// CA portal v2 (D-100): email login, demo CAs, onboarding brief, practice dashboard, filing stages, private notes,
+// nudges, what-if tax computation, reports and the ITR pack. All client routes need an ACTIVE link to that CA.
+// ════════════════════════════════════════════════════════════════════
+
+
+const emailOnly = z.object({ email: z.string().trim().toLowerCase().email().max(160) });
+const caEmailHtml = (code: string) => `<!doctype html><html><body style="margin:0;background:#F7F5F0;font-family:Arial,sans-serif;">
+  <div style="max-width:460px;margin:0 auto;padding:28px 20px;"><div style="background:#fff;border-radius:16px;padding:28px;text-align:center;">
+  <div style="font-size:12px;letter-spacing:2px;color:#16544B;font-weight:700;">NEODREAMS FOR CAs</div>
+  <div style="color:#48544F;font-size:14px;margin-top:14px;">Your login code is</div>
+  <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#1A2421;margin:10px 0;">${code}</div>
+  <div style="color:#7C8782;font-size:13px;">It expires in 10 minutes. If you didn't request it, ignore this email.</div></div></div></body></html>`;
+
+// POST /ca/auth/email/send — a CA logs in (or signs up) with a code sent to their email (no SMS/DLT needed).
+caRouter.post('/auth/email/send', caAuthLimit, async (req, res) => {
+  const parsed = emailOnly.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_email', message: 'Enter a valid email address.' });
+  const { email } = parsed.data;
+  const sent = await one<{ c: number }>(`SELECT COUNT(*)::int AS c FROM otp_codes WHERE email = $1 AND purpose = 'ca_login' AND created_at > now() - INTERVAL '1 hour'`, [email]);
+  if ((sent?.c ?? 0) >= 5) return res.status(429).json({ error: 'too_many', message: 'Too many codes requested. Try again in an hour.' });
+  const otp = config.isDev ? '424242' : crypto.randomInt(100000, 999999).toString();
+  await query(`INSERT INTO otp_codes (email, code_hash, expires_at, purpose) VALUES ($1,$2, now() + INTERVAL '10 minutes', 'ca_login')`, [email, await bcrypt.hash(otp, 8)]);
+  const ok = await sendEmail(email, `${otp} is your NeoDreams CA login code`, caEmailHtml(otp));
+  if (config.emailProvider !== 'resend') console.log(`[email:dev] CA OTP for ${email}: ${otp}`);
+  if (!ok) return res.status(502).json({ error: 'email_failed', message: 'We couldn’t send the email. Please try again in a minute.' });
+  const exists = await one(`SELECT 1 FROM cas WHERE lower(email) = $1 AND deleted_at IS NULL`, [email]);
+  res.json({ sent: true, has_account: !!exists });
+});
+
+// POST /ca/auth/email/verify — right code → logged in; no account yet → a 30-minute signup token for /auth/email/register.
+caRouter.post('/auth/email/verify', caAuthLimit, async (req, res) => {
+  const parsed = emailOnly.extend({ otp: z.string().length(6) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: 'Enter the 6-digit code.' });
+  const { email, otp } = parsed.data;
+  const row = await one<any>(`SELECT * FROM otp_codes WHERE email = $1 AND purpose = 'ca_login' AND consumed = false AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [email]);
+  if (!row) return res.status(400).json({ error: 'otp_expired', message: 'Code expired or not found. Request a new one.' });
+  if (row.attempts >= 3) return res.status(429).json({ error: 'locked', message: 'Too many attempts. Request a new code in 15 minutes.' });
+  if (!(await bcrypt.compare(otp, row.code_hash))) {
+    await query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1`, [row.id]);
+    return res.status(400).json({ error: 'wrong_otp', message: `Incorrect code. ${2 - row.attempts} attempts remaining.` });
+  }
+  await query(`UPDATE otp_codes SET consumed = true WHERE id = $1`, [row.id]);
+  const ca = await one<any>(`SELECT ca_id, name, connect_code FROM cas WHERE lower(email) = $1 AND deleted_at IS NULL ORDER BY email_verified DESC LIMIT 1`, [email]);
+  if (!ca) {
+    const signupToken = jwt.sign({ email, role: 'ca-signup' }, config.jwtSecret, { expiresIn: '30m' } as jwt.SignOptions);
+    return res.json({ needs_signup: true, signup_token: signupToken, email });
+  }
+  await query(`UPDATE cas SET email_verified = true, last_active_at = now() WHERE ca_id = $1`, [ca.ca_id]);
+  const { accessToken, refreshToken } = caTokens(ca.ca_id);
+  res.json({ access_token: accessToken, refresh_token: refreshToken, ca });
+});
+
+// POST /ca/auth/email/register — finish signup after the email code (self-declared ICAI details; verification later).
+caRouter.post('/auth/email/register', caAuthLimit, async (req, res) => {
+  const parsed = z.object({
+    signup_token: z.string().min(10), name: z.string().min(2).max(120), icai_number: z.string().min(3).max(40), city: z.string().min(1).max(100),
+    firm_name: z.string().max(160).optional(), mobile: z.string().regex(/^\+91[6-9]\d{9}$/).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: parsed.error.issues[0].message });
+  let email = '';
+  try {
+    const p = jwt.verify(parsed.data.signup_token, config.jwtSecret) as any;
+    if (p.role !== 'ca-signup' || !p.email) throw new Error('bad');
+    email = p.email;
+  } catch { return res.status(401).json({ error: 'expired', message: 'Your sign-up session expired. Request a new code.' }); }
+  const d = parsed.data;
+  if (await one(`SELECT 1 FROM cas WHERE lower(email) = $1 AND deleted_at IS NULL`, [email])) return res.status(409).json({ error: 'exists', message: 'A CA account already exists for this email. Log in instead.' });
+  if (d.mobile && await one(`SELECT 1 FROM cas WHERE mobile = $1 AND deleted_at IS NULL`, [d.mobile])) return res.status(409).json({ error: 'exists', message: 'That mobile number is already on a CA account.' });
+  const ca = await one<any>(
+    `INSERT INTO cas (mobile, name, icai_number, email, email_verified, city, firm_name, connect_code) VALUES ($1,$2,$3,$4,true,$5,$6,$7) RETURNING ca_id, name, connect_code`,
+    [d.mobile || null, d.name, d.icai_number, email, d.city, d.firm_name || null, await uniqueCaCode()]);
+  const { accessToken, refreshToken } = caTokens(ca.ca_id);
+  res.json({ access_token: accessToken, refresh_token: refreshToken, ca });
+});
+
+// Demo CAs (fake practices linked to demo personas). GET lists them; POST logs in and resets the practice.
+caRouter.get('/auth/demo', (_req, res) => {
+  if (!config.demoLoginEnabled) return res.json([]);
+  res.json(DEMO_CAS.map((d) => ({ key: d.key, name: d.name, firm: d.firm, city: d.city, blurb: d.blurb, clients: d.clients.length })));
+});
+caRouter.post('/auth/demo', rateLimit({ windowMs: 60_000, max: 10, keyPrefix: 'cademo' }), async (req, res) => {
+  if (!config.demoLoginEnabled) return res.status(404).json({ error: 'demo_disabled', message: 'Demo login is not available.' });
+  try {
+    const ca = await seedDemoCa(String(req.body?.ca || 'meera').toLowerCase().slice(0, 20));
+    const { accessToken, refreshToken } = caTokens(ca.ca_id);
+    res.json({ access_token: accessToken, refresh_token: refreshToken, ca, is_demo: true });
+  } catch (e: any) { console.error('[ca demo]', e?.message); res.status(500).json({ error: 'demo_failed', message: 'Could not open the demo practice. Please try again.' }); }
+});
+
+// Onboarding brief: shown once after a CA first logs in (demo CAs see it every login).
+caRouter.get('/profile', requireCa, async (req: AuthedRequest, res) => {
+  const ca = await one<any>(`SELECT ca_id, name, email, mobile, firm_name, icai_number, city, connect_code, verified, is_demo, onboarded_at FROM cas WHERE ca_id = $1 AND deleted_at IS NULL`, [req.caId]);
+  if (!ca) return res.status(404).json({ error: 'not_found' });
+  res.json({ ...ca, mobile: ca.mobile ? maskMobile(ca.mobile) : null, onboarded: !!ca.onboarded_at, stages: CA_STAGES, nudgeTopics: NUDGE_TOPICS });
+});
+caRouter.post('/profile/onboarded', requireCa, async (req: AuthedRequest, res) => {
+  await query(`UPDATE cas SET onboarded_at = now() WHERE ca_id = $1`, [req.caId]);
+  res.json({ ok: true });
+});
+
+// Practice dashboard.
+caRouter.get('/dashboard', requireCa, async (req: AuthedRequest, res) => {
+  await query(`UPDATE cas SET last_active_at = now() WHERE ca_id = $1`, [req.caId]);
+  res.json(await caDashboard(req.caId!));
+});
+caRouter.get('/deadlines', requireCa, (_req, res) => res.json(upcomingDeadlines(new Date(), 10)));
+
+async function liveLink(req: AuthedRequest, res: any) {
+  const link = await getActiveLink(req.params.id, { caId: req.caId });
+  if (!link) { res.status(404).json({ error: 'not_found', message: 'This client isn’t connected to you.' }); return null; }
+  return link as any;
+}
+
+// Filing stage + private notes.
+caRouter.patch('/clients/:id/stage', requireCa, async (req: AuthedRequest, res) => {
+  const stage = String(req.body?.stage || '');
+  if (!isStage(stage)) return res.status(400).json({ error: 'invalid_stage' });
+  const link = await liveLink(req, res); if (!link) return;
+  await setStage(link.link_id, stage);
+  if (stage === 'client_review') await notifyUserOfCa(link.user_id, link.link_id, 'message', 'Your tax computation is ready for you to review.');
+  if (stage === 'filed') await notifyUserOfCa(link.user_id, link.link_id, 'message', 'Your ITR has been filed. Please e-verify it within 30 days.');
+  publish(link.user_id);
+  res.json({ ok: true, stage });
+});
+caRouter.get('/clients/:id/notes', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  res.json({ notes: await getNotes(link.link_id) });
+});
+caRouter.put('/clients/:id/notes', requireCa, async (req: AuthedRequest, res) => {
+  const parsed = z.object({ notes: z.string().max(8000) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
+  const link = await liveLink(req, res); if (!link) return;
+  await saveNotes(link.link_id, parsed.data.notes);
+  res.json({ ok: true });
+});
+
+// Nudge: alert + push + a line in the chat. One per 10 minutes per client.
+caRouter.post('/clients/:id/nudge', requireCa, async (req: AuthedRequest, res) => {
+  const parsed = z.object({ topic: z.enum(NUDGE_TOPICS.map((t) => t.key) as [NudgeTopic, ...NudgeTopic[]]), note: z.string().max(300).optional() }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_input', message: 'Pick what the nudge is about.' });
+  if (parsed.data.topic === 'custom' && !parsed.data.note?.trim()) return res.status(400).json({ error: 'invalid_input', message: 'Add a short note for “Something else”.' });
+  const link = await liveLink(req, res); if (!link) return;
+  const ca = await one<{ name: string }>(`SELECT name FROM cas WHERE ca_id = $1`, [req.caId]);
+  try { res.json(await nudgeClient(link, ca?.name || 'Your CA', parsed.data.topic, parsed.data.note)); }
+  catch (e: any) { res.status(e.code === 'too_soon' ? 429 : 400).json({ error: e.code || 'failed', message: e.message }); }
+});
+
+// What-if tax computation (nothing is saved to the client's profile).
+caRouter.get('/clients/:id/whatif', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  const p = await loadProfileData(link.user_id);
+  if (!p) return res.status(404).json({ error: 'no_profile' });
+  const base = assembleFilingInputs(p);
+  res.json({ fields: WHATIF_FIELDS, base, result: whatIfReturn(base, {}) });
+});
+caRouter.post('/clients/:id/whatif', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  const p = await loadProfileData(link.user_id);
+  if (!p) return res.status(404).json({ error: 'no_profile' });
+  const overrides = (req.body?.overrides && typeof req.body.overrides === 'object') ? req.body.overrides : {};
+  const r = whatIfReturn(assembleFilingInputs(p), overrides);
+  if (req.body?.share) {
+    const text = whatIfSummary(r);
+    await sendMessage(link.link_id, 'ca', text);
+    await notifyUserOfCa(link.user_id, link.link_id, 'message', 'Your CA shared an updated tax computation.');
+    publish(link.user_id);
+    return res.json({ ...r, shared: true, message: text });
+  }
+  res.json(r);
+});
+
+// Reports: printable computation sheet, client summary, ITR pack.
+caRouter.get('/clients/:id/report/computation', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  const p = await loadProfileData(link.user_id);
+  if (!p) return res.status(404).json({ error: 'no_profile' });
+  const docTypes = (await listRecords(link.user_id)).map((r) => r.doc_type);
+  const u = await one<{ name: string }>(`SELECT name FROM users WHERE user_id = $1`, [link.user_id]);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(computationHtml(taxStory(p, docTypes), u?.name || ''));
+});
+caRouter.get('/clients/:id/report/summary', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  const p = await loadProfileData(link.user_id);
+  if (!p) return res.status(404).json({ error: 'no_profile' });
+  const ca = await one<any>(`SELECT name, firm_name, icai_number FROM cas WHERE ca_id = $1`, [req.caId]);
+  const u = await one<any>(`SELECT name, city, state, employment_type, age, dependents_count FROM users WHERE user_id = $1`, [link.user_id]);
+  const f = fullFiling(p), rec = f.recommendedRegime === 'old' ? f.old : f.new, oth = f.recommendedRegime === 'old' ? f.new : f.old;
+  const nw = computeNetWorth(p), sc = computeScore(p), ded = deductionUsage(p), ins = analyseInsurance(p);
+  const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+  const row = (l: string, v: string, b = false) => `<tr${b ? ' class="b"' : ''}><td>${esc(l)}</td><td class="n">${esc(v)}</td></tr>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Client summary — ${esc(u?.name)}</title><style>
+    body{font-family:Arial,sans-serif;color:#1A2421;max-width:760px;margin:28px auto;padding:0 20px;font-size:13px}
+    h1{font-size:22px;margin:0}h2{font-size:14px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:1px;color:#16544B}
+    table{width:100%;border-collapse:collapse}td{padding:5px 6px;border-bottom:1px solid #E7E2D6}td.n{text-align:right;font-variant-numeric:tabular-nums}
+    tr.b td{font-weight:700}.m{color:#7C8782;font-size:11px}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0B2F2A;padding-bottom:10px}
+    @media print{body{margin:0}}</style></head><body>
+    <div class="top"><div><h1>${esc(u?.name || 'Client')}</h1><div class="m">${esc([u?.city, u?.state].filter(Boolean).join(', '))} · ${esc(String(u?.employment_type || '').replace(/_/g, ' '))}${u?.age ? ` · ${u.age} yrs` : ''} · ${u?.dependents_count || 0} dependents</div></div>
+    <div class="m" style="text-align:right">${esc(ca?.name)}${ca?.firm_name ? `<br>${esc(ca.firm_name)}` : ''}${ca?.icai_number ? `<br>ICAI ${esc(ca.icai_number)}` : ''}<br>${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+    <h2>Tax — FY ${esc(f.fy)}</h2><table>
+    ${row('ITR form', `${f.form.code} (${f.form.name})`)}${row('Recommended regime', f.recommendedRegime === 'old' ? 'Old' : 'New')}
+    ${row('Gross total income', inrIN(rec.grossTotalIncome))}${row('Deductions', inrIN(rec.deductions))}${row('Taxable income', inrIN(rec.totalIncome))}
+    ${row('Total tax', inrIN(rec.totalTax), true)}${row(`Tax under the ${f.recommendedRegime === 'old' ? 'new' : 'old'} regime`, inrIN(oth.totalTax))}
+    ${row('Taxes paid (TDS + advance)', inrIN(rec.taxesPaid))}${row(rec.refundOrPayable >= 0 ? 'Refund due' : 'Tax payable', inrIN(Math.abs(rec.refundOrPayable)), true)}</table>
+    ${f.needsCA?.required ? `<p class="m">Note: ${esc(f.needsCA.reason)}</p>` : ''}
+    <h2>Deductions (old regime)</h2><table>${ded.items.map((d: any) => row(d.section, `${inrIN(d.used)} of ${inrIN(d.limit)}`)).join('')}</table>
+    <h2>Net worth</h2><table>${row('Total assets', inrIN(nw.totalAssets))}${row('Total liabilities', inrIN(nw.totalLiabilities))}${row('Net worth', inrIN(nw.netWorth), true)}</table>
+    <h2>Insurance</h2><table>${row('Term life cover (current / suggested)', `${inrIN(ins.term.current)} / ${inrIN(ins.term.recommended)}`)}${row('Health cover (current / suggested)', `${inrIN(ins.health.current)} / ${inrIN(ins.health.recommended)}`)}</table>
+    <h2>Money Health Score</h2><table>${row('Score', `${sc.score} / 100`, true)}</table>
+    <p class="m" style="margin-top:22px">Computed by NeoDreams from the client's own data and uploads. Verify against Form 26AS / AIS before filing. Prepared for the client's own Chartered Accountant.</p>
+    <script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(html);
+});
+caRouter.get('/clients/:id/itr-pack', requireCa, async (req: AuthedRequest, res) => {
+  const link = await liveLink(req, res); if (!link) return;
+  const u = await one<{ name: string }>(`SELECT name FROM users WHERE user_id = $1`, [link.user_id]);
+  const pack = await buildItrPack(link.user_id, u?.name || '');
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', `attachment; filename="${pack.fileName}"`);
+  res.send(pack.zip);
 });

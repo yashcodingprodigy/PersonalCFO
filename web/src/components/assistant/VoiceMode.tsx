@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { post, api } from '@/lib/api';
-import { listen, speak, stopSpeaking, voiceStatus, cleanForSpeech, ListenHandle, VoiceLang, ListenError, releaseMic, readyChime, watchBargeIn } from '@/lib/voice';
+import { listen, speak, stopSpeaking, voiceStatus, resetVoiceStatus, cleanForSpeech, ListenHandle, VoiceLang, ListenError, releaseMic, readyChime, watchBargeIn } from '@/lib/voice';
 import type { TKey } from '@/lib/i18n';
 import { ReplyVisuals } from './Visuals';
 
@@ -35,7 +35,9 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
   const [note, setNote] = useState('');
   const [engine, setEngine] = useState<'human' | 'browser'>('browser');
   const [opening, setOpening] = useState<string | null>(null);
-  const [locked, setLocked] = useState<string | null>(null); // voice is a Pro feature (D-80) // "Opening Insurance…" while the answer is written
+  const [locked, setLocked] = useState<string | null>(null);
+  const [outOfReplies, setOutOfReplies] = useState(false);   // D-100: Plan used its 10 voice replies this month
+  const [vusage, setVusage] = useState<{ used: number; limit: number | null; left: number | null; plan: string } | null>(null); // voice is a Pro feature (D-80) // "Opening Insurance…" while the answer is written
   const convRef = useRef<string | null>(conversationId || null);
   const handleRef = useRef<ListenHandle | null>(null);
   const alive = useRef(true);
@@ -58,7 +60,8 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
     let t0: ReturnType<typeof setTimeout> | undefined;
     voiceStatus().then((s) => {
       if (!alive.current) return;
-      if (s.allowed === false) { setLocked(s.upgrade || 'The voice assistant comes with Pro.'); return; }
+      if (s.usage) setVusage(s.usage);
+      if (s.allowed === false) { setOutOfReplies(!!s.usage && s.usage.left === 0); setLocked(s.upgrade || 'The voice assistant comes with Pro.'); return; }
       setEngine((lang === 'hi' ? (s.ttsHi || s.tts) : s.tts) !== 'browser' ? 'human' : 'browser');
       t0 = setTimeout(() => turn(), 350); // start listening right away
     });
@@ -126,6 +129,8 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
       setOpening(null);
       if (res.conversation_id && res.conversation_id !== convRef.current) { convRef.current = res.conversation_id; onConversation?.(res.conversation_id); }
       const answer: string = res.message?.content || '';
+      if (res.voice_usage) setVusage(res.voice_usage);
+      const lastReply = !!res.voice_usage && res.voice_usage.plan !== 'pro' && res.voice_usage.left === 0;
       if (res.data_changed || /✨|✅/.test(answer)) onDataChanged?.();
       // Actions (open a page, pin a guide, update a dream…) happen right away, behind this screen.
       const fresh = (res.actions || []).filter((a: any) => !(a.type === 'navigate' && openedPaths.has(a.path)));
@@ -140,9 +145,12 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
       unwatch();
       if (!alive.current) return;
       if (navigated) { close(); return; } // step aside so the page (and its guide) is visible
+      if (lastReply) { resetVoiceStatus(); setOutOfReplies(true); setLocked('out'); return; }   // that was the 10th: show the Pro nudge
       if (phaseRef.current === 'speaking') turn(); // keep the conversation going
     } catch (e: any) {
-      setOpening(null); setP('idle'); setNote(e.message || 'Something went wrong.');
+      setOpening(null);
+      if (e?.code === 'plan_limit' || e?.code === 'plan_feature') { resetVoiceStatus(); setOutOfReplies(e.code === 'plan_limit'); setLocked(e.message || 'out'); return; }
+      setP('idle'); setNote(e.message || 'Something went wrong.');
     }
   }
 
@@ -161,10 +169,21 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z" /></svg>
         </button>
         <span className="relative w-36 h-36 rounded-full pw-orb opacity-60" />
-        <h2 className="mt-8 font-display text-3xl text-center">{lang === 'hi' ? 'Neo से बात करना Pro में मिलता है' : 'Talking to Neo is a Pro feature'}</h2>
-        <p className="mt-3 text-white/70 text-center max-w-md">{lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹4,200/साल (₹350/महीना)।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹4,200/year (₹350/month) or ₹499/month.'}</p>
+        <h2 className="mt-8 font-display text-3xl text-center">{outOfReplies
+          ? (lang === 'hi' ? `इस महीने के ${vusage?.limit ?? 10} वॉइस जवाब पूरे हो गए` : `You've used this month's ${vusage?.limit ?? 10} voice replies`)
+          : (lang === 'hi' ? 'Neo से बात करना Plan और Pro में मिलता है' : 'Talking to Neo comes with Plan and Pro')}</h2>
+        <p className="mt-3 text-white/70 text-center max-w-md">{outOfReplies
+          ? (lang === 'hi' ? 'Pro में हर महीने 200 वॉइस जवाब (20 गुना), 1,000 सवाल और 100 AI डॉक्यूमेंट रीड मिलते हैं — ₹4,200/साल (₹350/महीना)। आपके वॉइस जवाब 1 तारीख़ को फिर मिलेंगे।' : 'Pro gives you 200 voice replies a month (20× Plan), 1,000 questions and 100 AI document reads: ₹4,200/year (₹350/month) or ₹499/month. Your free voice replies come back on the 1st.')
+          : (lang === 'hi' ? 'English और हिंदी में वॉइस असिस्टेंट, असीमित चैट और 100 AI डॉक्यूमेंट रीड — ₹4,200/साल (₹350/महीना)।' : 'Voice assistant in English & हिंदी, unlimited chat and 100 AI document reads a month: ₹4,200/year (₹350/month) or ₹499/month.')}</p>
+        {outOfReplies && (
+          <ul className="mt-5 grid gap-1.5 text-sm text-white/85">
+            {(lang === 'hi' ? ['हर महीने 200 वॉइस जवाब', 'असीमित चैट (फ़ेयर यूज़)', '100 AI डॉक्यूमेंट रीड', 'प्रायोरिटी सपोर्ट'] : ['200 voice replies a month', 'Unlimited chat (fair use)', '100 AI document reads', 'Priority support']).map((x) => (
+              <li key={x} className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-mint-400" />{x}</li>
+            ))}
+          </ul>
+        )}
         <div className="mt-8 flex flex-wrap gap-3 justify-center">
-          <a href="/plans" className="rounded-full bg-mint-500 text-pine-950 px-6 py-3 text-sm font-bold hover:bg-mint-400">{lang === 'hi' ? 'Pro देखें' : 'See Pro'}</a>
+          <a href="/plans" className="rounded-full bg-mint-500 text-pine-950 px-6 py-3 text-sm font-bold hover:bg-mint-400">{lang === 'hi' ? 'Pro पर अपग्रेड करें' : 'Upgrade to Pro'}</a>
           <button onClick={onSwitchToChat} className="rounded-full bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">{lang === 'hi' ? 'टाइप करके पूछें' : 'Type to Neo instead'}</button>
         </div>
       </div>
@@ -179,7 +198,13 @@ export function VoiceMode({ onClose, onSwitchToChat, onDataChanged, conversation
             <button key={l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1 ${lang === l ? 'bg-white text-pine-950' : 'text-white/70'}`}>{l === 'en' ? 'English' : 'हिंदी'}</button>
           ))}
         </div>
-        <span className="text-[11px] text-white/50">{engine === 'human' ? t('vo.human') : t('vo.device')}</span>
+        {vusage && vusage.plan !== 'pro' && vusage.limit ? (
+          // D-100: Plan's 10 voice replies, counting down
+          <a href="/plans" className="flex flex-col items-center gap-1 text-[11px] text-white/70 hover:text-white" title={lang === 'hi' ? 'ज़्यादा के लिए Pro' : 'Get more with Pro'}>
+            <span className="font-semibold tabular-nums">{lang === 'hi' ? `${vusage.left ?? 0}/${vusage.limit} वॉइस जवाब बाक़ी` : `${vusage.left ?? 0} of ${vusage.limit} voice replies left`}</span>
+            <span className="block w-32 h-1.5 rounded-full bg-white/15 overflow-hidden"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.round(((vusage.left ?? 0) / vusage.limit) * 100)}%`, background: (vusage.left ?? 0) <= 2 ? '#FFB547' : '#4ECCAE' }} /></span>
+          </a>
+        ) : <span className="text-[11px] text-white/50">{engine === 'human' ? t('vo.human') : t('vo.device')}</span>}
         <button onClick={close} aria-label={t('as.close')} className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z" /></svg>
         </button>

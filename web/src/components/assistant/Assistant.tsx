@@ -62,9 +62,10 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     try { g ? sessionStorage.setItem(GUIDE_KEY, JSON.stringify(g)) : sessionStorage.removeItem(GUIDE_KEY); } catch {}
   }, []);
 
-  // Voice is a Pro feature (D-80): show a small "Pro" badge on the Talk option when it's locked.
+  // Voice: Plan has 10 replies a month, Pro 200 (D-100) — show what's left, or a "Pro" badge when it's locked.
   const [voiceLocked, setVoiceLocked] = useState(false);
-  useEffect(() => { if (mode === 'chooser') voiceStatus().then((s) => setVoiceLocked(s.allowed === false)).catch(() => {}); }, [mode]);
+  const [voiceLeft, setVoiceLeft] = useState<number | null>(null);   // D-100: Plan's voice replies left this month
+  useEffect(() => { if (mode === 'chooser') voiceStatus().then((s) => { setVoiceLocked(s.allowed === false); setVoiceLeft(s.usage && s.usage.plan !== 'pro' ? s.usage.left : null); }).catch(() => {}); }, [mode]);
 
   const newChat = useCallback(() => { setConvId(null); setQuestion(undefined); setChatKey((k) => k + 1); }, [setConvId]);
   const open = useCallback((m: 'chooser' | 'chat' | 'voice' = 'chooser', q?: string) => { setQuestion(q); setMode(m); }, []);
@@ -105,7 +106,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
             <p className="font-display text-lg">{t('as.howTalk')}</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button onClick={() => setMode('voice')} className="group relative rounded-2xl p-4 text-left text-white pw-voice-bg hover:scale-[1.02] transition-transform">
-                {voiceLocked && <span className="absolute top-2 right-2 chip bg-mint-500 text-pine-950 text-[10px]">Pro</span>}
+                {voiceLocked ? <span className="absolute top-2 right-2 chip bg-mint-500 text-pine-950 text-[10px]">Pro</span>
+                  : voiceLeft != null ? <span className="absolute top-2 right-2 chip bg-white/15 text-white text-[10px]">{voiceLeft} left</span> : null}
                 <span className="block w-10 h-10 rounded-full pw-orb-mini mb-3" />
                 <span className="block font-bold">{t('as.voice')}</span>
                 <span className="block text-[11px] text-white/70 mt-0.5">{t('as.voiceSub')}</span>

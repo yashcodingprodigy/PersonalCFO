@@ -1,5 +1,5 @@
 // What each plan gets (pricing v2, D-80) and the monthly usage counters behind the caps.
-//   • Plan    — the full money brain; no voice assistant; capped AI chats + AI document reads
+//   • Plan    — the full money brain; a taste of voice (10 replies/month, D-100); capped AI chats + AI document reads
 //   • Pro     — Plan + voice assistant (EN/HI) + effectively unlimited AI (fair-use caps)
 //   • Student — Plan features with lower caps; needs a verified college email
 // Who gets which features:
@@ -34,6 +34,17 @@ export async function planFor(userId: string): Promise<PlanKey> {
 
 export async function hasVoice(userId: string): Promise<boolean> {
   return PLANS[await planFor(userId)].voice;
+}
+
+/** Voice replies used / allowed this month (D-100: Plan has 10, Pro 200). `left` null = no cap. */
+export async function voiceUsage(userId: string): Promise<{ plan: PlanKey; used: number; limit: number | null; left: number | null }> {
+  const plan = await planFor(userId);
+  const l = limitFor(plan, 'voice');
+  const row = await one<{ count: number; bonus: number }>(`SELECT count, bonus FROM usage_counters WHERE user_id = $1 AND period = $2 AND kind = 'voice'`, [userId, period()]);
+  const used = row?.count ?? 0;
+  if (l === Infinity) return { plan, used, limit: null, left: null };
+  const limit = l > 0 ? l + (row?.bonus ?? 0) : 0;
+  return { plan, used, limit, left: Math.max(0, limit - used) };
 }
 
 export interface QuotaResult { ok: boolean; plan: PlanKey; used: number; limit: number }
@@ -91,7 +102,12 @@ export function limitMessage(kind: UsageKind, plan: PlanKey, limit: number, lang
   if (kind === 'voice' && limit <= 0) {
     return lang === 'hi'
       ? 'वॉइस असिस्टेंट Pro प्लान में मिलता है। आप टाइप करके Neo से पूछ सकते हैं, या Pro पर अपग्रेड करें।'
-      : 'The voice assistant comes with Pro. You can keep typing to Neo, or upgrade to Pro to talk.';
+      : 'The voice assistant comes with Plan (10 replies a month) and Pro (200). You can keep typing to Neo.';
+  }
+  if (kind === 'voice' && plan !== 'pro') {
+    return lang === 'hi'
+      ? `आपने इस महीने के ${limit} वॉइस जवाब इस्तेमाल कर लिए। Pro में हर महीने 200 वॉइस जवाब, 1,000 सवाल और 100 AI डॉक्यूमेंट रीड मिलते हैं — या टाइप करके Neo से बात करते रहें।`
+      : `You've used your ${limit} voice replies for this month. Pro gives you 200 voice replies, 1,000 questions and 100 AI document reads a month — or keep typing to Neo for free.`;
   }
   const what = kind === 'chat' ? (lang === 'hi' ? 'सवाल' : 'questions to Neo') : kind === 'doc' ? (lang === 'hi' ? 'AI डॉक्यूमेंट रीड' : 'AI document reads') : (lang === 'hi' ? 'वॉइस जवाब' : 'voice replies');
   return lang === 'hi'
