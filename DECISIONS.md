@@ -808,6 +808,18 @@ Still web-only on purpose: the CA portal (a desk tool for professionals) and buy
 Still true: a private user ↔ own-CA tool — no CA listing, discovery or fees (ICAI, §11).
 **Why:** owner asked for smaller rewards, honest partial progress, fresh next steps, a taste of voice that sells Pro, regular Pro nudges, and a proper CA side of the app.
 
+### D-101 — Financial model v3.2: Plan voice, smaller perks, enterprise price from Vighnesh's benchmarks (16 Dec 2026)
+**Decision:** `NeoDreams-Financial-Model-v3.2.xlsx` (generator `finance/model_v3_2/`, `bridge.py` rebuilds v3.1 → v3.2 one change at a
+time; `STEP` env var 0–4). Changes: Plan voice 5 replies/month, 3 used on average (≈ ₹27 per Plan member per year); scratch-card perks
+₹15 → ₹6 (D-100); new-member mix Plan/Pro/Student 70/15/15 → 68/17/15 (**assumption** — voice taste + Pro nudges; to be checked by
+Vighnesh's Task 9 Part D pricing test); enterprise seat ₹1,190 → ₹1,540 ex-GST (≈20% below Plan yearly ex-GST; Vighnesh Task 2 Part C
+employer-perk benchmarks ₹1,740–₹3,999; paid by NEFT). Base case: ARR Mar 2032 ₹15.9 Cr → ₹17.2 Cr, EBITDA FY31-32 −₹1.72 Cr → −₹0.83 Cr,
+EBITDA positive Dec 2031 (was after Mar 2032), cash-flow positive Aug 2031 (was Nov 2031), deepest loss ₹11.9 Cr → ₹10.6 Cr, peak burn
+₹30.5 L → ₹28.4 L; lowest pre-seed cash ₹88.9 L; funding plan unchanged (₹2 Cr pre-seed, ₹7.5 Cr seed). The voice change alone is small
+(EBITDA FY31-32 −₹4.6 L, deepest loss −₹11 L) and the perk cut more than pays for it. Bear case still runs out of cash after the seed
+(−₹3.0 Cr, was −₹4.4 Cr) — a bridge or earlier Series A would be needed there. Investor deck + doc still carry v3 numbers.
+**Why:** owner asked how Plan's 5 voice replies change the model, and to use what's useful from Vighnesh's Task 2/8/9 workbooks.
+
 ---
 
 ## E. Reversals / revisits log
