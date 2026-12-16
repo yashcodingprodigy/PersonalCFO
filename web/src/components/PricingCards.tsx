@@ -64,8 +64,8 @@ export function PricingCards({
           {cycle === 'annual' ? fill(t.billedYearly, { total: inr(now) }) : fill(t.billedMonthly, { total: inr(now * 12) })}
         </p>
         {now < list && <p className={`text-xs font-semibold mt-1 ${dark ? 'text-mint-300' : 'text-pine-700'}`}>Employee price (usual {inr(list)})</p>}
-        {cycle === 'annual' && save > 0 && !dark && (
-          <span className={`mt-2 inline-block chip ${gold ? 'bg-white/70 text-[#5A3E05]' : 'bg-mint-100 text-pine-800'}`} title={fill(t.yearlyExplain, yearlyVars(k))}>{fill(t.saveChip, { save: inr(save) })}</span>
+        {cycle === 'annual' && save > 0 && (
+          <span className={`mt-2 inline-block chip ${gold ? 'bg-white/70 text-[#5A3E05]' : dark ? 'bg-mint-400 text-pine-950' : 'bg-mint-100 text-pine-800'}`} title={fill(t.yearlyExplain, yearlyVars(k))}>{fill(t.saveChip, { save: inr(save) })}</span>
         )}
       </div>
     );
@@ -134,9 +134,7 @@ export function PricingCards({
           <h3 className="text-lg font-bold">{copy.plan.name}{current === 'plan' && <span className="ml-2 chip bg-white/15 text-white">✓</span>}</h3>
           <p className="text-xs text-white/60">{copy.plan.tag}</p>
           <PriceBlock k="plan" dark />
-          {cycle === 'annual' ? (
-            <p className="text-xs text-mint-300 mt-3 leading-relaxed rounded-xl bg-white/5 px-3 py-2">{fill(t.yearlyExplain, yearlyVars('plan'))}</p>
-          ) : (
+          {cycle !== 'annual' && (
             <button type="button" onClick={() => setCycle('annual')} className="mt-3 text-left text-xs font-semibold text-pine-950 bg-mint-400 hover:bg-mint-300 rounded-xl px-3 py-2">
               {fill(t.switchYearly, yearlyVars('plan'))} →
             </button>
