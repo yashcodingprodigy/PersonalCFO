@@ -1,0 +1,397 @@
+{
+ "_read_me": [
+  "ONE place for every number the financial model uses. Change a value here (not in the Excel file), add why in 'pending_reasons', then run:  python3 sync/sync.py",
+  "Sections: inputs (single values), plans (prices incl. GST + mix of new members), costs ([Plan, Pro, Student, Enterprise] per member), drivers ([FY27-28, FY28-29, FY29-30, FY30-31, FY31-32]), market (TAM/SAM lines).",
+  "Plan prices are copied automatically from server/src/config.ts by sync.py — change prices in the code, not here.",
+  "pending_reasons: {\"drivers.mchurn\": \"D-103: why\"} — sync.py moves these into the change history and empties the list.",
+  "labels = what each key means (written by the model builder; don't edit)."
+ ],
+ "inputs": {
+  "gst": 0.18,
+  "ann_share": 0.5,
+  "store_share": 0.55,
+  "store_from": 3,
+  "store_fee": 0.3,
+  "store_fee2": 0.15,
+  "web_fee": 0.0353,
+  "onboard": 60,
+  "oncost": 0.1,
+  "raise": 0.08,
+  "floor": 3,
+  "ca_flag": 0,
+  "ca_month": 37,
+  "ca_capital": 5000000,
+  "ca_po": 225000,
+  "ria_dep": 1000000,
+  "ria_month": 8,
+  "price_conv": 0.85,
+  "ent_price": 1540,
+  "ent_churn": 0.15,
+  "ent_sales": 300,
+  "pre_amt": 20000000,
+  "pre_cap": 130000000,
+  "pre_disc": 0.2,
+  "seed_amt": 75000000,
+  "seed_month": 12,
+  "seed_pre": 260000000,
+  "pool": 0.08,
+  "pre_pool": 0.02
+ },
+ "plans": {
+  "plan": {
+   "yearly": 2268,
+   "monthly": 299,
+   "mix": 0.76
+  },
+  "pro": {
+   "yearly": 4200,
+   "monthly": 499,
+   "mix": 0.1
+  },
+  "stu": {
+   "yearly": 799,
+   "monthly": 100,
+   "mix": 0.14
+  }
+ },
+ "costs": {
+  "chats": [
+   30,
+   80,
+   25,
+   30
+  ],
+  "chatc": [
+   0.15,
+   0.15,
+   0.15,
+   0.15
+  ],
+  "docs": [
+   8,
+   15,
+   4,
+   8
+  ],
+  "docc": [
+   0.6,
+   0.6,
+   0.6,
+   0.6
+  ],
+  "voice": [
+   3,
+   45,
+   0,
+   0
+  ],
+  "voicec": [
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ],
+  "data": [
+   60,
+   200,
+   30,
+   60
+  ],
+  "host": [
+   70,
+   90,
+   60,
+   70
+  ],
+  "supp": [
+   50,
+   70,
+   40,
+   60
+  ],
+  "msg": [
+   30,
+   30,
+   20,
+   30
+  ],
+  "perks": [
+   6,
+   6,
+   4,
+   4
+  ],
+  "ria": [
+   20,
+   20,
+   20,
+   10
+  ]
+ },
+ "drivers": {
+  "nu_s": [
+   60,
+   560,
+   1300,
+   2250,
+   3200
+  ],
+  "nu_e": [
+   480,
+   1200,
+   2150,
+   3100,
+   4100
+  ],
+  "ren1": [
+   0.4,
+   0.43,
+   0.48,
+   0.5,
+   0.53
+  ],
+  "ren2": [
+   0.65,
+   0.68,
+   0.7,
+   0.72,
+   0.72
+  ],
+  "mchurn": [
+   0.1,
+   0.095,
+   0.09,
+   0.085,
+   0.08
+  ],
+  "paid_cac": [
+   1300,
+   1400,
+   1500,
+   1600,
+   1700
+  ],
+  "organic": [
+   0.5,
+   0.45,
+   0.45,
+   0.47,
+   0.5
+  ],
+  "ent_add": [
+   0,
+   800,
+   4000,
+   10000,
+   18000
+  ],
+  "brand": [
+   50000,
+   110000,
+   170000,
+   250000,
+   325000
+  ],
+  "tech": [
+   30000,
+   55000,
+   90000,
+   150000,
+   220000
+  ],
+  "tools": [
+   2500,
+   2500,
+   2700,
+   2900,
+   3100
+  ],
+  "office": [
+   7000,
+   7500,
+   8000,
+   8500,
+   9000
+  ],
+  "office_sh": [
+   0.2,
+   0.35,
+   0.5,
+   0.6,
+   0.6
+  ],
+  "prof": [
+   35000,
+   50000,
+   75000,
+   110000,
+   150000
+  ],
+  "comp": [
+   400000,
+   700000,
+   1000000,
+   1200000,
+   1400000
+  ],
+  "ins": [
+   150000,
+   250000,
+   400000,
+   550000,
+   700000
+  ],
+  "travel": [
+   25000,
+   50000,
+   90000,
+   150000,
+   220000
+  ],
+  "aidx": [
+   1.0,
+   0.85,
+   0.72,
+   0.62,
+   0.55
+  ],
+  "pidx": [
+   1.0,
+   1.0,
+   1.0,
+   1.05,
+   1.05
+  ],
+  "cont": [
+   0.15,
+   0.12,
+   0.1,
+   0.08,
+   0.08
+  ],
+  "recruit": [
+   25000,
+   35000,
+   45000,
+   50000,
+   50000
+  ]
+ },
+ "market": {
+  "itr": {
+   "value": 150000000,
+   "label": "Earners with ₹15,000–₹60,000 a month personal income (any age)",
+   "note": "Estimate. PLFS 2025: regular salaried earn ~₹21–23k/month on average, self-employed ~₹12–15k, casual ~₹11.5k (≈56% self-employed, 24% salaried, 20% casual). We estimate ~15 crore people in the ₹15k–60k band — confirm with PLFS unit data in the research sprint."
+  },
+  "mf": {
+   "value": 63300000,
+   "label": "Unique mutual-fund investors (Sep 2026) — cross-check",
+   "note": "AMFI / Business Standard via 5paisa, 26 Oct 2026: 6.33 crore (PAN-based)"
+  },
+  "demat": {
+   "value": 237700000,
+   "label": "Demat accounts (Aug 2026) — cross-check, includes duplicates",
+   "note": "360 ONE Capital: 23.77 crore; many people hold several accounts"
+  },
+  "young": {
+   "value": 0.5,
+   "label": "Share with a money dream and some spare cash each month",
+   "note": "Replaces the old \"under 35\" age filter (Suhas sir: no age limit). Assumption: half of the band has ₹1,000+ spare a month and a named dream (bike, home, kids' school, wedding, parents' health). Test in sprint week 1."
+  },
+  "lang": {
+   "value": 0.65,
+   "label": "Share with a smartphone + UPI, comfortable in Hindi or English",
+   "note": "~69 crore smartphone users and 55.5 crore UPI users (Jun 2026). App works in Hindi, English and Hinglish, voice + text."
+  },
+  "wtp": {
+   "value": 0.1,
+   "label": "Share who will pay for money guidance at all",
+   "note": "Task 3 (56 interviews): ~10% pay without a trial — the hard filter"
+  },
+  "pu": {
+   "value": 100000,
+   "label": "Cross-check: PowerUp Money paid subscribers (Nov 2026)",
+   "note": "Grew from ~25,000 (Dec 2025) to 100,000+ in under a year at ₹999/yr — Indians do pay for money guidance"
+  }
+ },
+ "market_headers": {
+  "tam": "TAM — aspiring earners (₹15k–60k a month) who could use a money app for their dreams",
+  "sam": "SAM — those with a dream, some spare cash, a smartphone + UPI, Hindi or English",
+  "tam_line": "TAM people = earners in the ₹15k–60k band"
+ },
+ "pending_reasons": {},
+ "labels": {
+  "inputs.gst": "GST on subscriptions",
+  "inputs.ann_share": "Share of new consumer users choosing a yearly plan",
+  "inputs.store_share": "Share of consumer payments made inside the iOS / Android apps",
+  "inputs.store_from": "App-store payments start in month #",
+  "inputs.store_fee": "App-store fee — first 12 months of a subscription (% of price ex-GST)",
+  "inputs.store_fee2": "App-store fee — after 12 months (renewals)",
+  "inputs.web_fee": "Web payment fee incl. GST on the fee",
+  "inputs.onboard": "One-time onboarding cost per new paying user (₹)",
+  "inputs.oncost": "Employer on-costs on salaries",
+  "inputs.raise": "Yearly salary increase each April",
+  "inputs.floor": "Months of burn kept as a cash safety floor",
+  "inputs.ca_flag": "Include the insurance arm (IRDAI corporate agent subsidiary)? 1 = yes",
+  "inputs.ca_month": "Insurance arm starts in month #",
+  "inputs.ca_capital": "Insurance arm equity capital & net worth to keep (₹)",
+  "inputs.ca_po": "Insurance arm running cost (₹ / month)",
+  "inputs.ria_dep": "SEBI RIA deposit, lien-marked (₹)",
+  "inputs.ria_month": "RIA registration granted in month #",
+  "plans.plan": "Plan (5 voice replies)",
+  "plans.pro": "Pro (voice)",
+  "plans.stu": "Student",
+  "inputs.price_conv": "Conversion effect of the v3.1 price rise (1.00 = no effect)",
+  "inputs.ent_price": "Enterprise seat price (₹ / year, ex-GST)",
+  "inputs.ent_churn": "Enterprise seat churn (yearly)",
+  "inputs.ent_sales": "Sales cost per enterprise seat won (₹)",
+  "costs.chats": "Ask Neo chat answers per month [Plan, Pro, Student, Enterprise]",
+  "costs.chatc": "Cost per chat answer (₹) [Plan, Pro, Student, Enterprise]",
+  "costs.docs": "AI document reads per month [Plan, Pro, Student, Enterprise]",
+  "costs.docc": "Cost per AI document read (₹) [Plan, Pro, Student, Enterprise]",
+  "costs.voice": "Voice replies per month [Plan, Pro, Student, Enterprise]",
+  "costs.voicec": "Cost per voice reply (₹) [Plan, Pro, Student, Enterprise]",
+  "costs.data": "Data partners: AA fetches, CAS, broker APIs (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "costs.host": "Hosting, database, storage, email (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "costs.supp": "Customer support tools & tickets (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "costs.msg": "WhatsApp / SMS / push messages (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "costs.perks": "Rewards perks given away (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "costs.ria": "RIA record-keeping & compliance per client (₹ / yr) [Plan, Pro, Student, Enterprise]",
+  "drivers.nu_s": "New consumer paying users per month — first month of the year [FY27-28 … FY31-32]",
+  "drivers.nu_e": "New consumer paying users per month — last month of the year [FY27-28 … FY31-32]",
+  "drivers.ren1": "First renewal of a yearly plan (renews after year 1) [FY27-28 … FY31-32]",
+  "drivers.ren2": "Second and later renewals [FY27-28 … FY31-32]",
+  "drivers.mchurn": "Monthly-plan churn per month [FY27-28 … FY31-32]",
+  "drivers.paid_cac": "Paid-channel cost per new paying user (₹) [FY27-28 … FY31-32]",
+  "drivers.organic": "Share of new users from free channels (referral, content, employer, campus, WhatsApp share) [FY27-28 … FY31-32]",
+  "drivers.ent_add": "Enterprise seats added in the year [FY27-28 … FY31-32]",
+  "drivers.brand": "Brand, content & community (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.tech": "Base tech & tools (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.tools": "Software seats per employee (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.office": "Co-working per desk (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.office_sh": "Share of team using a paid desk [FY27-28 … FY31-32]",
+  "drivers.prof": "Professional services (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.comp": "Compliance, audits & certifications (₹ / year) [FY27-28 … FY31-32]",
+  "drivers.ins": "Business insurance (₹ / year) [FY27-28 … FY31-32]",
+  "drivers.travel": "Travel, events & meetups (₹ / month) [FY27-28 … FY31-32]",
+  "drivers.aidx": "AI cost index (1.00 = today's price per answer) [FY27-28 … FY31-32]",
+  "drivers.pidx": "List price index (1.00 = today; one 5% rise in Apr 2030) [FY27-28 … FY31-32]",
+  "drivers.cont": "Contingency on fixed costs (stage-based) [FY27-28 … FY31-32]",
+  "drivers.recruit": "Recruitment cost per hire (₹) [FY27-28 … FY31-32]",
+  "inputs.pre_amt": "Pre-seed raised on iSAFE (₹)",
+  "inputs.pre_cap": "Pre-seed iSAFE valuation cap, post-money (₹)",
+  "inputs.pre_disc": "Pre-seed iSAFE discount to the seed price",
+  "inputs.seed_amt": "Seed round raised (₹)",
+  "inputs.seed_month": "Seed money arrives in month #",
+  "inputs.seed_pre": "Seed pre-money valuation (₹)",
+  "inputs.pool": "ESOP pool created at the seed (% after the round)",
+  "inputs.pre_pool": "ESOP reserved at pre-seed for the first two hires (% of company)",
+  "market.itr": "Income-tax returns filed, AY 2026-27 (record)",
+  "market.mf": "Unique mutual-fund investors (Sep 2026) — cross-check",
+  "market.demat": "Demat accounts (Aug 2026) — cross-check, includes duplicates",
+  "market.young": "Share of filers aged under ~35",
+  "market.lang": "Share comfortable in English or Hindi on a smartphone",
+  "market.wtp": "Share who will pay for money guidance at all",
+  "market.pu": "Cross-check: PowerUp Money paid subscribers (Nov 2026)"
+ }
+}

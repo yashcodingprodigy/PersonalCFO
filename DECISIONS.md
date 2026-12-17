@@ -820,6 +820,56 @@ EBITDA positive Dec 2031 (was after Mar 2032), cash-flow positive Aug 2031 (was 
 (−₹3.0 Cr, was −₹4.4 Cr) — a bridge or earlier Series A would be needed there. Investor deck + doc still carry v3 numbers.
 **Why:** owner asked how Plan's 5 voice replies change the model, and to use what's useful from Vighnesh's Task 2/8/9 workbooks.
 
+### D-102 — Vertical-by-vertical route map + 8-week research sprint after the CA meeting (17 Dec 2026)
+**Context:** met CA Neeta Tewari and CA Mohan (Breakthrough Labs CFO webinar follow-up; brief deck `NeoDreams-Brief-for-CAs.pdf`).
+Neeta: the two hard parts are **compliance across silos (and combined)** and **trust** (people sharing Form 16 / tax docs). Mohan: list
+every vertical, go deep one at a time (rules, processes, teams, rivals, how to win, experts, how people pay); suggested ~6 more months
+of research. Owner admits he was under-prepared on exact RBI/SEBI rules and the step-by-step route.
+**Decision:** keep the plan in one interactive page, `NeoDreams-Route-Map.html` (also a Cowork artifact `neodreams-route-map`), not a
+long doc: 8 verticals (Dreams plan, Tax & ITR, CA desk = core now; Investing, Bank data = unlock with SEBI RIA; Insurance, Loans &
+credit = careful/licence question; Employer benefits = channel), each with a 4-level depth ladder (built / needs licence / later), rules,
+rivals, how we win, how people pay, experts, plan B, open questions; a 5-phase path with gates + plan B; who-to-bring-when lanes; risks;
+cross-cutting (trust, DPDP 13 May 2027, payments/app stores, company/IP, AI accountability). Replace "6 months" with an **8-week
+research sprint (Jan–Feb 2027)** ending in go / wait / drop per vertical; launch with the three no-licence verticals.
+**Findings that matter:** (1) SEBI RIA is the master key — named advice, and RIAs can be Account Aggregator FIUs (FIU must be
+RBI/SEBI/IRDAI/PFRDA-regulated). (2) **Insurance "compare real plans" may itself need IRDAI registration** (web aggregator/broker/
+corporate agent) — lawyer check in sprint week 3; safe mode = needs check + policy vault + alerts, link to insurers without ranking.
+(3) Tax: don't fight the ₹0–₹24 filing price war; win the year-round plan + CA pack; ERI Type 2 for in-app filing later; engine must
+move to the new Income-tax Act before the 2027 season. Rules are summarised from public/secondary sources — confirm before acting.
+**Why:** mentors asked for depth per vertical; owner found long docs hard to use and asked for something visual.
+
+### D-103 — Target by income, not age: aspiring earners ₹15k–60k a month, any age (17 Dec 2026)
+**Context:** meeting with Suhas sir (FYP guide): stop treating the problem as age-based (Gen Z / 22–30 "Daisy"); target an income
+group — lower-income people are the biggest dreamers ("I wish I had…") and will pay ₹200–300 for their dreams; no age limit = bigger
+TAM. Example: the trading app **Sahi** — a name the common man says naturally ("bhai, ye sahi hai"). The well-off/highly educated
+already track money, have their big dreams planned and need less guidance.
+**Decision:** core customer = **aspiring earners with ~₹15,000–₹60,000 a month personal income, any age** — salaried staff in
+tier-2/3 and metros, gig/delivery partners, shop and small-business owners, teachers, nurses, clerks, first-jobbers. Below ₹15k
+(little spare cash) reached later via employers/NGOs; above ₹60k served but not targeted. Brand name **NeoDreams stays final**; add a
+warm Hindi/Hinglish slogan and lead with the spoken name "Neo". Product direction: Hindi-first, voice-first, simple words, small
+monthly payments, WhatsApp, cheap phones/slow data. Daisy (22–30 first earner) is now one face of this group, not the whole target.
+**Evidence used:** PLFS 2025 average monthly earnings — regular salaried ~₹21–23k, self-employed ~₹12–15k, casual ~₹11.5k (no
+official band split; ~15 crore in the band is our estimate, to confirm in the sprint); ~69 crore smartphone users, 55.5 crore UPI
+users (Jun 2026); Bharat pays small subscriptions (Kuku FM ~₹899–1,499/yr with 70% tier-2+ users; STAGE 4.4M paying);
+PowerUp Money 1 lakh+ paid at ₹999–1,499/yr. PRICE ICE 360 calls ₹1.25–5 L/yr households "aspirers".
+**Model effect (via sync, assumptions marked as assumptions):** TAM base ITR filers 7.8 Cr → 15 Cr earners in band; SAM 2.5 Cr →
+4.9 Cr; mix Plan/Pro/Student 68/17/15 → 76/10/14; yearly share 65% → 50%; in-app payments 45% → 55%; monthly churn +1 pt; first
+renewal −2 pts. Base: ARR Mar 2032 ₹17.15 Cr → ₹15.83 Cr, EBITDA FY31-32 −₹0.83 Cr → −₹1.65 Cr, EBITDA+ Dec 2031 → Mar 2032,
+OCF+ Aug → Dec 2031, deepest loss ₹10.64 → ₹11.94 Cr, peak burn ₹28.4 L → ₹33.5 L. Same raise for now. The open lever is price
+shape (smaller entry plan / quarterly / employer-paid) — test, not yet decided.
+**Why:** bigger, needier market that fits "selling dreams"; the age frame excluded most people with unfunded dreams.
+
+### D-104 — Auto-sync system: model + route map update themselves after every change (17 Dec 2026)
+**Decision:** every number the model uses lives in `finance/assumptions.json` (plan prices copied automatically from
+`server/src/config.ts`); route-map content lives in `strategy/route_map.json`; `python3 sync/sync.py` hashes inputs, exits in
+~0.05 s when nothing changed, otherwise rebuilds the model (`finance/live/`, v3.2 logic + overrides, Bear/Base/Bull), recalculates,
+diffs the headline numbers, writes `CHANGES.md` + `finance/live/history.json` + the Excel "What changed" sheet, and rebuilds
+`NeoDreams-Route-Map.html` (new Numbers + What changed tabs). It also lists new D-decisions and edited cost/limit code files for
+review. Outputs: `NeoDreams-Financial-Model-LIVE.xlsx` (the current model from now on; v3.2 file kept for history) and the route map.
+Weekly scheduled task "NeoDreams weekly sync" (Mon 08:40; prompt in `sync/weekly-task-prompt.md`, created by the owner from the Scheduled sidebar) runs the same script as a safety net. Rule in CLAUDE.md §10.
+**Why:** owner wants the model and route map to stay current without asking, at low token cost — the heavy work is a script, Claude
+only edits a few JSON lines and reads a short summary.
+
 ---
 
 ## E. Reversals / revisits log

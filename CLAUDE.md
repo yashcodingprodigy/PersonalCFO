@@ -10,12 +10,12 @@ analysis). Oct 2026: vision shift to the **Money Brain / dreams-first** product;
 email-OTP login + demo login; Supabase RLS lockdown; mentor sessions with Upendra Namburi & Ellen van Andel; canvases;
 promo video. **Companion docs: `STRATEGY.md` (vision, canvases, journeys, lifecycle economics, action plan — READ
 FIRST for "what are we doing and why"), `WORKFLOW.md` (runtime flow per feature) and `DECISIONS.md` (why we chose what
-we chose, D-01…D-101). Keep all four updated. Company / brand / outreach / founder admin = §12.**
+we chose, D-01…D-104). Keep all four updated. Company / brand / outreach / founder admin = §12.**
 
 **Vision (Oct 2026 — supersedes "CFO in your pocket" as the lead message):** NeoDreams is **one money brain that turns
 every dream into a plan** — it quietly handles tax, insurance and investing in the background so the user can focus on
 the life they want (a trip, a café, parents' health, a gol gappa). Primary persona **"Daisy": 22–30 first earners,
-small-town & metro, phone-first, no advisor.** Closest competitors: **FOLO** (net-worth tracker, family sharing) and
+small-town & metro, phone-first, no advisor.** **D-103 (17 Dec): target widened to aspiring earners ₹15k–60k a month, any age — Daisy is one face of it.** Closest competitors: **FOLO** (net-worth tracker, family sharing) and
 **Jumpp** (Finvasia×YES Bank AI super-app: bank/trade/pay, Hindi voice); substitute = CA/advisor. Line: *"FOLO shows what
 you have, Jumpp helps you transact — NeoDreams tells you what to do next to get the life you want."* Canvases live in
 `NeoDreams-Business-Canvases.html` (all three; the old PNG exports with the PayWatch-era name are in `archive/old-brand/` —
@@ -745,6 +745,13 @@ Total wipe: also `DELETE FROM rag_documents;` then `DATABASE_URL=… npm run see
 
 ## 10. Working agreements
 - Owner prefers concise, direct answers; owner is new to dev/ops — explain "where to run" things.
+- **AUTO-SYNC RULE (D-104) — do this without being asked:** whenever a change touches prices, plan limits, costs, usage, team,
+  timeline, funding, target customer, verticals, rules/licences, risks or the roadmap: (1) put the number change in
+  `finance/assumptions.json` (+ a line in `pending_reasons` with the D-number) and/or the content change in `strategy/route_map.json`
+  (+ a line in `pending_notes`); (2) run `python3 sync/sync.py`; (3) if it printed ROUTE MAP REBUILT, re-publish the Cowork artifact
+  `neodreams-route-map` from `NeoDreams-Route-Map.html`; (4) tell the owner the 2–5 numbers that moved (from the summary) and add
+  the new files to the git commands. Plan prices are read from `server/src/config.ts` automatically. Never edit the LIVE xlsx or the
+  route-map HTML by hand. Never open the spreadsheet to check — the summary is enough (keeps tokens low). See `sync/README.md`.
 - **After EVERY code change, end the reply with the exact git commands to push** (`cd ~/Claude/Projects/PersonalCFO`,
   `git add …`, `git commit -m "…"`, `git push`) — owner pushes himself; never wait to be asked.
 - For deployed changes, always call out DB-migration and env-var implications before they go live.
@@ -828,6 +835,9 @@ A second account type (Chartered Accountants) alongside users. Built across phas
 ### 12.0 Status (3 Dec 2026, D-77)
 - **Name approved by CRC/MCA:** Neodream Technologies Pvt Ltd; incorporation starting via the family CA. **"NeoDreams"
   trademark looks free** in classes 9/36/42 → file in the company's name after incorporation (formal search first).
+- **Target = income, not age (D-103, 17 Dec, Suhas sir):** core customer = **aspiring earners ~₹15k–60k a month, any age** (salaried tier-2/3 + metros, gig/delivery, shop owners, teachers/nurses/clerks, first-jobbers); Daisy is one face of it. Name NeoDreams final + Hindi slogan; Hindi-first, voice-first, small monthly payments. Model: TAM 15 Cr earners (estimate), SAM 4.9 Cr; ARR 2032 ₹15.8 Cr, EBITDA+ Mar 2032 (from the LIVE model).
+- **Auto-sync (D-104):** current model = **`NeoDreams-Financial-Model-LIVE.xlsx`**, built by `python3 sync/sync.py` from `finance/assumptions.json` (generator `finance/live/`); route map from `strategy/route_map.json`; history in `CHANGES.md`. Weekly scheduled task "NeoDreams weekly sync". Rule in §10.
+- **CA meeting + Route Map (D-102, 17 Dec):** met CA Neeta Tewari + CA Mohan (brief deck `NeoDreams-Brief-for-CAs.pdf`). Feedback: compliance across silos, trust (Form 16 sharing), go deep vertical by vertical. Plan lives in **`NeoDreams-Route-Map.html`** (Cowork artifact `neodreams-route-map`): 8 verticals with depth ladders/rules/rivals/experts/plan B, 5-phase path with gates, who-when lanes, risks, **8-week research sprint Jan–Feb 2027** → go/wait/drop. Key flags: SEBI RIA also unlocks AA (FIU); insurance compare screen may need IRDAI registration (lawyer check); tax engine → new Income-tax Act before 2027 season. Edit the `V`/`PHASES`/`PEOPLE`/`RISKS`/`SPRINT` arrays in the HTML to update it.
 - **Model v3.2 — CURRENT (D-101, 16 Dec):** v3.1 + Plan 5 voice replies, smaller perks, Pro mix 17% (assumption), enterprise seat ₹1,540 (Vighnesh benchmarks). `NeoDreams-Financial-Model-v3.2.xlsx` (generator `finance/model_v3_2/`, `bridge.py` = step-by-step). Base: ARR Mar 2032 ₹17.2 Cr, EBITDA FY31-32 −₹0.83 Cr, EBITDA+ Dec 2031, OCF+ Aug 2031, deepest loss ₹10.6 Cr, peak burn ₹28.4 L; same raise.
 - **Funding plan v3.1 (D-97, 15 Dec — refines D-96; model superseded by v3.2):** same pre-seed **₹2 Cr iSAFE at ₹13 Cr cap (≤15.4%)**; seed moved earlier to **Mar 2028 (m12): ₹7.5 Cr at ₹26 Cr pre** right after the RIA (Nov 2027) and launch (~2,500 paying, ~₹57 L ARR). Model `NeoDreams-Financial-Model-v3.1.xlsx` (22 sheets incl. "What changed"; generator `finance/model_v3_1/`): new prices with a 0.85 conversion effect, 65% yearly, store fee 30% yr-1 / 15% after, contingency 15%→12%→10%→8%, 2030 price rise 5%. Base: 80,925 paying + ₹15.9 Cr ARR Mar 2032, revenue FY31-32 ₹13.1 Cr, GM 44→69%, LTV/CAC 3.7x, payback 7.2 mo, peak burn ₹30.5 L, lowest pre-seed cash ₹88.6 L, default-alive +₹26 L, deepest loss ₹11.9 Cr, OCF+ Nov 2031, EBITDA+ FY32-33, founders 58.7% after seed. **Investor deck + doc still carry v3 numbers — rebuild before sending.**
 - **Funding plan v3 (D-96, 10 Dec — refined by D-97):** pre-seed **₹2 Cr post-money iSAFE (CCPS) at ₹13 Cr cap** (≤15.4%, 20% discount, pro-rata, no board seat), gated on incorporation + Razorpay live + 100 founding members paying + trademark filed; seed **₹7 Cr at ₹32 Cr pre, Jul 2028** (gates: RIA granted, 4,000+ paying, first renewals ≥40%, ~₹80 L ARR, 2 employer pilots). Total equity ₹9 Cr; founders 62.4% after seed (Yash 61.8%). Lean costs: founder ₹60k/mo → ₹1.2L after seed; founding engineer ₹18 LPA + ESOP; MacBook Air M4 for builders; insurance arm removed; 30 people by Mar 2032. Harder assumptions: first yearly renewal 42→55%, later 65→72%, monthly churn 9→7%, paid CAC ₹1,300→1,700 (blended ₹650→850). Base: 84,915 paying + ₹15.9 Cr ARR Mar 2032, revenue FY31-32 ₹13 Cr, LTV/CAC 3.6x, payback 7 mo, GM 53→72%, peak burn ₹29 L/mo, lowest cash ₹50 L (Jun 2028), OCF+ Sep 2031, deepest loss ₹10.3 Cr; default-alive test passes. Scenario switch Inputs row 5 (Bear/Base/Bull). Model `NeoDreams-Financial-Model-v3.xlsx` (21 sheets; regenerate with `finance/model_v3/` — `python3 capture.py` then `build_v3.py`), deck `NeoDreams-Investor-Deck-v3.pptx` (42 slides, `finance/model_v3/build_deck.js`), doc https://claude.ai/artifact/74SRgUtL1x1L81FsBoVxjH (incl. negotiation playbook + walk-away lines).

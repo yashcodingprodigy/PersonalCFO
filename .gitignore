@@ -36,3 +36,9 @@ Thumbs.db
 # Misc
 coverage/
 .turbo/
+
+# auto-sync working files (D-104)
+finance/live/model.xlsx
+finance/live/model.xlsx.*
+finance/live/cap_*
+sync/__pycache__/

@@ -1,0 +1,23 @@
+[
+ {
+  "date": "2026-12-17",
+  "lines": [
+   "Route map created from strategy/route_map.json"
+  ]
+ },
+ {
+  "date": "2026-12-17",
+  "lines": [
+   "D-103: target customer changed from age (22–30) to income (₹15k–60k a month, any age) after the meeting with Suhas sir",
+   "Vertical 'Employer benefits' updated: win",
+   "Vertical 'Dreams & money plan' updated: line, open, win",
+   "Phase '2. Founding members' updated: todo",
+   "Risk added: Aspiring earners can't keep paying ₹299 a month",
+   "Risk added: “NeoDreams” doesn't feel natural to a common user",
+   "Sprint 'Week 1 Map & money' updated",
+   "Title/subtitle updated",
+   "Big-picture text updated",
+   "Who we serve updated"
+  ]
+ }
+]

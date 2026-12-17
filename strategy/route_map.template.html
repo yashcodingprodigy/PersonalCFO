@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDreams Route Map</title>
+<style>
+:root{color-scheme:light;--pine:#0B2F2A;--teal:#2C7E6C;--jade:#3FA991;--mint:#4ECCAE;--mist:#EEF7F4;--line:#D6EAE3;--ink:#12302B;--grey:#5B6E6A;--gold:#C98A1B;--red:#C2463D;--amber:#D9A441;--green:#2C9E6C}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;background:#F7FBFA;color:var(--ink);font-size:14px;line-height:1.45}
+header{background:var(--pine);color:#fff;padding:18px 22px 0}
+header h1{margin:0;font-size:21px;letter-spacing:-.2px}
+header p{margin:4px 0 12px;color:#BFE3D8;font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#BFE3D8;padding:10px 14px;font-size:13.5px;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:#F7FBFA;color:var(--pine)}
+main{padding:20px 22px 40px;max-width:1240px;margin:0 auto}
+h2{font-size:19px;margin:0 0 4px}
+.sub{color:var(--grey);margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--teal);margin:0 4px 4px 0}
+.pill.red{background:#FBE9E7;color:var(--red)}.pill.amber{background:#FBF1DC;color:#9A6A0F}.pill.green{background:#E3F5EC;color:#1F7A52}.pill.dark{background:var(--pine);color:var(--mint)}
+.muted{color:var(--grey)}
+.small{font-size:12.5px}
+a{color:var(--teal)}
+ul{margin:6px 0;padding-left:18px}li{margin:3px 0}
+.quote{border-radius:14px;padding:14px 16px;background:var(--pine);color:#E7F5F0}
+.quote b{color:var(--mint)}
+/* vertical cards */
+.vcard{cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.vcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(11,47,42,.10)}
+.vcard h3{margin:0 0 2px;font-size:16px}
+.meter{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;color:var(--grey)}
+.meter span.l{width:92px}
+.bar{flex:1;height:7px;background:var(--mist);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.ring{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--grey);margin:0 0 12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* drawer */
+#drawer{position:fixed;inset:0;background:rgba(11,47,42,.35);display:none;z-index:9}
+#drawer.open{display:block}
+#panel{position:absolute;right:0;top:0;bottom:0;width:min(760px,100%);background:#F7FBFA;overflow:auto;padding:20px 22px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+#panel .x{float:right;border:0;background:var(--pine);color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700}
+.sec{margin-top:14px}
+.sec h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--teal)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{border-radius:12px;padding:10px;border:1px solid var(--line);background:#fff;font-size:12.5px}
+.step b{display:block;font-size:13px;margin-bottom:3px}
+.step.built{background:#E3F5EC;border-color:#BFE6D2}
+.step.lic{background:#FBF1DC;border-color:#F0DDB0}
+.step.later{background:#F1F3F3;border-color:#E1E5E4}
+.step .st{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;color:var(--grey)}
+.rival{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rival:last-child{border:0}
+.rival b{min-width:130px}
+.planb{background:#FFF7E8;border:1px solid #F0DDB0;border-radius:12px;padding:10px 12px}
+.win{background:#E3F5EC;border:1px solid #BFE6D2;border-radius:12px;padding:10px 12px}
+.src{font-size:11.5px;color:var(--grey)}
+/* path */
+.path{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.phase{display:flex;flex-direction:column;gap:8px}
+.phase .head{background:var(--pine);color:#fff;border-radius:14px;padding:12px 14px}
+.phase .head .when{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.phase .head h3{margin:2px 0 0;font-size:16px}
+.gate{border:2px solid var(--jade);border-radius:12px;padding:9px 12px;background:#fff;font-size:12.5px}
+.gate b{color:var(--teal)}
+/* people */
+.lane{display:grid;grid-template-columns:200px repeat(5,1fr);gap:4px;align-items:center;font-size:12.5px}
+.lane .hd{font-weight:800;color:var(--teal);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;padding:4px}
+.lane .nm{font-weight:700;padding:6px 4px}
+.cell{height:26px;border-radius:7px}
+.cell.on{background:var(--jade)}.cell.adv{background:var(--mint)}.cell.hire{background:var(--pine)}.cell.part{background:#F0DDB0}
+/* risks */
+.risk{display:grid;grid-template-columns:1fr 92px 92px;gap:10px;align-items:start}
+.lvl{font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 6px;text-align:center}
+.lvl.H{background:#FBE9E7;color:var(--red)}.lvl.M{background:#FBF1DC;color:#9A6A0F}.lvl.L{background:#E3F5EC;color:#1F7A52}
+/* sprint */
+.week{position:relative}
+.week .wk{font-size:11px;font-weight:800;color:var(--teal);letter-spacing:.5px;text-transform:uppercase}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:13px}
+.chk input{margin-top:3px;accent-color:var(--teal)}
+.progress{height:10px;background:var(--mist);border-radius:9px;overflow:hidden;margin:6px 0 14px}
+.progress i{display:block;height:100%;background:var(--jade);width:0;transition:width .3s}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.col h3{margin:0 0 8px;font-size:15px}
+.chipv{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;font-weight:600}
+.chipv:hover{border-color:var(--jade)}
+.chipv small{display:block;font-weight:400;color:var(--grey)}
+.note{background:#FFF7E8;border:1px solid #F0DDB0;border-radius:12px;padding:10px 12px;font-size:13px}
+@media(max-width:700px){.ladder{grid-template-columns:1fr 1fr}.lane{grid-template-columns:120px repeat(5,1fr)}.risk{grid-template-columns:1fr 70px 70px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <p id="sub"></p>
+  <nav id="tabs"></nav>
+</header>
+<main id="view"></main>
+<div id="drawer"><div id="panel"></div></div>
+
+<script>
+// ---------------- DATA (injected by sync/sync.py from strategy/route_map.json — do not edit here) ----------------
+const DATA = /*__DATA__*/null;
+const NUMBERS = /*__NUMBERS__*/null;
+const CHANGELOG = /*__CHANGELOG__*/[];
+const BUILT = /*__BUILT__*/'';
+const SRC = DATA.SRC;
+function linkify(x){
+  if (typeof x === 'string') return x.replace(/\[\[([a-zA-Z0-9_]+)\]\]/g, (m,k)=> SRC[k] ? `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>` : m);
+  if (Array.isArray(x)) return x.map(linkify);
+  if (x && typeof x === 'object'){ const o={}; for (const k in x) o[k]= k==='SRC'? x[k] : linkify(x[k]); return o; }
+  return x;
+}
+const D = linkify(DATA);
+const {V, CROSS, PHASES, PEOPLE, RISKS, SPRINT} = D;
+
+// ---------------- RENDER ----------------
+const TABS = [['overview','Big picture'],['verticals','Verticals'],['path','Path & plan B'],['people','Who, when'],['risks','Risks'],['sprint','8-week sprint'],['cross','Cross-cutting'],['numbers','Numbers'],['changes','What changed']];
+let tab = 'overview';
+const $ = s => document.querySelector(s);
+function bar(v, col){return `<div class="bar"><i style="width:${v*20}%;background:${col}"></i></div>`}
+function stLabel(s){return s==='built'?'Built':s==='lic'?'Needs licence':'Later'}
+
+function renderTabs(){ $('#tabs').innerHTML = TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" data-t="${k}">${l}</button>`).join(''); }
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-t]'); if(t){ tab=t.dataset.t; draw(); window.scrollTo(0,0); return; }
+  const v = e.target.closest('[data-v]'); if(v){ openV(v.dataset.v); return; }
+  if(e.target.id==='drawer' || e.target.closest('.x')) $('#drawer').classList.remove('open');
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#drawer').classList.remove('open'); });
+
+function overview(){
+  const rings = ['Core now','Unlocks with SEBI RIA','Careful — licence question','Channel'];
+  const O = D.overview, SG = D.segment;
+  return `<h2>The big picture</h2><p class="sub">Who we serve, what mentors told us, and how the product splits into verticals. Tap any vertical to go deep.</p>
+  <div class="card" style="margin-bottom:14px;border:2px solid var(--jade)"><div class="ring">${SG.title}</div><div style="font-size:15px;font-weight:700;margin-bottom:6px">${SG.core}</div>${SG.points&&SG.points.length?`<ul>${SG.points.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}${SG.not_core?`<div class="muted small">${SG.not_core}</div>`:''}</div>
+  <div class="grid g2" style="margin-bottom:14px">${O.feedback.map(f=>`<div class="quote"><b>${f.who}</b><br>${f.text}</div>`).join('')}</div>
+  <div class="note" style="margin-bottom:16px">${O.answer}</div>
+  <div class="three">${rings.map(r=>`<div class="col card"><div class="ring">${r}</div>${V.filter(v=>v.ring===r).map(v=>`<span class="chipv" data-v="${v.id}">${v.name}<small>${v.line}</small></span>`).join('')}</div>`).join('')}</div>
+  <div class="card" style="margin-top:14px">${O.key_idea}</div>`;
+}
+
+function verticals(){
+  return `<h2>Verticals</h2><p class="sub">Tap a card to see its depth ladder, rules, rivals, how we win, experts needed and plan B.</p>
+  <div class="legend"><span><span class="dot" style="background:var(--red)"></span>Rules difficulty</span><span><span class="dot" style="background:var(--amber)"></span>Competition</span><span><span class="dot" style="background:var(--jade)"></span>Built so far</span></div>
+  <div class="grid g4">${V.map(v=>`<div class="card vcard" data-v="${v.id}">
+   <div class="ring">${v.ring}</div><h3>${v.name}</h3><div class="muted small" style="min-height:38px">${v.line}</div>
+   <div class="meter"><span class="l">Rules</span>${bar(v.rules,'var(--red)')}</div>
+   <div class="meter"><span class="l">Competition</span>${bar(v.comp,'var(--amber)')}</div>
+   <div class="meter"><span class="l">Built so far</span>${bar(v.built,'var(--jade)')}</div>
+   <div style="margin-top:6px">${v.ladder.map(s=>`<span class="pill ${s[2]==='built'?'green':s[2]==='lic'?'amber':''}">${s[0]}</span>`).join('')}</div>
+  </div>`).join('')}</div>`;
+}
+
+function openV(id){
+  const v = V.find(x=>x.id===id);
+  $('#panel').innerHTML = `<button class="x">Close ✕</button><div class="ring">${v.ring}</div><h2>${v.name}</h2><p class="sub">${v.line}</p>
+  <div class="sec"><h4>How deep can we go</h4><div class="ladder">${v.ladder.map((s,i)=>`<div class="step ${s[2]}"><div class="st">Level ${i+1} · ${stLabel(s[2])}</div><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></div>
+  <div class="sec"><h4>Rules & licences</h4><div class="card"><ul>${v.regs.map(r=>`<li>${r}</li>`).join('')}</ul></div></div>
+  <div class="sec"><h4>Who we compete with</h4><div class="card">${v.rivals.map(r=>`<div class="rival"><b>${r[0]}</b><span class="muted">${r[1]}</span></div>`).join('')}</div></div>
+  <div class="sec"><h4>How we win here</h4><div class="win">${v.win}</div></div>
+  <div class="sec"><h4>How people pay</h4><div class="card">${v.pay}</div></div>
+  <div class="sec"><h4>Experts we need</h4><div class="card">${v.experts.map(e=>`<div class="rival"><b>${e[0]}</b><span><span class="pill">${e[1]}</span><br><span class="muted">${e[2]}</span></span></div>`).join('')}</div></div>
+  <div class="sec"><h4>Plan B if it doesn’t work</h4><div class="planb">${v.planB}</div></div>
+  <div class="sec"><h4>Open questions for the sprint</h4><div class="card"><ul>${v.open.map(q=>`<li>${q}</li>`).join('')}</ul></div></div>
+  <p class="src" style="margin-top:14px">Rules summarised from public sources; not legal advice — confirm with a lawyer/consultant before acting.</p>`;
+  $('#drawer').classList.add('open'); $('#panel').scrollTop = 0;
+}
+
+function path(){
+  return `<h2>Path & plan B</h2><p class="sub">Five phases. Each has a gate — we only move on when it’s met — and a plan B if it doesn’t work. Scroll sideways on small screens.</p>
+  <div class="path">${PHASES.map(p=>`<div class="phase">
+   <div class="head"><div class="when">${p.when}</div><h3>${p.name}</h3><div style="color:#CFEDE4;font-size:12.5px;margin-top:4px">${p.goal}</div></div>
+   <div class="card"><ul>${p.todo.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+   <div class="gate"><b>Gate:</b> ${p.gate}</div>
+   <div class="planb small"><b>If not:</b> ${p.planB}</div>
+  </div>`).join('')}</div>`;
+}
+
+function people(){
+  const ph = ['Sprint','Foundations','Founding members','RIA','Scale'];
+  return `<h2>Who we need, and when</h2><p class="sub">Not everyone at once. Advisors early (cheap, high value), paid consults for legal questions, hires only after money comes in.</p>
+  <div class="legend"><span><span class="dot" style="background:var(--mint)"></span>Advisor</span><span><span class="dot" style="background:var(--jade)"></span>Consultant / part-time</span><span><span class="dot" style="background:var(--pine)"></span>Full-time hire</span><span><span class="dot" style="background:#F0DDB0"></span>Pilot users</span></div>
+  <div class="card" style="overflow-x:auto"><div class="lane" style="min-width:680px">
+   <div class="hd">Role</div>${ph.map(p=>`<div class="hd">${p}</div>`).join('')}
+   ${PEOPLE.map(r=>`<div class="nm">${r[0]}<div class="muted small" style="font-weight:400">${r[3]}</div></div>${r[1].map(c=>`<div class="cell ${c}"></div>`).join('')}`).join('')}
+  </div></div>
+  <div class="card" style="margin-top:12px">${D.people_note}</div>`;
+}
+
+function risks(){
+  return `<h2>Risks & plan B</h2><p class="sub">Biggest risks first. Both CAs’ points are here.</p>
+  <div class="grid">${RISKS.map(r=>`<div class="card risk"><div><b>${r[0]}</b><div class="planb small" style="margin-top:6px"><b>Plan B:</b> ${r[3]}</div></div><div><div class="muted small">Chance</div><div class="lvl ${r[1]}">${r[1]==='H'?'High':r[1]==='M'?'Medium':'Low'}</div></div><div><div class="muted small">Damage</div><div class="lvl ${r[2]}">${r[2]==='H'?'High':r[2]==='M'?'Medium':'Low'}</div></div></div>`).join('')}</div>`;
+}
+
+const KEY='nd-route-sprint';
+function loadChk(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function saveChk(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function sprint(){
+  const st = loadChk(); let total=0, done=0;
+  const html = SPRINT.map((w,wi)=>`<div class="card week"><div class="wk">${w[0]}</div><h3 style="margin:2px 0 6px;font-size:15px">${w[1]}</h3>${w[2].map((t,ti)=>{const k=wi+'-'+ti; total++; if(st[k]) done++; return `<label class="chk"><input type="checkbox" data-k="${k}" ${st[k]?'checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');
+  return `<h2>8-week research sprint</h2><p class="sub">${D.sprint_intro}</p>
+  <div class="small muted"><b id="pc">${done} of ${total}</b> done</div><div class="progress"><i id="pb" style="width:${total?done/total*100:0}%"></i></div>
+  <div class="grid g4">${html}</div>
+  <div class="card" style="margin-top:12px"><b>Each week ends with one line per vertical:</b> Go / Wait / Drop · why · which expert · what it costs · how people pay.</div>`;
+}
+document.addEventListener('change', e=>{
+  const k = e.target.dataset && e.target.dataset.k; if(!k) return;
+  const st = loadChk(); st[k]=e.target.checked; saveChk(st);
+  const boxes=[...document.querySelectorAll('[data-k]')]; const d=boxes.filter(b=>b.checked).length;
+  $('#pc').textContent = d+' of '+boxes.length; $('#pb').style.width = (d/boxes.length*100)+'%';
+});
+
+function cross(){
+  return `<h2>Cross-cutting</h2><p class="sub">Things that apply to every vertical at once — Neeta’s “all silos combined”.</p>
+  <div class="grid g2">${CROSS.map(c=>`<div class="card"><h3 style="margin:0 0 6px;font-size:15px">${c[0]}</h3><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+  <p class="src" style="margin-top:14px">Summaries of public sources as of Dec 2026; not legal advice. Several rules (RIA deposit tiers, fee cap, IRDAI licence changes) come from secondary sources — confirm on SEBI / IRDAI sites.</p>`;
+}
+
+function numbers(){
+  if(!NUMBERS) return `<h2>Numbers</h2><p class="sub">No model build yet — run sync/sync.py.</p>`;
+  const N = NUMBERS;
+  return `<h2>Numbers from the financial model</h2><p class="sub">Copied automatically from NeoDreams-Financial-Model-LIVE.xlsx (base case) every time the model changes. Last model build: ${N.built}.</p>
+  <div class="grid g4">${N.cards.map(c=>`<div class="card"><div class="muted small">${c[0]}</div><div style="font-size:22px;font-weight:800;color:var(--pine);margin:4px 0">${c[1]}</div>${c[2]?`<div class="small ${c[3]==='up'?'':'muted'}" style="color:${c[3]==='good'?'#1F7A52':c[3]==='bad'?'var(--red)':'var(--grey)'}">${c[2]}</div>`:''}</div>`).join('')}</div>
+  <p class="src" style="margin-top:12px">Small grey line = change since the previous model build. Edit numbers in finance/assumptions.json, never in the Excel file.</p>`;
+}
+function changes(){
+  if(!CHANGELOG.length) return `<h2>What changed</h2><p class="sub">Nothing yet.</p>`;
+  return `<h2>What changed</h2><p class="sub">Every automatic update of this map and the financial model, newest first. Page built ${BUILT}.</p>
+  <div class="grid">${CHANGELOG.map(c=>`<div class="card"><div class="ring">${c.date} · ${c.kind}</div><ul>${c.lines.map(l=>`<li>${l}</li>`).join('')}</ul>${c.effect&&c.effect.length?`<div class="win small"><b>Effect on the numbers:</b> ${c.effect.join(' · ')}</div>`:''}</div>`).join('')}</div>`;
+}
+
+function draw(){
+  renderTabs();
+  $('#ttl').textContent = D.meta.title; $('#sub').textContent = D.meta.subtitle;
+  $('#view').innerHTML = ({overview,verticals,path,people,risks,sprint,cross,numbers,changes})[tab]();
+}
+draw();
+</script>
+</body>
+</html>
